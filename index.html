@@ -2,62 +2,118 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F5F3EE" id="themeColorMeta" />
   <title>26th–25th Shift &amp; Attendance Tracker / हाज़िरी और शिफ्ट रजिस्टर</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #F7F4EE;
-      --surface: #EFECE4;
-      --surface-elevated: #FAF8F4;
-      --ink: #1A1916;
-      --muted: #5C5852;
-      --rule: #D5D0C5;
-      --rule-strong: #1A1916;
-      --accent: #C83E2B;
-      --accent-ink: #FAF8F4;
-      --accent-soft: rgba(200, 62, 43, 0.08);
-      --status-ok: #2A6F4E;
-      --status-ok-soft: rgba(42, 111, 78, 0.08);
+      /* Palette — Light (Outdoor High-Contrast Archival Paper) */
+      --bg: #F5F3EE;
+      --surface: #EAE6DD;
+      --surface-elevated: #FFFFFF;
+      --surface-glass: rgba(255, 255, 255, 0.88);
+      --ink: #141311;
+      --muted: #57534E;
+      --rule: #D6D1C6;
+      --rule-strong: #141311;
+      --accent: #0369A1;
+      --accent-ink: #FFFFFF;
+      --accent-soft: rgba(3, 105, 161, 0.10);
+      --status-ok: #1E6B47;
+      --status-ok-soft: rgba(30, 107, 71, 0.10);
+      --status-ot: #6D28D9;
+      --status-ot-soft: rgba(109, 40, 217, 0.10);
+      --danger: #BE123C;
+      --danger-soft: rgba(190, 18, 60, 0.10);
+      --weekend-bg: rgba(20, 19, 17, 0.03);
+      --backdrop: rgba(20, 19, 17, 0.48);
+
+      /* 8px Spacing Scale */
       --sp-1: 4px;
       --sp-2: 8px;
-      --sp-3: 12px;
-      --sp-4: 16px;
-      --sp-5: 24px;
+      --sp-3: 16px;
+      --sp-4: 24px;
+      --sp-5: 32px;
       --sp-6: 40px;
-      --sp-7: 64px;
-      --radius: 2px;
-      --font-sans: 'Bricolage Grotesque', Georgia, serif;
-      --font-mono: 'IBM Plex Mono', monospace;
+
+      /* Radius Scale */
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 20px;
+      --radius-xl: 24px;
+      --radius-pill: 999px;
+
+      /* Elevation & Shadows */
+      --shadow-subtle: 0 1px 2px rgba(20, 19, 17, 0.05);
+      --shadow-sheet: 0 -8px 32px rgba(20, 19, 17, 0.16);
+      --shadow-toast: 0 8px 24px rgba(20, 19, 17, 0.20);
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --dur-fast: 150ms;
+      --dur-med: 220ms;
+
+      /* Typography */
+      --font-display: 'Bricolage Grotesque', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+      --font-body: 'Plus Jakarta Sans', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+
+      /* Safe Areas & Chrome Heights */
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+      --header-h: 56px;
+      --bottom-nav-h: 60px;
     }
 
     html.dark {
-      --bg: #121210;
-      --surface: #1A1916;
-      --surface-elevated: #22201C;
-      --ink: #F2EFE9;
+      /* Palette — True-OLED Dark (Low-Light & Night Use) */
+      --bg: #000000;
+      --surface: #111110;
+      --surface-elevated: #181715;
+      --surface-glass: rgba(17, 17, 16, 0.88);
+      --ink: #F4F2ED;
       --muted: #A39E93;
-      --rule: #2E2C27;
-      --rule-strong: #F2EFE9;
-      --accent: #E25B47;
-      --accent-ink: #121210;
-      --accent-soft: rgba(226, 91, 71, 0.14);
-      --status-ok: #4E9F76;
-      --status-ok-soft: rgba(78, 159, 118, 0.12);
+      --rule: #2A2824;
+      --rule-strong: #F4F2ED;
+      --accent: #38BDF8;
+      --accent-ink: #041E2F;
+      --accent-soft: rgba(56, 189, 248, 0.16);
+      --status-ok: #46B37E;
+      --status-ok-soft: rgba(70, 179, 126, 0.14);
+      --status-ot: #C084FC;
+      --status-ot-soft: rgba(192, 132, 252, 0.16);
+      --danger: #FB7185;
+      --danger-soft: rgba(251, 113, 133, 0.14);
+      --weekend-bg: rgba(244, 242, 237, 0.03);
+      --backdrop: rgba(0, 0, 0, 0.72);
+      --shadow-subtle: 0 1px 2px rgba(0, 0, 0, 0.4);
+      --shadow-sheet: 0 -10px 36px rgba(0, 0, 0, 0.65);
+      --shadow-toast: 0 10px 28px rgba(0, 0, 0, 0.7);
     }
 
-    *, *::before, *::after { box-sizing: border-box; }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     html, body {
       margin: 0;
       padding: 0;
+      min-height: 100dvh;
       background: var(--bg);
       color: var(--ink);
-      font-family: var(--font-sans);
-      font-size: 14px;
+      font-family: var(--font-body);
+      font-size: 15px;
       line-height: 1.5;
+      overflow-x: clip;
+      touch-action: manipulation;
       -webkit-font-smoothing: antialiased;
+      transition: background var(--dur-med) var(--ease-out), color var(--dur-med) var(--ease-out);
     }
 
     .mono {
@@ -65,61 +121,161 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .container {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 0 var(--sp-4) var(--sp-7);
+    .hindi-text {
+      font-family: var(--font-body);
+      line-height: 1.55;
     }
 
-    /* Masthead Header */
-    .masthead {
-      border-bottom: 2px solid var(--rule-strong);
-      padding: var(--sp-5) 0 var(--sp-4);
+    .app-shell {
+      min-height: 100dvh;
       display: flex;
-      flex-wrap: wrap;
-      align-items: flex-end;
+      flex-direction: column;
+      padding-left: var(--safe-left);
+      padding-right: var(--safe-right);
+    }
+
+    /* Compact Sticky Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--surface-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--rule);
+      padding-top: var(--safe-top);
+    }
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      height: var(--header-h);
+      padding: 0 var(--sp-3);
+      display: flex;
+      align-items: center;
       justify-content: space-between;
-      gap: var(--sp-4);
+      gap: var(--sp-2);
+    }
+    .brand-lockup {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
     }
     .masthead-title {
       margin: 0;
-      font-size: 1.5rem;
+      font-family: var(--font-display);
+      font-size: 1rem;
       font-weight: 700;
       letter-spacing: -0.02em;
-      line-height: 1.15;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .masthead-sub {
-      margin: var(--sp-1) 0 0;
+      margin: 0;
       color: var(--muted);
-      font-size: 0.9375rem;
-    }
-    .masthead-controls {
+      font-size: 0.75rem;
+      line-height: 1.3;
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
-      gap: var(--sp-2);
+      gap: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .cycle-range-pill {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      font-weight: 500;
     }
 
-    /* Buttons */
-    button, .btn {
-      font-family: var(--font-sans);
-      font-size: 0.875rem;
-      font-weight: 500;
-      color: var(--ink);
+    /* Smooth Animated Theme Switch */
+    .theme-switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      min-width: 72px;
+      height: 44px;
+      padding: 6px;
       background: transparent;
+      border: none;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .theme-switch-track {
+      position: relative;
+      width: 60px;
+      height: 32px;
+      border-radius: var(--radius-pill);
+      background: var(--surface);
       border: 1px solid var(--rule);
-      border-radius: var(--radius);
-      padding: 8px 12px;
-      min-height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 7px;
+      transition: background var(--dur-med) var(--ease-out), border-color var(--dur-med) var(--ease-out);
+    }
+    .theme-switch-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--ink);
+      transition: transform var(--dur-med) var(--ease-out), background var(--dur-med) var(--ease-out);
+    }
+    html.dark .theme-switch-thumb {
+      transform: translateX(28px);
+      background: var(--accent);
+    }
+    .theme-icon {
+      width: 14px;
+      height: 14px;
+      z-index: 1;
+      color: var(--muted);
+      transition: color var(--dur-fast) ease;
+    }
+    html:not(.dark) .theme-icon-sun { color: var(--bg); }
+    html.dark .theme-icon-moon { color: var(--accent-ink); }
+
+    /* Main Content Container */
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: var(--sp-3) var(--sp-3) calc(var(--bottom-nav-h) + var(--safe-bottom) + var(--sp-5));
+      flex: 1;
+    }
+
+    /* Buttons & Interactive Feedback */
+    button, .btn {
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--surface-elevated);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      min-height: 44px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+      white-space: nowrap;
+      flex-shrink: 0;
+      touch-action: manipulation;
+      transition: transform var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+    }
+    button:active {
+      transform: scale(0.97);
     }
     button:hover {
-      background: var(--surface);
       border-color: var(--ink);
     }
     button:focus-visible, input:focus-visible, select:focus-visible {
@@ -130,17 +286,21 @@
       background: var(--accent);
       color: var(--accent-ink);
       border-color: var(--accent);
-      font-weight: 600;
     }
     .btn-primary:hover {
-      background: var(--ink);
-      border-color: var(--ink);
-      color: var(--bg);
+      opacity: 0.92;
+      border-color: var(--accent);
+    }
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: var(--danger);
     }
     .btn-quiet {
+      background: transparent;
       border-color: transparent;
       color: var(--muted);
-      padding: 8px 10px;
+      padding: 10px 12px;
     }
     .btn-quiet:hover {
       color: var(--ink);
@@ -152,181 +312,429 @@
       color: var(--bg);
       border-color: var(--ink);
     }
-    .btn-active:hover {
-      background: var(--ink);
-      color: var(--bg);
-    }
 
-    /* Inputs */
+    /* Inputs (16px minimum prevents iOS/mobile auto-zoom) */
     input[type="text"], input[type="number"], select {
-      font-family: var(--font-sans);
-      font-size: 0.875rem;
+      font-family: var(--font-body);
+      font-size: 16px;
       color: var(--ink);
       background: var(--surface-elevated);
       border: 1px solid var(--rule);
-      border-radius: var(--radius);
-      padding: 8px 10px;
-      min-height: 36px;
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      min-height: 44px;
+      width: 100%;
+      transition: border-color var(--dur-fast) ease, background var(--dur-fast) ease;
     }
     input[type="number"] {
       font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
     }
-
-    /* Nav / Tabs bar */
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--sp-3);
-      padding: var(--sp-3) 0;
-      border-bottom: 1px solid var(--rule);
+    input.is-invalid {
+      border-color: var(--accent);
+      background: var(--accent-soft);
     }
-    .btn-group {
+    .field-error {
+      font-size: 0.8125rem;
+      color: var(--accent);
+      min-height: 18px;
+      margin-top: 2px;
+      display: none;
+    }
+    .field-error.visible {
+      display: block;
+    }
+
+    /* Section transitions */
+    .view-stage {
+      animation: stageFadeIn var(--dur-med) var(--ease-out);
+    }
+    @keyframes stageFadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Horizontal Scrollable Staff Chip Selector */
+    .staff-bar {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       gap: var(--sp-2);
+      margin-bottom: var(--sp-3);
+    }
+    .staff-scroller {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-2);
+      overflow-x: auto;
+      scroll-snap-type: x proximity;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding: 2px 0;
+      flex: 1;
+    }
+    .staff-scroller::-webkit-scrollbar {
+      display: none;
+    }
+    .staff-chip {
+      scroll-snap-align: start;
+      min-height: 44px;
+      padding: 6px 14px 6px 6px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-elevated);
+      border: 1px solid var(--rule);
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 0.875rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .staff-chip.is-active {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+    .staff-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-display);
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .staff-chip.is-active .staff-avatar {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+    .staff-add-chip {
+      scroll-snap-align: start;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: var(--radius-pill);
+      border: 1px dashed var(--rule-strong);
+      background: transparent;
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .staff-edit-btn {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 10px;
+      border-radius: var(--radius-pill);
     }
 
-    /* Sticky Compact KPI Strip */
-    .kpi-strip {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: var(--bg);
-      border-bottom: 2px solid var(--rule-strong);
-      padding: var(--sp-3) 0;
-      display: grid;
-      grid-template-columns: 1.5fr repeat(3, 1fr);
-      gap: var(--sp-4);
-      align-items: center;
+    /* Signature Hero Summary Card */
+    .hero-card {
+      position: relative;
+      border-radius: var(--radius-lg);
+      padding: var(--sp-3);
+      margin-bottom: var(--sp-3);
+      background: linear-gradient(145deg, var(--surface-elevated) 0%, var(--surface) 100%);
+      border: 1px solid var(--rule);
+      box-shadow: var(--shadow-subtle);
+      overflow: hidden;
     }
-    .kpi-hero {
-      padding-right: var(--sp-4);
-      border-right: 1px solid var(--rule);
+    .hero-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--sp-2);
+      margin-bottom: var(--sp-3);
     }
-    .kpi-label {
+    .hero-label {
       font-size: 0.8125rem;
       color: var(--muted);
-      margin-bottom: 2px;
+      font-weight: 500;
     }
-    .kpi-hero-val {
+    .hero-amount {
       font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
-      font-size: 1.875rem;
+      font-size: clamp(1.85rem, 6vw, 2.5rem);
       font-weight: 600;
       line-height: 1.1;
+      letter-spacing: -0.02em;
       color: var(--accent);
+      margin-top: 4px;
     }
-    .kpi-item {
-      padding-right: var(--sp-3);
-      border-right: 1px solid var(--rule);
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--sp-2);
+      padding-top: var(--sp-3);
+      border-top: 1px solid var(--rule);
     }
-    .kpi-item:last-child {
-      border-right: none;
-      padding-right: 0;
+    .hero-metric {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
     }
-    .kpi-val {
+    .hero-metric-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .hero-metric-val {
       font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
       font-size: 1.25rem;
       font-weight: 600;
-      line-height: 1.2;
+      color: var(--ink);
     }
 
-    /* Rates & Cycle bar */
-    .meta-bar {
+    /* Cycle, Year & Rate Controls Card */
+    .controls-card {
+      background: var(--surface-elevated);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-md);
+      padding: var(--sp-3);
+      margin-bottom: var(--sp-3);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-3);
+    }
+    .controls-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: var(--sp-3);
-      padding: var(--sp-3) 0;
-      border-bottom: 1px solid var(--rule);
-    }
-    .rate-field {
-      display: inline-flex;
-      align-items: center;
       gap: var(--sp-2);
-      font-size: 0.875rem;
+    }
+    .year-select-wrap {
+      min-width: 112px;
+    }
+    .cycle-select-wrap {
+      flex: 1;
+      min-width: 170px;
+    }
+    .rates-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--sp-2);
+    }
+    .rate-box {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .rate-box label {
+      font-size: 0.75rem;
+      font-weight: 600;
       color: var(--muted);
     }
-    .rate-field input {
-      width: 96px;
+    .bulk-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--sp-2);
+    }
+    .bulk-actions button {
+      flex: 1 1 auto;
+      font-size: 0.8125rem;
+      padding: 8px 12px;
     }
 
-    /* Ledger Table */
-    .ledger-wrap {
+    /* Desktop Ledger Table + Mobile Day Cards */
+    .day-cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-2);
+    }
+    .day-card {
+      background: var(--surface-elevated);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform var(--dur-fast) var(--ease-out), border-color var(--dur-fast) ease, background var(--dur-fast) ease;
+    }
+    .day-card.is-weekend {
+      background: linear-gradient(0deg, var(--weekend-bg), var(--weekend-bg)), var(--surface-elevated);
+    }
+    .day-card.is-marked {
+      border-color: var(--status-ok);
+    }
+    .day-card.is-today {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .day-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-2);
+    }
+    .day-card-date-btn {
+      background: transparent;
+      border: none;
+      padding: 4px 0;
+      min-height: 44px;
+      justify-content: flex-start;
+      text-align: left;
+      flex: 1;
+      min-width: 0;
+      color: var(--ink);
+    }
+    .day-card-date-btn:hover {
+      border-color: transparent;
+      background: transparent;
+    }
+    .day-date-main {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+    .day-card.is-today .day-date-main {
+      color: var(--accent);
+    }
+    .day-name-sub {
+      font-size: 0.8125rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .today-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .day-status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--rule);
+      flex-shrink: 0;
+    }
+    .day-status-chip.is-duty {
+      background: var(--status-ok-soft);
+      color: var(--status-ok);
+      border-color: var(--status-ok);
+    }
+    .day-status-chip.is-ot {
+      background: var(--status-ot-soft);
+      color: var(--status-ot);
+      border-color: var(--status-ot);
+    }
+    .day-card-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-2);
+    }
+    .shift-chips-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .shift-toggle-btn {
+      min-width: 48px;
+      min-height: 44px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: 0.875rem;
+      gap: 4px;
+    }
+    .shift-toggle-btn.is-on {
+      background: var(--status-ok-soft);
+      border-color: var(--status-ok);
+      color: var(--status-ok);
+    }
+    .day-note-trigger {
+      flex: 1;
+      min-width: 0;
+      min-height: 44px;
+      padding: 6px 10px;
+      justify-content: flex-start;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      color: var(--muted);
+      font-weight: 400;
+      font-size: 0.8125rem;
+      overflow: hidden;
+    }
+    .day-note-trigger.has-note {
+      color: var(--ink);
+      font-weight: 500;
+    }
+    .day-note-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Desktop Table View (>= 760px) */
+    .desktop-ledger-wrap {
+      display: none;
+      background: var(--surface-elevated);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-md);
       overflow-x: auto;
-      margin-top: var(--sp-3);
-      border-top: 1px solid var(--rule-strong);
-      border-bottom: 2px solid var(--rule-strong);
     }
     table.ledger {
       width: 100%;
       border-collapse: collapse;
-      min-width: 680px;
     }
     table.ledger thead th {
       position: sticky;
       top: 0;
-      z-index: 10;
       background: var(--surface);
       color: var(--ink);
       font-weight: 600;
       font-size: 0.8125rem;
       text-align: left;
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--rule-strong);
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--rule);
       white-space: nowrap;
     }
     table.ledger thead th.center,
     table.ledger tbody td.center,
-    table.ledger tfoot td.center {
-      text-align: center;
-    }
+    table.ledger tfoot td.center { text-align: center; }
     table.ledger thead th.right,
     table.ledger tbody td.right,
-    table.ledger tfoot td.right {
-      text-align: right;
-    }
+    table.ledger tfoot td.right { text-align: right; }
     table.ledger tbody tr {
       border-bottom: 1px solid var(--rule);
-      transition: background 100ms ease;
+      transition: background var(--dur-fast) ease;
     }
-    table.ledger tbody tr:hover {
-      background: var(--surface);
-    }
-    table.ledger tbody tr.is-marked {
-      border-left: 3px solid var(--status-ok);
-      background: var(--status-ok-soft);
-    }
-    table.ledger tbody tr.is-marked td.duty-cell {
-      font-weight: 600;
-    }
-    table.ledger tbody tr.is-today {
-      border-left: 4px solid var(--accent);
-      background: var(--accent-soft);
-    }
-    table.ledger tbody tr.is-today td.date-cell {
-      color: var(--accent);
-      font-weight: 600;
-    }
+    table.ledger tbody tr.is-weekend { background: var(--weekend-bg); }
+    table.ledger tbody tr.is-marked { background: var(--status-ok-soft); }
+    table.ledger tbody tr.is-today { background: var(--accent-soft); }
+    table.ledger tbody tr:hover { background: var(--surface); }
     table.ledger tbody td {
-      padding: 6px 12px;
+      padding: 8px 14px;
       vertical-align: middle;
-      font-size: 0.875rem;
     }
     table.ledger tfoot td {
       background: var(--surface);
       font-weight: 600;
-      padding: 12px;
-      border-top: 2px solid var(--rule-strong);
+      padding: 14px;
+      border-top: 1px solid var(--rule-strong);
     }
 
-    /* Accessible >= 40px Shift Checkbox Tap Target */
     .shift-label {
       display: inline-flex;
       align-items: center;
@@ -334,10 +742,7 @@
       width: 44px;
       height: 44px;
       cursor: pointer;
-      border-radius: var(--radius);
-    }
-    .shift-label:hover {
-      background: var(--surface);
+      border-radius: var(--radius-sm);
     }
     .shift-cb {
       appearance: none;
@@ -345,57 +750,135 @@
       width: 24px;
       height: 24px;
       border: 1.5px solid var(--ink);
-      border-radius: var(--radius);
+      border-radius: 7px;
       background: var(--bg);
       cursor: pointer;
       display: inline-grid;
       place-content: center;
       margin: 0;
     }
-    .shift-cb::before {
-      content: "";
-      width: 12px;
-      height: 12px;
-      background: var(--accent);
-      opacity: 0;
-      transition: opacity 80ms ease;
-    }
     .shift-cb:checked {
-      border-color: var(--accent);
-      background: var(--accent-soft);
+      border-color: var(--status-ok);
+      background: var(--status-ok);
     }
-    .shift-cb:checked::before {
-      opacity: 1;
+    .shift-cb:checked::after {
+      content: "✓";
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1;
     }
-
     .note-input {
-      width: 100%;
       min-width: 120px;
       background: transparent;
       border: 1px solid transparent;
       padding: 6px 8px;
-      min-height: 36px;
+      min-height: 44px;
     }
     .note-input:hover, .note-input:focus {
       border-color: var(--rule);
       background: var(--surface-elevated);
     }
 
+    /* Cycle Summary Footer Card (Mobile) */
+    .cycle-footer-card {
+      margin-top: var(--sp-3);
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-md);
+      padding: var(--sp-3);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-2);
+    }
+
+    /* Overview Cards (Mobile) & Table (Desktop) */
+    .overview-cards {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-2);
+    }
+    .overview-card {
+      background: var(--surface-elevated);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-md);
+      padding: var(--sp-3);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: left;
+      width: 100%;
+      white-space: normal;
+    }
+    .overview-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-2);
+      width: 100%;
+    }
+    .overview-card-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--sp-2);
+      width: 100%;
+      padding-top: 8px;
+      border-top: 1px solid var(--rule);
+    }
+
+    /* Utility Actions Section (keeps Export/Import/Reset accessible directly) */
+    .utility-card {
+      margin-top: var(--sp-4);
+      background: var(--surface-elevated);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-md);
+      padding: var(--sp-3);
+    }
+    .utility-title {
+      margin: 0 0 var(--sp-2);
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .utility-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--sp-2);
+    }
+
     /* Empty / Onboarding State */
     .onboarding {
       max-width: 480px;
-      margin: var(--sp-7) auto;
-      padding: var(--sp-5) 0;
-      border-top: 2px solid var(--rule-strong);
-      border-bottom: 1px solid var(--rule);
+      margin: var(--sp-4) auto;
+      padding: var(--sp-4);
+      background: var(--surface-elevated);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-subtle);
+    }
+    .onboarding-illustration {
+      width: 64px;
+      height: 64px;
+      border-radius: var(--radius-md);
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: var(--sp-3);
     }
     .onboarding h2 {
       margin: 0 0 var(--sp-2);
+      font-family: var(--font-display);
       font-size: 1.375rem;
+      line-height: 1.3;
+      text-wrap: balance;
     }
     .onboarding p {
-      margin: 0 0 var(--sp-4);
+      margin: 0 0 var(--sp-3);
       color: var(--muted);
+      font-size: 0.9375rem;
     }
     .form-stack {
       display: flex;
@@ -405,7 +888,7 @@
     .form-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: var(--sp-3);
+      gap: var(--sp-2);
     }
     .field {
       display: flex;
@@ -414,125 +897,492 @@
     }
     .field label {
       font-size: 0.8125rem;
+      font-weight: 600;
       color: var(--muted);
     }
 
-    /* Modal */
-    .modal-backdrop {
+    /* Thumb-Friendly Fixed Bottom Navigation */
+    .bottom-nav {
       position: fixed;
-      inset: 0;
-      background: rgba(18, 18, 16, 0.55);
-      display: none;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 35;
+      background: var(--surface-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--rule);
+      padding-bottom: var(--safe-bottom);
+    }
+    .bottom-nav-inner {
+      max-width: 640px;
+      margin: 0 auto;
+      height: var(--bottom-nav-h);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
       align-items: center;
-      justify-content: center;
-      padding: var(--sp-4);
-      z-index: 50;
     }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      width: 100%;
-      max-width: 420px;
-      background: var(--bg);
-      border: 2px solid var(--rule-strong);
-      padding: var(--sp-5);
+    .bottom-nav-inner.is-admin-nav {
+      grid-template-columns: repeat(4, 1fr);
     }
-    .modal h3 {
-      margin: 0 0 var(--sp-3);
-      font-size: 1.125rem;
-    }
-
-    /* Toast */
-    .toast {
-      position: fixed;
-      bottom: var(--sp-4);
-      right: var(--sp-4);
-      background: var(--ink);
-      color: var(--bg);
-      padding: 10px 16px;
-      font-size: 0.875rem;
-      border-radius: var(--radius);
-      display: none;
-      z-index: 60;
-    }
-    .toast.show { display: block; }
-
-    .today-badge {
-      display: inline-block;
-      font-size: 0.75rem;
-      color: var(--accent);
-      margin-left: 6px;
+    .nav-tab {
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      min-height: 48px;
+      padding: 4px;
+      flex-direction: column;
+      gap: 3px;
+      color: var(--muted);
+      font-size: 0.7rem;
       font-weight: 600;
     }
+    .nav-tab:hover {
+      background: transparent;
+      border-color: transparent;
+      color: var(--ink);
+    }
+    .nav-tab.is-active {
+      color: var(--accent);
+    }
+    .nav-tab svg {
+      width: 22px;
+      height: 22px;
+    }
 
-    @media (max-width: 720px) {
-      .kpi-strip {
-        grid-template-columns: 1fr 1fr;
-        gap: var(--sp-3);
+    /* Bottom Sheet System (Day Entry, Staff Add/Edit, Confirm, Tools) */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--backdrop);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 50;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--dur-med) var(--ease-out);
+    }
+    .sheet-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .sheet {
+      width: 100%;
+      max-width: 540px;
+      max-height: 90dvh;
+      background: var(--surface-elevated);
+      border-top-left-radius: var(--radius-xl);
+      border-top-right-radius: var(--radius-xl);
+      border-top: 1px solid var(--rule);
+      box-shadow: var(--shadow-sheet);
+      display: flex;
+      flex-direction: column;
+      transform: translateY(100%);
+      transition: transform var(--dur-med) var(--ease-out);
+      padding-bottom: var(--safe-bottom);
+      overflow: hidden;
+    }
+    .sheet-backdrop.open .sheet {
+      transform: translateY(0);
+    }
+    .sheet-drag-zone {
+      padding: 10px 16px 4px;
+      cursor: grab;
+      touch-action: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      border-radius: var(--radius-pill);
+      background: var(--rule);
+    }
+    .sheet-header {
+      padding: 8px var(--sp-3) var(--sp-2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--rule);
+    }
+    .sheet-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.125rem;
+      font-weight: 700;
+    }
+    .sheet-body {
+      padding: var(--sp-3);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      flex: 1;
+    }
+    .sheet-footer {
+      padding: var(--sp-2) var(--sp-3) var(--sp-3);
+      border-top: 1px solid var(--rule);
+      background: var(--surface-elevated);
+      display: flex;
+      align-items: center;
+      gap: var(--sp-2);
+    }
+    .sheet-footer button {
+      flex: 1;
+      min-height: 48px;
+    }
+
+    /* Segmented Controls inside Day Entry Sheet */
+    .seg-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--sp-2);
+    }
+    .seg-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--sp-2);
+    }
+    .seg-btn {
+      min-height: 52px;
+      flex-direction: column;
+      gap: 2px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-md);
+      color: var(--ink);
+    }
+    .seg-btn.is-active {
+      background: var(--status-ok-soft);
+      border-color: var(--status-ok);
+      color: var(--status-ok);
+    }
+    .seg-btn.is-accent.is-active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .seg-sub {
+      font-size: 0.72rem;
+      font-weight: 500;
+      opacity: 0.85;
+    }
+
+    /* Toast with Undo */
+    .toast {
+      position: fixed;
+      bottom: calc(var(--bottom-nav-h) + var(--safe-bottom) + 12px);
+      left: 50%;
+      transform: translate(-50%, 16px);
+      background: var(--ink);
+      color: var(--bg);
+      padding: 8px 12px 8px 16px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-toast);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      max-width: calc(100vw - 24px);
+      transition: opacity var(--dur-fast) ease, transform var(--dur-med) var(--ease-out);
+    }
+    .toast.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, 0);
+    }
+    .toast-undo {
+      min-height: 36px;
+      padding: 4px 10px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      border: none;
+      border-radius: 8px;
+      font-size: 0.8125rem;
+      font-weight: 700;
+    }
+
+    /* Skeleton loader */
+    .skeleton-line {
+      height: 16px;
+      border-radius: 6px;
+      background: var(--surface);
+      opacity: 0.7;
+    }
+
+    /* Topbar Auth / Sync Action */
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .auth-chip-btn {
+      min-height: 44px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      color: var(--ink);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .auth-chip-btn.is-signed-in {
+      border-color: var(--status-ok);
+      background: var(--status-ok-soft);
+      color: var(--status-ok);
+    }
+    .auth-chip-btn.is-admin {
+      border-color: var(--status-ot);
+      background: var(--status-ot-soft);
+      color: var(--status-ot);
+    }
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+    .remote-banner {
+      background: var(--status-ot-soft);
+      border: 1px solid var(--status-ot);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: var(--sp-3);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-2);
+    }
+    .remote-banner-text {
+      font-size: 0.875rem;
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .remote-banner-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .tools-account-box {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .tools-account-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .tools-account-email {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--ink);
+      word-break: break-all;
+    }
+    .owner-meta-tag {
+      font-size: 0.75rem;
+      color: var(--status-ot);
+      font-weight: 500;
+      overflow-wrap: anywhere;
+    }
+    .gsheet-link-row {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--status-ok-soft);
+      border: 1px solid var(--status-ok);
+      font-size: 0.8125rem;
+      color: var(--ink);
+    }
+    .gsheet-link-row.visible {
+      display: flex;
+    }
+    .gsheet-open-link {
+      color: var(--status-ok);
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .gsheet-open-link:hover {
+      text-decoration: underline;
+    }
+    .gsi-btn-icon {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      border-radius: 50%;
+      padding: 2px;
+    }
+
+    /* Responsive Desktop Expansion */
+    @media (min-width: 760px) {
+      .day-cards-list,
+      .cycle-footer-card,
+      .overview-cards {
+        display: none;
       }
-      .kpi-hero {
-        grid-column: span 2;
-        border-right: none;
-        border-bottom: 1px solid var(--rule);
-        padding-bottom: var(--sp-2);
-        padding-right: 0;
+      .desktop-ledger-wrap {
+        display: block;
       }
-      .kpi-item {
-        border-right: none;
-        padding-right: 0;
+      .controls-card {
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: space-between;
+      }
+      .utility-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .sheet {
+        border-radius: var(--radius-xl);
+        margin-bottom: var(--sp-4);
+      }
+      .sheet-backdrop {
+        align-items: center;
       }
     }
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
+        animation-duration: 0.01ms !important;
         transition-duration: 0.01ms !important;
       }
     }
 
     @media print {
       body { background: #ffffff !important; color: #000000 !important; }
-      .toolbar, .masthead-controls, .meta-bar .btn-group, .toast, .modal-backdrop { display: none !important; }
-      .kpi-strip { position: static; border-bottom: 2px solid #000; }
-      .kpi-hero-val { color: #000 !important; }
-      table.ledger thead th { position: static; background: #eee !important; color: #000 !important; }
-      .shift-cb:checked::before { background: #000 !important; }
+      .topbar, .bottom-nav, .staff-bar, .controls-card, .utility-card, .toast, .sheet-backdrop { display: none !important; }
+      .day-cards-list { display: none !important; }
+      .desktop-ledger-wrap { display: block !important; border: 1px solid #000; }
+      .hero-card { border: 1px solid #000; background: #fff !important; }
+      .hero-amount { color: #000 !important; }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header class="masthead">
-      <div>
-        <h1 class="masthead-title">26th–25th Shift &amp; Attendance Tracker</h1>
-        <p class="masthead-sub">हाज़िरी और शिफ्ट रजिस्टर &middot; Local browser register</p>
-      </div>
-      <div class="masthead-controls">
-        <button id="themeToggle" type="button" aria-label="Toggle theme">Dark / Light</button>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand-lockup">
+          <h1 class="masthead-title">26th–25th Shift &amp; Attendance Tracker</h1>
+          <p class="masthead-sub">
+            <span class="hindi-text">हाज़िरी और शिफ्ट रजिस्टर</span>
+            <span aria-hidden="true">&middot;</span>
+            <span id="headerCycleRange" class="cycle-range-pill">Local browser register</span>
+          </p>
+        </div>
+        <div class="topbar-actions">
+          <button id="authHeaderBtn" class="auth-chip-btn" type="button" aria-label="Google Sign In and Cloud Sync">
+            <span class="sync-dot" aria-hidden="true"></span>
+            <span id="authHeaderLabel">Sign In</span>
+          </button>
+          <button id="themeToggle" class="theme-switch" type="button" role="switch" aria-checked="false" aria-label="Toggle theme (Dark / Light)">
+            <span class="theme-switch-track">
+              <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4"></circle>
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+              </svg>
+              <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+              </svg>
+              <span class="theme-switch-thumb" aria-hidden="true"></span>
+            </span>
+          </button>
+        </div>
       </div>
     </header>
 
-    <main id="appRoot"></main>
+    <main id="appRoot" class="container"></main>
   </div>
 
-  <!-- Add / Rename Modal -->
-  <div id="profileModal" class="modal-backdrop" role="dialog" aria-modal="true">
-    <div class="modal">
-      <h3 id="modalTitle">Add Staff Profile</h3>
-      <form id="modalForm" class="form-stack">
-        <div class="field">
-          <label for="modalName">Name</label>
-          <input id="modalName" type="text" required placeholder="Enter staff name" />
-        </div>
-        <div class="form-row">
+  <!-- Fixed Thumb-Friendly Bottom Navigation -->
+  <nav id="bottomNav" class="bottom-nav" aria-label="Primary navigation">
+    <div class="bottom-nav-inner">
+      <button type="button" class="nav-tab is-active" data-nav="sheet" aria-label="Staff Sheet">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="18" rx="3"></rect>
+          <path d="M16 2v4M8 2v4M3 10h18M9 15l2 2 4-4"></path>
+        </svg>
+        <span>Staff Sheet</span>
+      </button>
+      <button type="button" class="nav-tab" id="navOverviewTab" data-nav="overview" aria-label="All Staff Overview" style="display:none;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+          <circle cx="9" cy="7" r="4"></circle>
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path>
+        </svg>
+        <span>Overview</span>
+      </button>
+      <button type="button" class="nav-tab" data-nav="current" aria-label="Current Cycle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"></circle>
+          <path d="M12 7v5l3 2"></path>
+        </svg>
+        <span>Current Cycle</span>
+      </button>
+      <button type="button" class="nav-tab" data-nav="tools" aria-label="Backup and Tools">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3v12m0 0-4-4m4 4 4-4"></path>
+          <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path>
+        </svg>
+        <span>Backup</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Add / Rename Staff Bottom Sheet -->
+  <div id="profileModal" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="sheet" id="profileSheet">
+      <div class="sheet-drag-zone" data-drag-close="profileModal"><span class="sheet-handle"></span></div>
+      <div class="sheet-header">
+        <h3 id="modalTitle" class="sheet-title">Add Staff Profile</h3>
+        <button id="modalCloseX" type="button" class="btn-quiet" aria-label="Close">✕</button>
+      </div>
+      <form id="modalForm" novalidate style="display:flex;flex-direction:column;flex:1;min-height:0;">
+        <div class="sheet-body form-stack">
           <div class="field">
-            <label for="modalDutyRate">Duty Rate (₹)</label>
-            <input id="modalDutyRate" type="number" min="0" step="1" value="690" required />
+            <label for="modalName">Name</label>
+            <input id="modalName" type="text" required placeholder="Enter staff name" autocomplete="name" />
+            <div id="modalNameError" class="field-error" role="alert"></div>
           </div>
-          <div class="field">
-            <label for="modalOtRate">OT Rate (₹)</label>
-            <input id="modalOtRate" type="number" min="0" step="1" value="690" required />
+          <div class="form-row">
+            <div class="field">
+              <label for="modalDutyRate">Duty Rate (₹)</label>
+              <input id="modalDutyRate" type="number" inputmode="numeric" min="0" step="1" value="690" required />
+              <div id="modalDutyError" class="field-error" role="alert"></div>
+            </div>
+            <div class="field">
+              <label for="modalOtRate">OT Rate (₹)</label>
+              <input id="modalOtRate" type="number" inputmode="numeric" min="0" step="1" value="690" required />
+              <div id="modalOtError" class="field-error" role="alert"></div>
+            </div>
+          </div>
+          <div id="modalDeleteZone" style="display:none;margin-top:var(--sp-2);padding-top:var(--sp-2);border-top:1px solid var(--rule);">
+            <button id="modalDeleteBtn" type="button" class="btn-danger" style="width:100%;">Delete Staff Profile</button>
           </div>
         </div>
-        <div class="btn-group" style="justify-content: flex-end; margin-top: var(--sp-2);">
+        <div class="sheet-footer" id="profileSheetFooter">
           <button id="modalCancel" type="button">Cancel</button>
           <button type="submit" class="btn-primary">Save</button>
         </div>
@@ -540,14 +1390,165 @@
     </div>
   </div>
 
-  <input id="importFileInput" type="file" accept=".json,application/json" style="display:none;" />
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <!-- Day Entry Bottom Sheet -->
+  <div id="daySheetBackdrop" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="daySheetTitle">
+    <div class="sheet" id="daySheet">
+      <div class="sheet-drag-zone" data-drag-close="daySheetBackdrop"><span class="sheet-handle"></span></div>
+      <div class="sheet-header">
+        <div>
+          <h3 id="daySheetTitle" class="sheet-title mono">Date</h3>
+          <div id="daySheetSub" class="day-name-sub">Day</div>
+        </div>
+        <button id="daySheetCloseX" type="button" class="btn-quiet" aria-label="Close">✕</button>
+      </div>
+      <div class="sheet-body form-stack">
+        <div>
+          <div class="field" style="margin-bottom:6px;"><label>Shifts (A / B / C)</label></div>
+          <div class="seg-grid-3">
+            <button type="button" class="seg-btn" id="dsShiftA" data-ds-shift="a">
+              <span class="mono">Shift A</span>
+              <span class="seg-sub">Morning</span>
+            </button>
+            <button type="button" class="seg-btn" id="dsShiftB" data-ds-shift="b">
+              <span class="mono">Shift B</span>
+              <span class="seg-sub">Evening</span>
+            </button>
+            <button type="button" class="seg-btn" id="dsShiftC" data-ds-shift="c">
+              <span class="mono">Shift C</span>
+              <span class="seg-sub">Night</span>
+            </button>
+          </div>
+        </div>
+        <div>
+          <div class="field" style="margin-bottom:6px;"><label>Quick Duty &amp; OT Presets</label></div>
+          <div class="seg-grid-2">
+            <button type="button" class="seg-btn is-accent" data-ds-preset="0">
+              <span>Off (0)</span>
+              <span class="seg-sub">0 Duty · 0 OT</span>
+            </button>
+            <button type="button" class="seg-btn" data-ds-preset="1">
+              <span>1 Duty (A)</span>
+              <span class="seg-sub">1 Duty · 0 OT</span>
+            </button>
+            <button type="button" class="seg-btn" data-ds-preset="2">
+              <span>Duty + 1 OT</span>
+              <span class="seg-sub">Shifts A + B</span>
+            </button>
+            <button type="button" class="seg-btn" data-ds-preset="3">
+              <span>Duty + 2 OT</span>
+              <span class="seg-sub">Shifts A + B + C</span>
+            </button>
+          </div>
+        </div>
+        <div class="hero-metrics" style="background:var(--surface);padding:12px;border-radius:var(--radius-md);border:1px solid var(--rule);grid-template-columns:1fr 1fr;">
+          <div class="hero-metric">
+            <span class="hero-metric-label">Duty</span>
+            <span class="hero-metric-val" id="dsDutyVal">0</span>
+          </div>
+          <div class="hero-metric">
+            <span class="hero-metric-label">OT</span>
+            <span class="hero-metric-val" id="dsOtVal">0</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="dsNoteInput">Note</label>
+          <input id="dsNoteInput" type="text" placeholder="Add shift remark or note..." />
+        </div>
+      </div>
+      <div class="sheet-footer" id="daySheetFooter">
+        <button id="dsClearBtn" type="button" class="btn-quiet">Clear Day</button>
+        <button id="dsDoneBtn" type="button" class="btn-primary">Done</button>
+      </div>
+    </div>
+  </div>
 
-  <script>
+  <!-- Tools & Data Bottom Sheet -->
+  <div id="toolsSheetBackdrop" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="toolsSheetTitle">
+    <div class="sheet" id="toolsSheet">
+      <div class="sheet-drag-zone" data-drag-close="toolsSheetBackdrop"><span class="sheet-handle"></span></div>
+      <div class="sheet-header">
+        <h3 id="toolsSheetTitle" class="sheet-title">Backup &amp; Register Tools</h3>
+        <button id="toolsSheetCloseX" type="button" class="btn-quiet" aria-label="Close">✕</button>
+      </div>
+      <div class="sheet-body form-stack">
+        <div class="tools-account-box" id="toolsAccountBox">
+          <div class="tools-account-label">Cloud Sync / Google Account</div>
+          <div class="tools-account-email" id="toolsAccountEmail">Local only (Sign in to sync your attendance)</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="toolsSignInBtn" class="btn-primary" style="flex:1;">Sign In with Google</button>
+            <button type="button" id="toolsSyncNowBtn" style="flex:1;display:none;">Sync Now</button>
+            <button type="button" id="toolsSignOutBtn" class="btn-quiet" style="display:none;">Sign Out</button>
+          </div>
+        </div>
+        <button type="button" id="sheetExportCsvBtn">Export CSV</button>
+        <button type="button" id="sheetExportGSheetBtn" class="btn-primary">Backup to Google Sheets</button>
+        <div id="toolsGSheetLinkRow" class="gsheet-link-row">
+          <span>Connected Google Sheet ready</span>
+          <a id="toolsOpenGSheetLink" class="gsheet-open-link" href="#" target="_blank" rel="noopener noreferrer">Open Sheet ↗</a>
+        </div>
+        <button type="button" id="sheetResetBtn" class="btn-danger">Reset All Records</button>
+      </div>
+      <div class="sheet-footer">
+        <button id="toolsSheetCloseBtn" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Destructive Action Confirmation Bottom Sheet -->
+  <div id="confirmSheetBackdrop" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="sheet" id="confirmSheet">
+      <div class="sheet-drag-zone" data-drag-close="confirmSheetBackdrop"><span class="sheet-handle"></span></div>
+      <div class="sheet-header">
+        <h3 id="confirmTitle" class="sheet-title">Confirm Action</h3>
+        <button id="confirmCloseX" type="button" class="btn-quiet" aria-label="Close">✕</button>
+      </div>
+      <div class="sheet-body">
+        <p id="confirmMessage" style="margin:0;color:var(--muted);"></p>
+      </div>
+      <div class="sheet-footer">
+        <button id="confirmCancelBtn" type="button">Cancel</button>
+        <button id="confirmProceedBtn" type="button" class="btn-danger">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <span id="toastMsg"></span>
+    <button id="toastUndoBtn" type="button" class="toast-undo" style="display:none;">Undo</button>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js';
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      onAuthStateChanged,
+      signInWithPopup,
+      signOut
+    } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js';
+    import {
+      getFirestore,
+      collection,
+      doc,
+      getDocFromServer,
+      getDocs,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      query,
+      where,
+      limit,
+      serverTimestamp
+    } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js';
+
     (function () {
       const STORAGE_KEY = 'hajri_ledger_v2_data';
+      const OWNER_UID_KEY = 'hajri_ledger_owner_uid';
+      const LOCAL_TS_KEY = 'hajri_ledger_local_ts';
       const THEME_KEY = 'hajri_ledger_theme';
-      const YEARS = [2027, 2028, 2029];
+      const ADMIN_EMAIL = 'sa8518430@gmail.com';
+      const YEARS = Array.from({ length: 15 }, (_, i) => 2026 + i);
       const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
       const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -562,10 +1563,11 @@
       const CYCLES = buildCycles();
 
       function defaultState() {
+        const nowY = new Date().getFullYear();
         return {
           staff: [],
           activeStaffId: null,
-          activeYear: 2027,
+          activeYear: YEARS.includes(nowY) ? nowY : 2027,
           activeCycle: 0,
           viewMode: 'sheet' // 'sheet' | 'overview'
         };
@@ -576,7 +1578,7 @@
           const raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) return defaultState();
           const parsed = JSON.parse(raw);
-          if (!YEARS.includes(parsed.activeYear)) parsed.activeYear = 2027;
+          if (!YEARS.includes(parsed.activeYear)) parsed.activeYear = defaultState().activeYear;
           if (!Array.isArray(parsed.staff)) parsed.staff = [];
           if (!parsed.activeStaffId && parsed.staff.length) parsed.activeStaffId = parsed.staff[0].id;
           return Object.assign(defaultState(), parsed);
@@ -588,30 +1590,561 @@
       let state = loadState();
       let modalMode = 'add'; // 'add' | 'rename'
 
-      function saveState() {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      /* Firebase Runtime State & Helpers */
+      const SCOPES = ['https://www.googleapis.com/auth/spreadsheets'];
+      let fbApp = null;
+      let fbAuth = null;
+      let fbDb = null;
+      let fbGoogleProvider = null;
+      let authUser = null;
+      let authReady = false;
+      let cloudSyncReady = false;
+      let cachedAccessToken = null;
+      let inspectedRemoteStaff = null;
+      let adminRemoteSheets = [];
+      let adminOverviewUnsub = null;
+      let adminOverviewListening = false;
+      let syncTimer = null;
+      const knownCloudDocs = new Set();
+      const lastSyncedHash = new Map();
+
+      const OperationType = {
+        CREATE: 'create',
+        UPDATE: 'update',
+        DELETE: 'delete',
+        LIST: 'list',
+        GET: 'get',
+        WRITE: 'write'
+      };
+
+      function handleFirestoreError(error, operationType, path) {
+        const errInfo = {
+          error: error instanceof Error ? error.message : String(error),
+          authInfo: {
+            userId: fbAuth?.currentUser?.uid,
+            email: fbAuth?.currentUser?.email,
+            emailVerified: fbAuth?.currentUser?.emailVerified,
+            isAnonymous: fbAuth?.currentUser?.isAnonymous,
+            tenantId: fbAuth?.currentUser?.tenantId,
+            providerInfo: fbAuth?.currentUser?.providerData?.map(provider => ({
+              providerId: provider.providerId,
+              email: provider.email
+            })) || []
+          },
+          operationType,
+          path
+        };
+        console.error('Firestore Error: ', JSON.stringify(errInfo));
+        throw new Error(JSON.stringify(errInfo));
       }
 
-      function showToast(msg) {
+      function isAuthenticatedUser() {
+        return !!(authUser && authUser.emailVerified === true);
+      }
+
+      function isCurrentUserAdmin() {
+        return !!(
+          isAuthenticatedUser() &&
+          String(authUser.email || '').toLowerCase() === ADMIN_EMAIL
+        );
+      }
+
+      // Enforce non-admin local-only view on boot
+      if (!isCurrentUserAdmin() && state.viewMode === 'overview') {
+        state.viewMode = 'sheet';
+      }
+
+      function sanitizeStaffId(rawId) {
+        const clean = String(rawId || '').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 64);
+        return clean || ('s_' + Date.now());
+      }
+
+      function getCloudDocId(uid, staffId) {
+        return `${String(uid)}_${sanitizeStaffId(staffId)}`.slice(0, 128);
+      }
+
+      function sanitizeRecordsForCloud(records) {
+        const out = {};
+        if (!records || typeof records !== 'object') return out;
+        const keys = Object.keys(records).sort();
+        for (let i = 0; i < keys.length && Object.keys(out).length < 6000; i++) {
+          const k = String(keys[i]).slice(0, 24);
+          const v = records[keys[i]];
+          if (!v || typeof v !== 'object') continue;
+          const a = !!v.a;
+          const b = !!v.b;
+          const c = !!v.c;
+          const note = typeof v.note === 'string' ? v.note.slice(0, 200) : '';
+          if (a || b || c || note) {
+            out[k] = { a, b, c, note };
+          }
+        }
+        return out;
+      }
+
+      function buildCloudPayloadCore(staff) {
+        const name = String(staff.name || 'Staff').trim().slice(0, 100) || 'Staff';
+        const dutyRate = Math.min(1000000, Math.max(0, Number(staff.dutyRate) || 0));
+        const otRate = Math.min(1000000, Math.max(0, Number(staff.otRate) || 0));
+        const records = sanitizeRecordsForCloud(staff.records);
+        return { name, dutyRate, otRate, records };
+      }
+
+      function getSavedGSheetId() {
+        if (!authUser) return null;
+        return localStorage.getItem(`hajri_gsheet_id_${authUser.uid}`) || null;
+      }
+
+      function setSavedGSheetId(id) {
+        if (!authUser) return;
+        const key = `hajri_gsheet_id_${authUser.uid}`;
+        if (id) {
+          localStorage.setItem(key, id);
+        } else {
+          localStorage.removeItem(key);
+        }
+        syncGSheetLinkUI();
+      }
+
+      function syncGSheetLinkUI() {
+        const sheetId = getSavedGSheetId();
+        const url = sheetId ? `https://docs.google.com/spreadsheets/d/${sheetId}/edit` : '';
+        const toolsRow = document.getElementById('toolsGSheetLinkRow');
+        const toolsLink = document.getElementById('toolsOpenGSheetLink');
+        if (toolsRow && toolsLink) {
+          toolsRow.classList.toggle('visible', !!sheetId);
+          if (sheetId) toolsLink.href = url;
+        }
+        const footerRow = document.getElementById('footerGSheetLinkRow');
+        const footerLink = document.getElementById('footerOpenGSheetLink');
+        if (footerRow && footerLink) {
+          footerRow.classList.toggle('visible', !!sheetId);
+          if (sheetId) footerLink.href = url;
+        }
+      }
+
+      function syncAuthUI() {
+        const headerBtn = document.getElementById('authHeaderBtn');
+        const headerLabel = document.getElementById('authHeaderLabel');
+        const toolsEmail = document.getElementById('toolsAccountEmail');
+        const toolsSignIn = document.getElementById('toolsSignInBtn');
+        const toolsSyncNow = document.getElementById('toolsSyncNowBtn');
+        const toolsSignOut = document.getElementById('toolsSignOutBtn');
+
+        if (headerBtn && headerLabel) {
+          headerBtn.classList.remove('is-signed-in', 'is-admin');
+          if (authUser && authUser.emailVerified) {
+            if (isCurrentUserAdmin()) {
+              headerBtn.classList.add('is-admin');
+              headerLabel.textContent = 'Owner';
+            } else {
+              headerBtn.classList.add('is-signed-in');
+              headerLabel.textContent = 'Synced';
+            }
+          } else {
+            headerLabel.textContent = 'Sign In';
+          }
+        }
+
+        if (toolsEmail && toolsSignIn && toolsSyncNow && toolsSignOut) {
+          if (authUser && authUser.emailVerified) {
+            toolsEmail.textContent = isCurrentUserAdmin()
+              ? `${authUser.email} (Owner / All Staff Access)`
+              : `${authUser.email} (Personal Sync Active)`;
+            toolsSignIn.style.display = 'none';
+            toolsSyncNow.style.display = '';
+            toolsSignOut.style.display = '';
+          } else {
+            toolsEmail.textContent = 'Local only (Sign in with Google to sync your attendance)';
+            toolsSignIn.style.display = '';
+            toolsSyncNow.style.display = 'none';
+            toolsSignOut.style.display = 'none';
+          }
+        }
+        syncGSheetLinkUI();
+      }
+
+      async function testConnection() {
+        if (!fbDb) return;
+        try {
+          await getDocFromServer(doc(fbDb, 'test', 'connection'));
+        } catch (error) {
+          if (error instanceof Error && error.message.includes('the client is offline')) {
+            console.error('Please check your Firebase configuration.');
+          }
+        }
+      }
+
+      async function signInWithGoogle() {
+        if (!fbAuth || !fbGoogleProvider) {
+          showToast('Cloud sync initializing, try again');
+          return null;
+        }
+        try {
+          const result = await signInWithPopup(fbAuth, fbGoogleProvider);
+          fbGoogleProvider.setCustomParameters({});
+          const credential = GoogleAuthProvider.credentialFromResult(result);
+          cachedAccessToken = credential?.accessToken || null;
+          haptic(12);
+          return result;
+        } catch (err) {
+          const code = err && err.code;
+          if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+            return null;
+          }
+          if (code === 'auth/popup-blocked') {
+            showToast('Popup blocked — allow popups or open in Chrome/Safari');
+          } else if (code === 'auth/network-request-failed' || (typeof navigator !== 'undefined' && !navigator.onLine)) {
+            showToast('No internet connection — check network and retry');
+          } else {
+            showToast('Sign-in failed — please try again');
+          }
+          return null;
+        }
+      }
+
+      async function logOutGoogle() {
+        if (!fbAuth) return;
+        try {
+          ['confirmSheetBackdrop', 'daySheetBackdrop', 'profileModal', 'toolsSheetBackdrop'].forEach(closeSheet);
+          cachedAccessToken = null;
+          inspectedRemoteStaff = null;
+          unsubscribeAdminOverview();
+          await signOut(fbAuth);
+          showToast('Signed out');
+        } catch {
+          showToast('Sign-out failed');
+        }
+      }
+
+      async function syncSingleStaffToCloud(staff) {
+        if (!fbDb || !authUser || !authUser.emailVerified) return;
+        const staffId = sanitizeStaffId(staff.id);
+        if (staff.id !== staffId) {
+          staff.id = staffId;
+          if (state.activeStaffId && !state.staff.some(s => s.id === state.activeStaffId)) {
+            state.activeStaffId = staffId;
+          }
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }
+        const docId = getCloudDocId(authUser.uid, staffId);
+        const core = buildCloudPayloadCore(staff);
+        const hash = JSON.stringify(core);
+        if (lastSyncedHash.get(docId) === hash) return;
+
+        const docPath = `staff_sheets/${docId}`;
+        const docRef = doc(fbDb, 'staff_sheets', docId);
+        if (knownCloudDocs.has(docId)) {
+          try {
+            await updateDoc(docRef, {
+              name: core.name,
+              dutyRate: core.dutyRate,
+              otRate: core.otRate,
+              records: core.records,
+              updatedAt: serverTimestamp()
+            });
+            lastSyncedHash.set(docId, hash);
+          } catch (error) {
+            handleFirestoreError(error, OperationType.UPDATE, docPath);
+          }
+        } else {
+          try {
+            await setDoc(docRef, {
+              ownerUid: authUser.uid,
+              ownerEmail: authUser.email,
+              staffId,
+              name: core.name,
+              dutyRate: core.dutyRate,
+              otRate: core.otRate,
+              records: core.records,
+              createdAt: serverTimestamp(),
+              updatedAt: serverTimestamp()
+            });
+            knownCloudDocs.add(docId);
+            lastSyncedHash.set(docId, hash);
+          } catch (error) {
+            handleFirestoreError(error, OperationType.CREATE, docPath);
+          }
+        }
+      }
+
+      async function syncAllLocalStaffToCloud(showNotice) {
+        if (!fbDb || !authUser || !authUser.emailVerified) return;
+        for (const staff of state.staff) {
+          await syncSingleStaffToCloud(staff);
+        }
+        if (showNotice) showToast('Cloud sync complete');
+      }
+
+      function scheduleCloudSync() {
+        if (!fbDb || !authUser || !authUser.emailVerified || !cloudSyncReady) return;
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(() => {
+          syncAllLocalStaffToCloud(false).catch(() => {});
+        }, 1200);
+      }
+
+      async function deleteCloudSheet(staffId) {
+        if (!fbDb || !authUser || !authUser.emailVerified) return;
+        const docId = getCloudDocId(authUser.uid, staffId);
+        if (!knownCloudDocs.has(docId)) return;
+        const docPath = `staff_sheets/${docId}`;
+        try {
+          await deleteDoc(doc(fbDb, 'staff_sheets', docId));
+          knownCloudDocs.delete(docId);
+          lastSyncedHash.delete(docId);
+        } catch (error) {
+          handleFirestoreError(error, OperationType.DELETE, docPath);
+        }
+      }
+
+      async function loadOwnCloudSheets(user) {
+        if (!fbDb || !user || !user.emailVerified) return;
+        const path = 'staff_sheets';
+        try {
+          const q = query(
+            collection(fbDb, path),
+            where('ownerUid', '==', user.uid),
+            limit(50)
+          );
+          const snap = await getDocs(q);
+          const localTs = Number(localStorage.getItem(LOCAL_TS_KEY) || 0);
+          let changed = false;
+          snap.forEach(docSnap => {
+            const d = docSnap.data();
+            knownCloudDocs.add(docSnap.id);
+            const core = buildCloudPayloadCore(d);
+            lastSyncedHash.set(docSnap.id, JSON.stringify(core));
+
+            const cloudUpdatedMs = d.updatedAt && typeof d.updatedAt.toMillis === 'function' ? d.updatedAt.toMillis() : 0;
+            const localMatch = state.staff.find(s => sanitizeStaffId(s.id) === d.staffId);
+            if (!localMatch) {
+              state.staff.push({
+                id: d.staffId,
+                name: d.name || 'Staff',
+                dutyRate: Number(d.dutyRate) || 0,
+                otRate: Number(d.otRate) || 0,
+                records: d.records && typeof d.records === 'object' ? d.records : {}
+              });
+              if (!state.activeStaffId) state.activeStaffId = d.staffId;
+              changed = true;
+            } else if (
+              (!localMatch.records || Object.keys(localMatch.records).length === 0) &&
+              d.records &&
+              Object.keys(d.records).length > 0
+            ) {
+              localMatch.records = d.records;
+              changed = true;
+            } else if (localTs > 0 && cloudUpdatedMs > localTs + 2000) {
+              localMatch.name = d.name || localMatch.name;
+              localMatch.dutyRate = Number(d.dutyRate) || 0;
+              localMatch.otRate = Number(d.otRate) || 0;
+              localMatch.records = d.records && typeof d.records === 'object' ? d.records : {};
+              changed = true;
+            }
+          });
+          if (changed) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            localStorage.setItem(LOCAL_TS_KEY, String(Date.now()));
+          }
+          await syncAllLocalStaffToCloud(false);
+        } catch (error) {
+          handleFirestoreError(error, OperationType.LIST, path);
+        }
+      }
+
+      function unsubscribeAdminOverview() {
+        if (adminOverviewUnsub) {
+          adminOverviewUnsub();
+          adminOverviewUnsub = null;
+        }
+        adminOverviewListening = false;
+        adminRemoteSheets = [];
+      }
+
+      function ensureAdminOverviewListener() {
+        if (!fbDb || !authReady || !isCurrentUserAdmin()) return;
+        if (adminOverviewListening) return;
+        adminOverviewListening = true;
+        const path = 'staff_sheets';
+        const q = query(collection(fbDb, path), limit(100));
+        adminOverviewUnsub = onSnapshot(
+          q,
+          snap => {
+            const list = [];
+            snap.forEach(docSnap => {
+              const d = docSnap.data();
+              list.push({
+                docId: docSnap.id,
+                ownerUid: d.ownerUid,
+                ownerEmail: d.ownerEmail || '',
+                staffId: d.staffId,
+                id: docSnap.id,
+                name: d.name || 'Staff',
+                dutyRate: Number(d.dutyRate) || 0,
+                otRate: Number(d.otRate) || 0,
+                records: d.records && typeof d.records === 'object' ? d.records : {}
+              });
+            });
+            adminRemoteSheets = list;
+            if (state.viewMode === 'overview') {
+              render();
+            }
+          },
+          error => {
+            adminOverviewListening = false;
+            handleFirestoreError(error, OperationType.LIST, path);
+          }
+        );
+      }
+
+      async function initFirebase() {
+        try {
+          const cfg = await fetch('/firebase-applet-config.json').then(r => r.json());
+          fbApp = initializeApp(cfg);
+          fbAuth = getAuth(fbApp);
+          fbDb = cfg.firestoreDatabaseId
+            ? getFirestore(fbApp, cfg.firestoreDatabaseId)
+            : getFirestore(fbApp);
+          fbGoogleProvider = new GoogleAuthProvider();
+          SCOPES.forEach(scope => fbGoogleProvider.addScope(scope));
+          testConnection();
+
+          onAuthStateChanged(fbAuth, async user => {
+            authUser = user;
+            authReady = true;
+            cloudSyncReady = false;
+            if (!user) {
+              cachedAccessToken = null;
+            }
+            knownCloudDocs.clear();
+            lastSyncedHash.clear();
+
+            if (user && user.emailVerified) {
+              const prevUid = localStorage.getItem(OWNER_UID_KEY);
+              if (prevUid && prevUid !== user.uid) {
+                state = defaultState();
+                localStorage.removeItem(STORAGE_KEY);
+                localStorage.removeItem(LOCAL_TS_KEY);
+              }
+              localStorage.setItem(OWNER_UID_KEY, user.uid);
+            }
+
+            if (!isCurrentUserAdmin()) {
+              inspectedRemoteStaff = null;
+              unsubscribeAdminOverview();
+              if (state.viewMode === 'overview') {
+                state.viewMode = 'sheet';
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+              }
+            }
+
+            syncAuthUI();
+            render();
+
+            if (user && user.emailVerified) {
+              try {
+                await loadOwnCloudSheets(user);
+              } catch {
+                // handled by handleFirestoreError
+              } finally {
+                cloudSyncReady = true;
+              }
+              if (isCurrentUserAdmin()) {
+                if (state.staff.length === 0) {
+                  state.viewMode = 'overview';
+                }
+                if (state.viewMode === 'overview') {
+                  ensureAdminOverviewListener();
+                }
+              }
+              syncAuthUI();
+              render();
+            }
+          });
+        } catch (err) {
+          console.error('Firebase initialization skipped:', err);
+          authReady = true;
+          render();
+        }
+      }
+
+      function saveState() {
+        if (!isCurrentUserAdmin() && state.viewMode === 'overview') {
+          state.viewMode = 'sheet';
+        }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        localStorage.setItem(LOCAL_TS_KEY, String(Date.now()));
+        scheduleCloudSync();
+      }
+
+      /* UI Helpers (non-data) */
+      function haptic(ms) {
+        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+          try { navigator.vibrate(ms || 10); } catch {}
+        }
+      }
+
+      function escapeHTML(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getInitials(name) {
+        const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+        if (!parts.length) return '?';
+        if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+        return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+      }
+
+      let currentUndoFn = null;
+      function showToast(msg, undoFn) {
         const el = document.getElementById('toast');
-        el.textContent = msg;
+        const msgEl = document.getElementById('toastMsg');
+        const undoBtn = document.getElementById('toastUndoBtn');
+        msgEl.textContent = msg;
+        currentUndoFn = typeof undoFn === 'function' ? undoFn : null;
+        undoBtn.style.display = currentUndoFn ? 'inline-flex' : 'none';
         el.classList.add('show');
         clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => el.classList.remove('show'), 2400);
+        showToast._t = setTimeout(() => {
+          el.classList.remove('show');
+          currentUndoFn = null;
+        }, currentUndoFn ? 4000 : 2400);
       }
 
+      document.getElementById('toastUndoBtn').addEventListener('click', () => {
+        if (typeof currentUndoFn === 'function') {
+          const fn = currentUndoFn;
+          currentUndoFn = null;
+          document.getElementById('toast').classList.remove('show');
+          haptic(12);
+          fn();
+        }
+      });
+
       function applyTheme(theme) {
-        if (theme === 'dark') {
+        const isDark = theme === 'dark';
+        if (isDark) {
           document.documentElement.classList.add('dark');
         } else {
           document.documentElement.classList.remove('dark');
         }
+        const meta = document.getElementById('themeColorMeta');
+        if (meta) meta.setAttribute('content', isDark ? '#000000' : '#F5F3EE');
+        const toggle = document.getElementById('themeToggle');
+        if (toggle) toggle.setAttribute('aria-checked', isDark ? 'true' : 'false');
         localStorage.setItem(THEME_KEY, theme);
       }
       applyTheme(localStorage.getItem(THEME_KEY) || 'light');
 
       document.getElementById('themeToggle').addEventListener('click', () => {
         const isDark = document.documentElement.classList.contains('dark');
+        haptic(8);
         applyTheme(isDark ? 'light' : 'dark');
       });
 
@@ -689,103 +2222,705 @@
         return state.staff.find(s => s.id === state.activeStaffId) || state.staff[0] || null;
       }
 
-      function renderOnboarding(root) {
+      /* Visual-only count-up animation for summary numbers */
+      const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      function animateCountUp(el, targetVal, formatter) {
+        if (!el) return;
+        const target = Number(targetVal) || 0;
+        const prev = typeof el.dataset.animVal !== 'undefined' ? Number(el.dataset.animVal) : 0;
+        el.dataset.animVal = String(target);
+        if (prefersReducedMotion || prev === target) {
+          el.textContent = formatter ? formatter(target) : String(target);
+          return;
+        }
+        if (el._raf) cancelAnimationFrame(el._raf);
+        const start = performance.now();
+        const duration = 220;
+        function step(now) {
+          const t = Math.min(1, (now - start) / duration);
+          const eased = 1 - Math.pow(1 - t, 3);
+          const cur = Math.round(prev + (target - prev) * eased);
+          el.textContent = formatter ? formatter(cur) : String(cur);
+          if (t < 1) {
+            el._raf = requestAnimationFrame(step);
+          } else {
+            el.textContent = formatter ? formatter(target) : String(target);
+            el._raf = null;
+          }
+        }
+        el._raf = requestAnimationFrame(step);
+      }
+
+      /* Update Sticky Header Cycle Range & Bottom Nav Active State */
+      function syncChrome() {
+        const rangeEl = document.getElementById('headerCycleRange');
+        const bottomNav = document.getElementById('bottomNav');
+        const bottomNavInner = bottomNav ? bottomNav.querySelector('.bottom-nav-inner') : null;
+        const overviewTab = document.getElementById('navOverviewTab');
+        const signedIn = isAuthenticatedUser();
+        const adminMode = isCurrentUserAdmin();
+
+        if (overviewTab) overviewTab.style.display = adminMode ? '' : 'none';
+        if (bottomNavInner) bottomNavInner.classList.toggle('is-admin-nav', adminMode);
+
+        if (!signedIn) {
+          if (rangeEl) rangeEl.textContent = authReady ? 'Sign in required' : 'Checking account...';
+          if (bottomNav) bottomNav.style.display = 'none';
+          return;
+        }
+
+        const staff = inspectedRemoteStaff || getActiveStaff();
+        if (!staff && !(adminMode && state.viewMode === 'overview')) {
+          if (rangeEl) rangeEl.textContent = 'Local browser register';
+          if (bottomNav) bottomNav.style.display = adminMode ? '' : 'none';
+          return;
+        }
+        if (bottomNav) bottomNav.style.display = '';
+        const dates = getCycleDates(state.activeYear, state.activeCycle);
+        if (rangeEl && dates.length) {
+          const first = dates[0];
+          const last = dates[dates.length - 1];
+          rangeEl.textContent = `${first.dayNum} ${first.monthShort} – ${last.dayNum} ${last.monthShort} ${state.activeYear}`;
+        }
+        document.querySelectorAll('.nav-tab[data-nav]').forEach(tab => {
+          const nav = tab.dataset.nav;
+          tab.classList.toggle('is-active', nav === state.viewMode);
+        });
+      }
+
+      /* Bottom Sheet Controls: Tap Outside, Swipe Down, Keyboard Viewport */
+      function closeSheet(backdropId) {
+        const backdrop = document.getElementById(backdropId);
+        if (!backdrop) return;
+        const sheet = backdrop.querySelector('.sheet');
+        if (sheet) sheet.style.transform = '';
+        backdrop.classList.remove('open');
+      }
+
+      function openSheet(backdropId) {
+        const backdrop = document.getElementById(backdropId);
+        if (!backdrop) return;
+        const sheet = backdrop.querySelector('.sheet');
+        if (sheet) sheet.style.transform = '';
+        backdrop.classList.add('open');
+      }
+
+      function setupSheetBehavior(backdropId, onBeforeClose) {
+        const backdrop = document.getElementById(backdropId);
+        if (!backdrop) return;
+        const sheet = backdrop.querySelector('.sheet');
+        const dragZone = backdrop.querySelector('.sheet-drag-zone');
+
+        backdrop.addEventListener('click', e => {
+          if (e.target === backdrop) {
+            if (onBeforeClose) onBeforeClose();
+            closeSheet(backdropId);
+          }
+        });
+
+        if (dragZone && sheet) {
+          let startY = 0;
+          let currentDy = 0;
+          let dragging = false;
+
+          dragZone.addEventListener('pointerdown', e => {
+            startY = e.clientY;
+            currentDy = 0;
+            dragging = true;
+            sheet.style.transition = 'none';
+            dragZone.setPointerCapture(e.pointerId);
+          });
+
+          dragZone.addEventListener('pointermove', e => {
+            if (!dragging) return;
+            const dy = Math.max(0, e.clientY - startY);
+            currentDy = dy;
+            sheet.style.transform = `translateY(${dy}px)`;
+          });
+
+          const endDrag = () => {
+            if (!dragging) return;
+            dragging = false;
+            sheet.style.transition = '';
+            if (currentDy > 80) {
+              if (onBeforeClose) onBeforeClose();
+              closeSheet(backdropId);
+            } else {
+              sheet.style.transform = '';
+            }
+          };
+          dragZone.addEventListener('pointerup', endDrag);
+          dragZone.addEventListener('pointercancel', endDrag);
+        }
+      }
+
+      setupSheetBehavior('profileModal');
+      setupSheetBehavior('daySheetBackdrop', () => {
+        if (typeof flushDaySheetNote === 'function') flushDaySheetNote();
+      });
+      setupSheetBehavior('toolsSheetBackdrop');
+      setupSheetBehavior('confirmSheetBackdrop');
+
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          ['confirmSheetBackdrop', 'daySheetBackdrop', 'profileModal', 'toolsSheetBackdrop'].forEach(closeSheet);
+        }
+      });
+
+      /* Keep Sticky Save/Cancel visible above mobile virtual keyboard */
+      if (window.visualViewport) {
+        const adjustForKeyboard = () => {
+          const vv = window.visualViewport;
+          const kbHeight = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+          document.querySelectorAll('.sheet').forEach(sh => {
+            sh.style.maxHeight = `${Math.floor(vv.height * 0.92)}px`;
+          });
+          const profileBackdrop = document.getElementById('profileModal');
+          const dayBackdrop = document.getElementById('daySheetBackdrop');
+          if (profileBackdrop) profileBackdrop.style.paddingBottom = `${kbHeight}px`;
+          if (dayBackdrop) dayBackdrop.style.paddingBottom = `${kbHeight}px`;
+        };
+        window.visualViewport.addEventListener('resize', adjustForKeyboard);
+        window.visualViewport.addEventListener('scroll', adjustForKeyboard);
+      }
+
+      /* Destructive / Mutation Confirmation Bottom Sheet */
+      let confirmHandler = null;
+      function openConfirmSheet({ title, message, confirmLabel, isDanger = true, onConfirm }) {
+        document.getElementById('confirmTitle').textContent = title || 'Confirm Action';
+        document.getElementById('confirmMessage').textContent = message || '';
+        const proceedBtn = document.getElementById('confirmProceedBtn');
+        proceedBtn.textContent = confirmLabel || 'Confirm';
+        proceedBtn.className = isDanger ? 'btn-danger' : 'btn-primary';
+        confirmHandler = onConfirm;
+        openSheet('confirmSheetBackdrop');
+      }
+
+      document.getElementById('confirmCancelBtn').addEventListener('click', () => closeSheet('confirmSheetBackdrop'));
+      document.getElementById('confirmCloseX').addEventListener('click', () => closeSheet('confirmSheetBackdrop'));
+      document.getElementById('confirmProceedBtn').addEventListener('click', () => {
+        const fn = confirmHandler;
+        confirmHandler = null;
+        closeSheet('confirmSheetBackdrop');
+        if (typeof fn === 'function') fn();
+      });
+
+      /* Status badge formatter (Icon + Letter, never color alone) */
+      function getStatusChipMarkup(duty, ot) {
+        if (duty === 0) {
+          return `<span class="day-status-chip">&mdash; Off</span>`;
+        }
+        if (ot > 0) {
+          return `<span class="day-status-chip is-ot">&#10003; D + ${ot} OT</span>`;
+        }
+        return `<span class="day-status-chip is-duty">&#10003; 1 Duty</span>`;
+      }
+
+      /* Mandatory Google Sign-In Gate */
+      function renderAuthGate(root) {
+        syncChrome();
+        if (!authReady) {
+          root.innerHTML = `
+            <section class="onboarding view-stage" aria-label="Loading account status">
+              <div class="onboarding-illustration" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+              </div>
+              <h2>Checking Google Sign-In…</h2>
+              <p>Please wait while your account session is verified.</p>
+              <div class="form-stack" aria-hidden="true">
+                <div class="skeleton-line" style="height:44px;width:100%;"></div>
+                <div class="skeleton-line" style="width:70%;"></div>
+              </div>
+            </section>
+          `;
+          return;
+        }
+
+        if (authUser && !authUser.emailVerified) {
+          root.innerHTML = `
+            <section class="onboarding view-stage" aria-label="Email verification required">
+              <div class="onboarding-illustration" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+              </div>
+              <h2>Verified Google account required</h2>
+              <p>Your account email is not verified. Please sign out and sign in with a verified Google account.</p>
+              <button type="button" id="authGateSignOutBtn" class="btn-danger" style="width:100%;">Sign Out</button>
+            </section>
+          `;
+          document.getElementById('authGateSignOutBtn')?.addEventListener('click', () => logOutGoogle());
+          return;
+        }
+
         root.innerHTML = `
-          <section class="onboarding">
+          <section class="onboarding view-stage" aria-label="Google Sign-In Required">
+            <div class="onboarding-illustration" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+            </div>
+            <h2>Google se Sign In karein</h2>
+            <p>App kholne aur apna 26th–25th attendance register use karne ke liye Google account se sign in karna zaroori hai.</p>
+            <div style="display:flex;flex-direction:column;gap:10px;margin-top:var(--sp-3);">
+              <button type="button" id="authGateSignInBtn" class="btn-primary" style="width:100%;min-height:48px;font-size:0.95rem;">
+                <span class="gsi-btn-icon" aria-hidden="true">
+                  <svg viewBox="0 0 48 48" width="14" height="14" style="display:block;">
+                    <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path>
+                    <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"></path>
+                    <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"></path>
+                    <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path>
+                  </svg>
+                </span>
+                <span>Sign in with Google</span>
+              </button>
+              <p style="margin:0;font-size:0.8125rem;color:var(--muted);text-align:center;">
+                Har staff member sirf apna personal sheet dekh aur edit kar sakta hai.
+              </p>
+            </div>
+          </section>
+        `;
+        document.getElementById('authGateSignInBtn')?.addEventListener('click', () => {
+          haptic(10);
+          signInWithGoogle();
+        });
+      }
+
+      /* Onboarding Empty State */
+      function renderOnboarding(root) {
+        syncChrome();
+        root.innerHTML = `
+          <section class="onboarding view-stage">
+            <div class="onboarding-illustration" aria-hidden="true">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="3" width="16" height="18" rx="2"></rect>
+                <path d="M8 7h8M8 11h8M8 15h5"></path>
+              </svg>
+            </div>
             <h2>Apna attendance register shuru karein</h2>
-            <p>Enter your name to create your personal local record for 2027–2029. No sample names are pre-loaded; your data stays only on this device.</p>
-            <form id="onboardForm" class="form-stack">
+            <p>Enter your name to create your personal 2026–2040 attendance sheet, synced safely with your Google account.</p>
+            <form id="onboardForm" class="form-stack" novalidate>
               <div class="field">
                 <label for="obName">Your Name</label>
-                <input id="obName" type="text" required placeholder="e.g. Sumit" />
+                <input id="obName" type="text" required placeholder="e.g. Sumit" autocomplete="name" />
+                <div id="obNameError" class="field-error" role="alert"></div>
               </div>
               <div class="form-row">
                 <div class="field">
                   <label for="obDutyRate">Duty Rate (₹)</label>
-                  <input id="obDutyRate" type="number" min="0" step="1" value="690" required />
+                  <input id="obDutyRate" type="number" inputmode="numeric" min="0" step="1" value="690" required />
+                  <div id="obDutyError" class="field-error" role="alert"></div>
                 </div>
                 <div class="field">
                   <label for="obOtRate">OT Rate (₹)</label>
-                  <input id="obOtRate" type="number" min="0" step="1" value="690" required />
+                  <input id="obOtRate" type="number" inputmode="numeric" min="0" step="1" value="690" required />
+                  <div id="obOtError" class="field-error" role="alert"></div>
                 </div>
               </div>
-              <div style="margin-top: var(--sp-2);">
-                <button type="submit" class="btn-primary">Create My Sheet</button>
+              <div style="margin-top: var(--sp-2); display: flex; flex-direction: column; gap: 8px;">
+                <button type="submit" class="btn-primary" style="width:100%;">Create My Sheet</button>
+                ${isCurrentUserAdmin()
+                  ? `<button type="button" id="obAdminOverviewBtn" style="width:100%;">Open All Staff Overview</button>`
+                  : ''
+                }
               </div>
             </form>
           </section>
         `;
+        document.getElementById('obAdminOverviewBtn')?.addEventListener('click', () => {
+          if (!isCurrentUserAdmin()) return;
+          state.viewMode = 'overview';
+          ensureAdminOverviewListener();
+          render();
+        });
         document.getElementById('onboardForm').addEventListener('submit', e => {
           e.preventDefault();
-          const name = document.getElementById('obName').value.trim();
-          if (!name) return;
-          const dutyRate = Number(document.getElementById('obDutyRate').value) || 0;
-          const otRate = Number(document.getElementById('obOtRate').value) || 0;
+          const nameInput = document.getElementById('obName');
+          const dutyInput = document.getElementById('obDutyRate');
+          const otInput = document.getElementById('obOtRate');
+          const nameErr = document.getElementById('obNameError');
+          const dutyErr = document.getElementById('obDutyError');
+          const otErr = document.getElementById('obOtError');
+
+          const name = nameInput.value.trim();
+          const dutyRaw = dutyInput.value.trim();
+          const otRaw = otInput.value.trim();
+          const dutyRate = Number(dutyRaw) || 0;
+          const otRate = Number(otRaw) || 0;
+
+          let valid = true;
+          if (!name) {
+            nameInput.classList.add('is-invalid');
+            nameErr.textContent = 'Please enter your name.';
+            nameErr.classList.add('visible');
+            valid = false;
+          } else {
+            nameInput.classList.remove('is-invalid');
+            nameErr.classList.remove('visible');
+          }
+          if (dutyRaw === '' || Number(dutyRaw) < 0 || Number.isNaN(Number(dutyRaw))) {
+            dutyInput.classList.add('is-invalid');
+            dutyErr.textContent = 'Enter 0 or more.';
+            dutyErr.classList.add('visible');
+            valid = false;
+          } else {
+            dutyInput.classList.remove('is-invalid');
+            dutyErr.classList.remove('visible');
+          }
+          if (otRaw === '' || Number(otRaw) < 0 || Number.isNaN(Number(otRaw))) {
+            otInput.classList.add('is-invalid');
+            otErr.textContent = 'Enter 0 or more.';
+            otErr.classList.add('visible');
+            valid = false;
+          } else {
+            otInput.classList.remove('is-invalid');
+            otErr.classList.remove('visible');
+          }
+          if (!valid) return;
+
           const id = 's_' + Date.now();
           state.staff.push({ id, name, dutyRate, otRate, records: {} });
           state.activeStaffId = id;
           saveState();
+          haptic(15);
           render();
           showToast('Profile created');
         });
       }
 
+      /* Add / Rename Staff Bottom Sheet */
+      function clearModalValidation() {
+        ['modalName', 'modalDutyRate', 'modalOtRate'].forEach(id => {
+          document.getElementById(id).classList.remove('is-invalid');
+        });
+        ['modalNameError', 'modalDutyError', 'modalOtError'].forEach(id => {
+          const el = document.getElementById(id);
+          el.textContent = '';
+          el.classList.remove('visible');
+        });
+      }
+
       function openModal(mode) {
         modalMode = mode;
+        clearModalValidation();
         const staff = getActiveStaff();
-        const modal = document.getElementById('profileModal');
         document.getElementById('modalTitle').textContent = mode === 'rename' ? 'Rename / Edit Rates' : 'Add Staff Profile';
         document.getElementById('modalName').value = mode === 'rename' && staff ? staff.name : '';
         document.getElementById('modalDutyRate').value = mode === 'rename' && staff ? staff.dutyRate : 690;
         document.getElementById('modalOtRate').value = mode === 'rename' && staff ? staff.otRate : 690;
-        modal.classList.add('open');
-        document.getElementById('modalName').focus();
+        document.getElementById('modalDeleteZone').style.display = mode === 'rename' && staff ? 'block' : 'none';
+        openSheet('profileModal');
+        setTimeout(() => document.getElementById('modalName').focus(), 160);
       }
 
-      document.getElementById('modalCancel').addEventListener('click', () => {
-        document.getElementById('profileModal').classList.remove('open');
+      document.getElementById('modalCancel').addEventListener('click', () => closeSheet('profileModal'));
+      document.getElementById('modalCloseX').addEventListener('click', () => closeSheet('profileModal'));
+
+      document.getElementById('modalDeleteBtn').addEventListener('click', () => {
+        const staff = getActiveStaff();
+        if (!staff) return;
+        closeSheet('profileModal');
+        openConfirmSheet({
+          title: 'Delete Staff Profile',
+          message: `Remove "${staff.name}" and their saved shifts from this device?`,
+          confirmLabel: 'Delete Staff',
+          onConfirm: () => {
+            const idx = state.staff.findIndex(s => s.id === staff.id);
+            if (idx === -1) return;
+            const removedStaff = JSON.parse(JSON.stringify(staff));
+            const prevActiveId = state.activeStaffId;
+            state.staff.splice(idx, 1);
+            state.activeStaffId = state.staff.length ? state.staff[0].id : null;
+            saveState();
+            const pendingDeleteTimer = setTimeout(() => {
+              deleteCloudSheet(removedStaff.id).catch(() => {});
+            }, 4200);
+            haptic(20);
+            render();
+            showToast(`Deleted ${removedStaff.name}`, () => {
+              clearTimeout(pendingDeleteTimer);
+              state.staff.splice(idx, 0, removedStaff);
+              state.activeStaffId = prevActiveId || removedStaff.id;
+              saveState();
+              render();
+            });
+          }
+        });
       });
 
       document.getElementById('modalForm').addEventListener('submit', e => {
         e.preventDefault();
-        const name = document.getElementById('modalName').value.trim();
-        const dutyRate = Number(document.getElementById('modalDutyRate').value) || 0;
-        const otRate = Number(document.getElementById('modalOtRate').value) || 0;
-        if (!name) return;
+        const nameEl = document.getElementById('modalName');
+        const dutyEl = document.getElementById('modalDutyRate');
+        const otEl = document.getElementById('modalOtRate');
+        const nameErr = document.getElementById('modalNameError');
+        const dutyErr = document.getElementById('modalDutyError');
+        const otErr = document.getElementById('modalOtError');
+
+        const name = nameEl.value.trim();
+        const dutyRaw = dutyEl.value.trim();
+        const otRaw = otEl.value.trim();
+        const dutyRate = Number(dutyRaw) || 0;
+        const otRate = Number(otRaw) || 0;
+
+        let valid = true;
+        if (!name) {
+          nameEl.classList.add('is-invalid');
+          nameErr.textContent = 'Please enter a staff name.';
+          nameErr.classList.add('visible');
+          valid = false;
+        } else {
+          nameEl.classList.remove('is-invalid');
+          nameErr.classList.remove('visible');
+        }
+        if (dutyRaw === '' || Number(dutyRaw) < 0 || Number.isNaN(Number(dutyRaw))) {
+          dutyEl.classList.add('is-invalid');
+          dutyErr.textContent = 'Enter 0 or more.';
+          dutyErr.classList.add('visible');
+          valid = false;
+        } else {
+          dutyEl.classList.remove('is-invalid');
+          dutyErr.classList.remove('visible');
+        }
+        if (otRaw === '' || Number(otRaw) < 0 || Number.isNaN(Number(otRaw))) {
+          otEl.classList.add('is-invalid');
+          otErr.textContent = 'Enter 0 or more.';
+          otErr.classList.add('visible');
+          valid = false;
+        } else {
+          otEl.classList.remove('is-invalid');
+          otErr.classList.remove('visible');
+        }
+        if (!valid) return;
 
         if (modalMode === 'add') {
           const id = 's_' + Date.now();
+          const prevActiveId = state.activeStaffId;
           state.staff.push({ id, name, dutyRate, otRate, records: {} });
           state.activeStaffId = id;
           state.viewMode = 'sheet';
-          showToast('Added ' + name);
+          closeSheet('profileModal');
+          saveState();
+          haptic(12);
+          render();
+          showToast('Added ' + name, () => {
+            state.staff = state.staff.filter(s => s.id !== id);
+            state.activeStaffId = prevActiveId;
+            saveState();
+            render();
+          });
         } else {
           const staff = getActiveStaff();
           if (staff) {
+            const prev = { name: staff.name, dutyRate: staff.dutyRate, otRate: staff.otRate };
             staff.name = name;
             staff.dutyRate = dutyRate;
             staff.otRate = otRate;
-            showToast('Updated profile');
+            closeSheet('profileModal');
+            saveState();
+            haptic(12);
+            render();
+            showToast('Updated profile', () => {
+              staff.name = prev.name;
+              staff.dutyRate = prev.dutyRate;
+              staff.otRate = prev.otRate;
+              saveState();
+              render();
+            });
           }
         }
-        document.getElementById('profileModal').classList.remove('open');
-        saveState();
-        render();
       });
 
-      function exportJSON() {
-        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = `attendance_backup_${state.activeYear}.json`;
-        a.click();
-        URL.revokeObjectURL(a.href);
-        showToast('Exported JSON');
-      }
+      /* Day Entry Bottom Sheet Logic (wraps setEntry & calcRow without modifying them) */
+      let activeDayContext = null;
 
-      function exportCSV() {
+      function syncDaySheetUI() {
+        if (!activeDayContext) return;
         const staff = getActiveStaff();
         if (!staff) return;
+        const en = getEntry(staff, activeDayContext.key);
+        const { duty, ot, totalShifts } = calcRow(en);
+
+        document.getElementById('dsShiftA').classList.toggle('is-active', !!en.a);
+        document.getElementById('dsShiftB').classList.toggle('is-active', !!en.b);
+        document.getElementById('dsShiftC').classList.toggle('is-active', !!en.c);
+        document.getElementById('dsDutyVal').textContent = String(duty);
+        document.getElementById('dsOtVal').textContent = String(ot);
+        document.getElementById('dsNoteInput').value = en.note || '';
+
+        document.querySelectorAll('[data-ds-preset]').forEach(btn => {
+          btn.classList.toggle('is-active', Number(btn.dataset.dsPreset) === totalShifts);
+        });
+      }
+
+      function openDaySheet(dateObj) {
+        const staff = getActiveStaff();
+        if (!staff) return;
+        activeDayContext = dateObj;
+        document.getElementById('daySheetTitle').textContent = `${dateObj.dayNum} ${dateObj.monthShort}${dateObj.isToday ? ' · Today' : ''}`;
+        document.getElementById('daySheetSub').textContent = dateObj.dayName;
+        syncDaySheetUI();
+        openSheet('daySheetBackdrop');
+      }
+
+      function applyDayPatchWithUndo(staff, key, patch, label) {
+        const prev = Object.assign({}, getEntry(staff, key));
+        setEntry(staff, key, patch);
+        haptic(10);
+        syncDaySheetUI();
+        syncRowAndTotals(staff, key);
+        showToast(label || 'Updated day', () => {
+          setEntry(staff, key, prev);
+          syncDaySheetUI();
+          syncRowAndTotals(staff, key);
+        });
+      }
+
+      document.querySelectorAll('[data-ds-shift]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (!activeDayContext) return;
+          const staff = getActiveStaff();
+          if (!staff) return;
+          const shift = btn.dataset.dsShift;
+          const cur = getEntry(staff, activeDayContext.key);
+          applyDayPatchWithUndo(staff, activeDayContext.key, { [shift]: !cur[shift] }, `Shift ${shift.toUpperCase()} updated`);
+        });
+      });
+
+      document.querySelectorAll('[data-ds-preset]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (!activeDayContext) return;
+          const staff = getActiveStaff();
+          if (!staff) return;
+          const preset = Number(btn.dataset.dsPreset);
+          const patch = preset === 0
+            ? { a: false, b: false, c: false }
+            : preset === 1
+              ? { a: true, b: false, c: false }
+              : preset === 2
+                ? { a: true, b: true, c: false }
+                : { a: true, b: true, c: true };
+          applyDayPatchWithUndo(staff, activeDayContext.key, patch, 'Shifts updated');
+        });
+      });
+
+      function flushDaySheetNote() {
+        if (!activeDayContext) return;
+        const staff = getActiveStaff();
+        const noteEl = document.getElementById('dsNoteInput');
+        if (!staff || !noteEl) return;
+        const nextNote = noteEl.value.trim();
+        const cur = getEntry(staff, activeDayContext.key);
+        if (nextNote !== (cur.note || '')) {
+          applyDayPatchWithUndo(staff, activeDayContext.key, { note: nextNote }, 'Note saved');
+        }
+      }
+
+      document.getElementById('dsNoteInput').addEventListener('change', () => {
+        flushDaySheetNote();
+      });
+      document.getElementById('dsNoteInput').addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          flushDaySheetNote();
+          closeSheet('daySheetBackdrop');
+        }
+      });
+
+      document.getElementById('dsClearBtn').addEventListener('click', () => {
+        if (!activeDayContext) return;
+        const staff = getActiveStaff();
+        if (!staff) return;
+        applyDayPatchWithUndo(staff, activeDayContext.key, { a: false, b: false, c: false, note: '' }, 'Day cleared');
+      });
+
+      document.getElementById('dsDoneBtn').addEventListener('click', () => {
+        flushDaySheetNote();
+        closeSheet('daySheetBackdrop');
+      });
+      document.getElementById('daySheetCloseX').addEventListener('click', () => {
+        flushDaySheetNote();
+        closeSheet('daySheetBackdrop');
+      });
+
+      function syncRowAndTotals(staff, key) {
+        const en = getEntry(staff, key);
+        const { duty, ot } = calcRow(en);
+
+        const card = document.querySelector(`.day-card[data-key="${key}"]`);
+        if (card) {
+          card.classList.toggle('is-marked', duty > 0);
+          card.querySelectorAll('.shift-toggle-btn').forEach(btn => {
+            const s = btn.dataset.shift;
+            const on = !!en[s];
+            btn.classList.toggle('is-on', on);
+            btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+            btn.querySelector('.shift-mark-icon').textContent = on ? '✓' : '';
+          });
+          const chipWrap = card.querySelector('.day-status-wrap');
+          if (chipWrap) chipWrap.innerHTML = getStatusChipMarkup(duty, ot);
+          const noteBtn = card.querySelector('.day-note-trigger');
+          if (noteBtn) {
+            noteBtn.classList.toggle('has-note', !!en.note);
+            noteBtn.querySelector('.day-note-text').textContent = en.note ? en.note : 'Add note...';
+          }
+        }
+
+        const tr = document.querySelector(`tr[data-key="${key}"]`);
+        if (tr) {
+          tr.classList.toggle('is-marked', duty > 0);
+          tr.querySelector('.duty-cell').textContent = duty;
+          tr.querySelector('.ot-cell').textContent = ot;
+          tr.querySelectorAll('input.shift-cb').forEach(cb => {
+            cb.checked = !!en[cb.dataset.shift];
+          });
+          const noteInp = tr.querySelector('input.note-input');
+          if (noteInp && noteInp !== document.activeElement) noteInp.value = en.note || '';
+        }
+
+        updateLiveTotals(staff);
+      }
+
+      /* Exports: CSV & Google Sheets Backup */
+      function buildExportDataset() {
+        const cycleLabel = `${CYCLES[state.activeCycle].label} ${state.activeYear}`;
+        if (isCurrentUserAdmin() && state.viewMode === 'overview' && !inspectedRemoteStaff) {
+          const combined = buildAdminOverviewList();
+          const rows = [['Staff Name', 'Account', 'Duty Rate', 'OT Rate', 'Active Days', 'Total Duty', 'Total OT', 'Estimated Salary']];
+          let grandDuty = 0;
+          let grandOt = 0;
+          let grandSalary = 0;
+          combined.forEach(item => {
+            const t = calcCycleTotals(item.staff, state.activeYear, state.activeCycle);
+            grandDuty += t.totalDuty;
+            grandOt += t.totalOt;
+            grandSalary += t.salary;
+            rows.push([
+              item.staff.name,
+              item.ownerLabel,
+              String(Number(item.staff.dutyRate) || 0),
+              String(Number(item.staff.otRate) || 0),
+              String(t.activeDays),
+              String(t.totalDuty),
+              String(t.totalOt),
+              String(t.salary)
+            ]);
+          });
+          rows.push(['Grand Total', '', '', '', '', String(grandDuty), String(grandOt), String(grandSalary)]);
+          return {
+            tabTitle: sanitizeSheetTabTitle(`Overview - ${cycleLabel}`),
+            fileBase: `All_Staff_Overview_${CYCLES[state.activeCycle].label}_${state.activeYear}`,
+            rows
+          };
+        }
+
+        const staff = inspectedRemoteStaff || getActiveStaff();
+        if (!staff) return null;
         const { dates, totalDuty, totalOt, salary } = calcCycleTotals(staff, state.activeYear, state.activeCycle);
         const rows = [['Date', 'Day', 'A', 'B', 'C', 'Duty', 'OT', 'Note']];
         dates.forEach(d => {
@@ -799,94 +2934,585 @@
             en.c ? '1' : '0',
             String(duty),
             String(ot),
-            `"${(en.note || '').replace(/"/g, '""')}"`
+            en.note || ''
           ]);
         });
         rows.push(['Total', '', '', '', '', String(totalDuty), String(totalOt), String(salary)]);
-        const csv = rows.map(r => r.join(',')).join('\n');
+        return {
+          tabTitle: sanitizeSheetTabTitle(`${staff.name} - ${cycleLabel}`),
+          fileBase: `${staff.name.replace(/\s+/g, '_')}_${CYCLES[state.activeCycle].label}_${state.activeYear}`,
+          rows
+        };
+      }
+
+      function sanitizeSheetTabTitle(title) {
+        return String(title || 'Attendance')
+          .replace(/[\[\]\:\*\?\/\\]/g, '-')
+          .trim()
+          .slice(0, 90) || 'Attendance';
+      }
+
+      function csvEscape(cell) {
+        const s = String(cell ?? '');
+        if (/[",\n\r]/.test(s)) {
+          return `"${s.replace(/"/g, '""')}"`;
+        }
+        return s;
+      }
+
+      function exportCSV() {
+        const data = buildExportDataset();
+        if (!data) {
+          showToast('No attendance sheet to export');
+          return;
+        }
+        const csv = data.rows.map(r => r.map(csvEscape).join(',')).join('\n');
         const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = `${staff.name.replace(/\s+/g, '_')}_${CYCLES[state.activeCycle].label}_${state.activeYear}.csv`;
+        a.download = `${data.fileBase}.csv`;
         a.click();
         URL.revokeObjectURL(a.href);
         showToast('Exported CSV');
       }
 
-      document.getElementById('importFileInput').addEventListener('change', e => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          try {
-            const parsed = JSON.parse(String(reader.result));
-            if (parsed && Array.isArray(parsed.staff)) {
-              state = Object.assign(defaultState(), parsed);
-              if (!YEARS.includes(state.activeYear)) state.activeYear = 2027;
+      function sheetTextCell(val) {
+        const s = String(val ?? '');
+        if (/^[=+\-@]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) {
+          return "'" + s;
+        }
+        return s;
+      }
+
+      async function ensureSheetsAccessToken() {
+        if (cachedAccessToken) return cachedAccessToken;
+        const result = await signInWithGoogle();
+        if (!result || !cachedAccessToken) {
+          throw new Error('PERMISSION_CANCELLED');
+        }
+        return cachedAccessToken;
+      }
+
+      function throwIfAuthError(res) {
+        if (res.status === 401) {
+          cachedAccessToken = null;
+          throw new Error('AUTH_EXPIRED');
+        }
+        if (res.status === 403) {
+          cachedAccessToken = null;
+          throw new Error('PERMISSION_DENIED');
+        }
+      }
+
+      async function writeDatasetToGoogleSheet(dataset) {
+        const accessToken = await ensureSheetsAccessToken();
+        let spreadsheetId = getSavedGSheetId();
+
+        if (spreadsheetId) {
+          const metaRes = await fetch(
+            `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(spreadsheetId)}?fields=properties.title,sheets.properties`,
+            { headers: { Authorization: `Bearer ${accessToken}` } }
+          );
+          throwIfAuthError(metaRes);
+          if (metaRes.status === 404) {
+            setSavedGSheetId(null);
+            spreadsheetId = null;
+          } else if (!metaRes.ok) {
+            throw new Error('Failed to read Google Sheet metadata');
+          } else {
+            const meta = await metaRes.json();
+            const existingSheets = Array.isArray(meta.sheets) ? meta.sheets : [];
+            const hasTab = existingSheets.some(s => s.properties && s.properties.title === dataset.tabTitle);
+            if (!hasTab) {
+              const addRes = await fetch(
+                `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(spreadsheetId)}:batchUpdate`,
+                {
+                  method: 'POST',
+                  headers: {
+                    Authorization: `Bearer ${accessToken}`,
+                    'Content-Type': 'application/json'
+                  },
+                  body: JSON.stringify({
+                    requests: [{ addSheet: { properties: { title: dataset.tabTitle } } }]
+                  })
+                }
+              );
+              throwIfAuthError(addRes);
+              if (!addRes.ok) throw new Error('Failed to add sheet tab');
+            }
+          }
+        }
+
+        if (!spreadsheetId) {
+          const createRes = await fetch('https://sheets.googleapis.com/v4/spreadsheets', {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${accessToken}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              properties: { title: '26th-25th Attendance Backup' },
+              sheets: [{ properties: { title: dataset.tabTitle } }]
+            })
+          });
+          throwIfAuthError(createRes);
+          if (!createRes.ok) throw new Error('Failed to create Google Sheet');
+          const created = await createRes.json();
+          spreadsheetId = created.spreadsheetId;
+          setSavedGSheetId(spreadsheetId);
+        }
+
+        const clearRange = encodeURIComponent(`'${dataset.tabTitle.replace(/'/g, "''")}'!A1:Z500`);
+        const clearRes = await fetch(
+          `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(spreadsheetId)}/values/${clearRange}:clear`,
+          {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${accessToken}` }
+          }
+        );
+        throwIfAuthError(clearRes);
+
+        const safeRows = dataset.rows.map(row => row.map(sheetTextCell));
+        const writeRange = encodeURIComponent(`'${dataset.tabTitle.replace(/'/g, "''")}'!A1`);
+        const putRes = await fetch(
+          `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(spreadsheetId)}/values/${writeRange}?valueInputOption=USER_ENTERED`,
+          {
+            method: 'PUT',
+            headers: {
+              Authorization: `Bearer ${accessToken}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ values: safeRows })
+          }
+        );
+        throwIfAuthError(putRes);
+        if (!putRes.ok) throw new Error('Failed to write Google Sheet values');
+        return spreadsheetId;
+      }
+
+      function backupToGoogleSheets() {
+        const dataset = buildExportDataset();
+        if (!dataset) {
+          showToast('No attendance sheet to back up');
+          return;
+        }
+        const existingId = getSavedGSheetId();
+        openConfirmSheet({
+          title: 'Backup to Google Sheets',
+          message: existingId
+            ? `Update tab "${dataset.tabTitle}" in your connected Google Sheet with ${dataset.rows.length} rows?`
+            : `Create a new Google Sheet "26th-25th Attendance Backup" and write ${dataset.rows.length} rows into tab "${dataset.tabTitle}"?`,
+          confirmLabel: 'Save to Sheets',
+          isDanger: false,
+          onConfirm: async () => {
+            showToast('Saving to Google Sheets...');
+            try {
+              await writeDatasetToGoogleSheet(dataset);
+              haptic(15);
+              syncGSheetLinkUI();
+              showToast('Saved to Google Sheets');
+            } catch (err) {
+              const code = err && err.message;
+              if (code === 'AUTH_EXPIRED') {
+                showToast('Session expired — tap Backup to Google Sheets again');
+              } else if (code === 'PERMISSION_DENIED') {
+                if (fbGoogleProvider) {
+                  fbGoogleProvider.setCustomParameters({ prompt: 'consent' });
+                }
+                showToast('Please allow Google Sheets permission and try again');
+              } else if (code === 'PERMISSION_CANCELLED') {
+                showToast('Google Sheets backup cancelled');
+              } else if (typeof navigator !== 'undefined' && !navigator.onLine) {
+                showToast('No internet connection — connect and try again');
+              } else {
+                showToast('Google Sheets backup failed');
+              }
+            }
+          }
+        });
+      }
+
+      /* Jump to Current Cycle action */
+      function jumpToCurrentCycle() {
+        const now = new Date();
+        const d = now.getDate();
+        let y = now.getFullYear();
+        let m = now.getMonth();
+        if (d >= 26) {
+          m = (m + 1) % 12;
+          if (m === 0) y += 1;
+        }
+        if (YEARS.includes(y)) state.activeYear = y;
+        state.activeCycle = m;
+        state.viewMode = 'sheet';
+        saveState();
+        haptic(10);
+        render();
+        showToast('Jumped to current cycle');
+      }
+
+      /* Reset with Confirmation Sheet + Undo */
+      function confirmResetAll() {
+        openConfirmSheet({
+          title: 'Reset All Records',
+          message: 'Clear all saved attendance records on this device?',
+          confirmLabel: 'Reset',
+          onConfirm: () => {
+            const prevSnapshot = JSON.stringify(state);
+            const oldStaffIds = state.staff.map(s => s.id);
+            localStorage.removeItem(STORAGE_KEY);
+            state = defaultState();
+            const pendingDeleteTimer = setTimeout(() => {
+              oldStaffIds.forEach(sid => deleteCloudSheet(sid).catch(() => {}));
+            }, 4200);
+            haptic(20);
+            render();
+            showToast('All records reset', () => {
+              clearTimeout(pendingDeleteTimer);
+              state = JSON.parse(prevSnapshot);
               saveState();
               render();
-              showToast('Imported JSON');
-            } else {
-              showToast('Invalid JSON format');
-            }
-          } catch {
-            showToast('Failed to read JSON');
+            });
           }
-        };
-        reader.readAsText(file);
-        e.target.value = '';
+        });
+      }
+
+      /* Auth Topbar & Tools Sheet Wiring */
+      document.getElementById('authHeaderBtn').addEventListener('click', () => {
+        haptic(8);
+        if (authUser && authUser.emailVerified) {
+          openSheet('toolsSheetBackdrop');
+        } else {
+          signInWithGoogle();
+        }
+      });
+      document.getElementById('toolsSignInBtn').addEventListener('click', () => {
+        closeSheet('toolsSheetBackdrop');
+        signInWithGoogle();
+      });
+      document.getElementById('toolsSyncNowBtn').addEventListener('click', () => {
+        syncAllLocalStaffToCloud(true).catch(() => showToast('Sync failed'));
+      });
+      document.getElementById('toolsSignOutBtn').addEventListener('click', () => {
+        closeSheet('toolsSheetBackdrop');
+        logOutGoogle();
       });
 
-      function renderToolbar(staff) {
+      /* Bottom Nav & Tools Sheet Wiring */
+      document.querySelectorAll('.nav-tab[data-nav]').forEach(tab => {
+        tab.addEventListener('click', () => {
+          const nav = tab.dataset.nav;
+          haptic(8);
+          if (nav === 'sheet') {
+            inspectedRemoteStaff = null;
+            state.viewMode = 'sheet';
+            saveState();
+            render();
+          } else if (nav === 'overview') {
+            if (!isCurrentUserAdmin()) return;
+            inspectedRemoteStaff = null;
+            state.viewMode = 'overview';
+            ensureAdminOverviewListener();
+            saveState();
+            render();
+          } else if (nav === 'current') {
+            inspectedRemoteStaff = null;
+            jumpToCurrentCycle();
+          } else if (nav === 'tools') {
+            syncAuthUI();
+            openSheet('toolsSheetBackdrop');
+          }
+        });
+      });
+
+      document.getElementById('toolsSheetCloseX').addEventListener('click', () => closeSheet('toolsSheetBackdrop'));
+      document.getElementById('toolsSheetCloseBtn').addEventListener('click', () => closeSheet('toolsSheetBackdrop'));
+      document.getElementById('sheetExportCsvBtn').addEventListener('click', () => { closeSheet('toolsSheetBackdrop'); exportCSV(); });
+      document.getElementById('sheetExportGSheetBtn').addEventListener('click', () => { closeSheet('toolsSheetBackdrop'); backupToGoogleSheets(); });
+      document.getElementById('sheetResetBtn').addEventListener('click', () => { closeSheet('toolsSheetBackdrop'); confirmResetAll(); });
+
+      /* Shared Staff Chip Bar + View/Year Toolbar */
+      function renderStaffAndNavBar(staff) {
+        const adminMode = isCurrentUserAdmin();
         return `
-          <div class="toolbar">
-            <div class="btn-group">
-              <button type="button" data-action="view" data-view="sheet" class="${state.viewMode === 'sheet' ? 'btn-active' : ''}">Staff Sheet</button>
-              <button type="button" data-action="view" data-view="overview" class="${state.viewMode === 'overview' ? 'btn-active' : ''}">All Staff Overview</button>
-              <button type="button" data-action="current-cycle" class="btn-quiet">Current Cycle</button>
-            </div>
-            <div class="btn-group">
-              ${YEARS.map(y => `
-                <button type="button" data-action="year" data-year="${y}" class="mono ${state.activeYear === y ? 'btn-active' : ''}">${y}</button>
+          <div class="staff-bar" aria-label="Staff profiles">
+            <div class="staff-scroller">
+              ${state.staff.map(s => `
+                <button type="button" class="staff-chip ${staff && s.id === staff.id ? 'is-active' : ''}" data-staff-chip="${s.id}" aria-pressed="${staff && s.id === staff.id ? 'true' : 'false'}">
+                  <span class="staff-avatar" aria-hidden="true">${escapeHTML(getInitials(s.name))}</span>
+                  <span>${escapeHTML(s.name)}</span>
+                </button>
               `).join('')}
+              <button type="button" id="addStaffBtn" class="staff-add-chip">+ Add Name</button>
             </div>
+            ${staff && !inspectedRemoteStaff ? `<button type="button" id="renameStaffBtn" class="staff-edit-btn btn-quiet" aria-label="Rename or edit rates">Rename</button>` : ''}
           </div>
-          <div class="toolbar">
-            <div class="btn-group">
-              <select id="staffSelect" aria-label="Select staff">
-                ${state.staff.map(s => `<option value="${s.id}" ${s.id === staff.id ? 'selected' : ''}>${s.name}</option>`).join('')}
+
+          <div class="controls-row" style="margin-bottom: var(--sp-3);">
+            <div class="year-select-wrap">
+              <select id="yearSelect" class="mono" aria-label="Select year">
+                ${YEARS.map(y => `<option value="${y}" ${state.activeYear === y ? 'selected' : ''}>${y}</option>`).join('')}
               </select>
-              <button type="button" id="addStaffBtn">Add Name</button>
-              <button type="button" id="renameStaffBtn" class="btn-quiet">Rename</button>
-              <button type="button" id="resetBtn" class="btn-quiet">Reset</button>
             </div>
-            <div class="btn-group">
-              <button type="button" id="exportJsonBtn" class="btn-quiet">Export JSON</button>
-              <button type="button" id="exportCsvBtn" class="btn-quiet">Export CSV</button>
-              <button type="button" id="importJsonBtn" class="btn-quiet">Import JSON</button>
-            </div>
+            ${adminMode ? `
+              <div style="display:flex;gap:8px;align-items:center;">
+                <button type="button" data-action="view" data-view="sheet" class="${state.viewMode === 'sheet' ? 'btn-active' : ''}" style="min-height:40px;padding:6px 12px;">Staff Sheet</button>
+                <button type="button" data-action="view" data-view="overview" class="${state.viewMode === 'overview' ? 'btn-active' : ''}" style="min-height:40px;padding:6px 12px;">All Staff Overview</button>
+              </div>
+            ` : ''}
           </div>
         `;
       }
 
+      function renderUtilityFooter() {
+        const sheetId = getSavedGSheetId();
+        const sheetUrl = sheetId ? `https://docs.google.com/spreadsheets/d/${sheetId}/edit` : '#';
+        return `
+          <section class="utility-card" aria-label="Register backup and actions">
+            <h3 class="utility-title">Backup &amp; Register Actions</h3>
+            <div class="utility-grid">
+              <button type="button" id="exportCsvBtn">Export CSV</button>
+              <button type="button" id="exportGSheetBtn" class="btn-primary">Google Sheet</button>
+              <button type="button" id="resetBtn" class="btn-danger">Reset</button>
+            </div>
+            <div id="footerGSheetLinkRow" class="gsheet-link-row ${sheetId ? 'visible' : ''}" style="margin-top:var(--sp-2);">
+              <span>Google Sheet backup connected</span>
+              <a id="footerOpenGSheetLink" class="gsheet-open-link" href="${sheetUrl}" target="_blank" rel="noopener noreferrer">Open Sheet ↗</a>
+            </div>
+          </section>
+        `;
+      }
+
       function bindToolbarEvents() {
+        document.querySelectorAll('[data-staff-chip]').forEach(chip => {
+          chip.addEventListener('click', () => {
+            inspectedRemoteStaff = null;
+            state.activeStaffId = chip.dataset.staffChip;
+            state.viewMode = 'sheet';
+            saveState();
+            haptic(8);
+            render();
+          });
+        });
         document.querySelectorAll('[data-action="view"]').forEach(btn => {
           btn.addEventListener('click', () => {
-            state.viewMode = btn.dataset.view;
+            const targetView = btn.dataset.view;
+            if (targetView === 'overview' && !isCurrentUserAdmin()) return;
+            inspectedRemoteStaff = null;
+            state.viewMode = targetView;
+            if (targetView === 'overview') ensureAdminOverviewListener();
             saveState();
+            haptic(8);
             render();
           });
         });
-        document.querySelectorAll('[data-action="year"]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            state.activeYear = Number(btn.dataset.year);
-            saveState();
-            render();
-          });
+        document.getElementById('yearSelect')?.addEventListener('change', e => {
+          state.activeYear = Number(e.target.value);
+          saveState();
+          haptic(8);
+          render();
         });
-        const curBtn = document.querySelector('[data-action="current-cycle"]');
-        if (curBtn) {
-          curBtn.addEventListener('click', () => {
+        document.getElementById('addStaffBtn')?.addEventListener('click', () => openModal('add'));
+        document.getElementById('renameStaffBtn')?.addEventListener('click', () => openModal('rename'));
+        document.getElementById('exportCsvBtn')?.addEventListener('click', exportCSV);
+        document.getElementById('exportGSheetBtn')?.addEventListener('click', backupToGoogleSheets);
+        document.getElementById('resetBtn')?.addEventListener('click', confirmResetAll);
+      }
+
+      function renderSheet(root, staff, isReadOnlyRemote) {
+        const totals = calcCycleTotals(staff, state.activeYear, state.activeCycle);
+        syncChrome();
+
+        root.innerHTML = `
+          <div class="view-stage">
+            ${isReadOnlyRemote ? `
+              <div class="remote-banner" role="region" aria-label="Synced staff sheet banner">
+                <div>
+                  <div class="remote-banner-text">${escapeHTML(staff.name)} · Synced Sheet (Read-only)</div>
+                  <div class="remote-banner-sub">From ${escapeHTML(staff.ownerEmail || 'Staff account')}</div>
+                </div>
+                <button type="button" id="backToOverviewBtn" class="btn-primary" style="min-height:40px;padding:6px 14px;">Back to Overview</button>
+              </div>
+            ` : renderStaffAndNavBar(staff)}
+
+            <section class="hero-card" aria-label="Cycle Summary">
+              <div class="hero-top">
+                <div>
+                  <div class="hero-label">Estimated Salary (${CYCLES[state.activeCycle].label} ${state.activeYear})</div>
+                  <div class="hero-amount" id="kpiSalary">${formatINR(0)}</div>
+                </div>
+                <button type="button" data-action="current-cycle" class="btn-quiet" style="min-height:44px;font-size:0.8125rem;">Current Cycle</button>
+              </div>
+              <div class="hero-metrics">
+                <div class="hero-metric">
+                  <span class="hero-metric-label">Total Duty</span>
+                  <span class="hero-metric-val" id="kpiDuty">0</span>
+                </div>
+                <div class="hero-metric">
+                  <span class="hero-metric-label">Total OT</span>
+                  <span class="hero-metric-val" id="kpiOt">0</span>
+                </div>
+                <div class="hero-metric">
+                  <span class="hero-metric-label">Active Days</span>
+                  <span class="hero-metric-val" id="kpiActive">0</span>
+                </div>
+              </div>
+            </section>
+
+            <section class="controls-card" aria-label="Cycle and rate controls">
+              <div class="controls-row" style="width:100%;">
+                <div class="cycle-select-wrap">
+                  <select id="cycleSelect" aria-label="Select cycle">
+                    ${CYCLES.map(c => `<option value="${c.index}" ${c.index === state.activeCycle ? 'selected' : ''}>${c.label} ${state.activeYear}</option>`).join('')}
+                  </select>
+                </div>
+                ${isReadOnlyRemote ? `
+                  <div class="year-select-wrap">
+                    <select id="remoteYearSelect" class="mono" aria-label="Select year">
+                      ${YEARS.map(y => `<option value="${y}" ${state.activeYear === y ? 'selected' : ''}>${y}</option>`).join('')}
+                    </select>
+                  </div>
+                ` : ''}
+              </div>
+              <div class="rates-grid" style="width:100%;">
+                <div class="rate-box">
+                  <label for="dutyRateInput">Duty ₹</label>
+                  <input id="dutyRateInput" type="number" inputmode="numeric" min="0" value="${staff.dutyRate}" ${isReadOnlyRemote ? 'disabled' : ''} />
+                </div>
+                <div class="rate-box">
+                  <label for="otRateInput">OT ₹</label>
+                  <input id="otRateInput" type="number" inputmode="numeric" min="0" value="${staff.otRate}" ${isReadOnlyRemote ? 'disabled' : ''} />
+                </div>
+              </div>
+              ${isReadOnlyRemote ? '' : `
+                <div class="bulk-actions" style="width:100%;">
+                  <button type="button" id="markShiftABtn" class="btn-primary">Mark Standard Shift A</button>
+                  <button type="button" id="copyPrevBtn">Copy Prev Cycle</button>
+                  <button type="button" id="clearCycleBtn" class="btn-quiet">Clear Cycle</button>
+                </div>
+              `}
+            </section>
+
+            <!-- Mobile-First Day Cards -->
+            <section class="day-cards-list" aria-label="Daily attendance cards">
+              ${totals.dates.map(d => {
+                const en = getEntry(staff, d.key);
+                const { duty, ot } = calcRow(en);
+                const isWeekend = d.dayName === 'Saturday' || d.dayName === 'Sunday';
+                const cls = ['day-card', isWeekend ? 'is-weekend' : '', d.isToday ? 'is-today' : '', duty > 0 ? 'is-marked' : ''].filter(Boolean).join(' ');
+                return `
+                  <article class="${cls}" data-key="${d.key}">
+                    <div class="day-card-top">
+                      <button type="button" class="day-card-date-btn" data-open-day="${d.key}" ${isReadOnlyRemote ? 'disabled' : ''} aria-label="Edit ${d.dayNum} ${d.monthShort} (${d.dayName})">
+                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                          <span class="day-date-main">${d.dayNum} ${d.monthShort}</span>
+                          <span class="day-name-sub">${d.dayName}</span>
+                          ${d.isToday ? '<span class="today-badge">Today</span>' : ''}
+                        </div>
+                      </button>
+                      <div class="day-status-wrap">${getStatusChipMarkup(duty, ot)}</div>
+                    </div>
+                    <div class="day-card-bottom">
+                      <div class="shift-chips-group">
+                        <button type="button" class="shift-toggle-btn ${en.a ? 'is-on' : ''}" data-shift="a" ${isReadOnlyRemote ? 'disabled' : ''} aria-pressed="${en.a ? 'true' : 'false'}" aria-label="Shift A ${d.dayNum} ${d.monthShort}">
+                          <span class="shift-mark-icon">${en.a ? '✓' : ''}</span><span>A</span>
+                        </button>
+                        <button type="button" class="shift-toggle-btn ${en.b ? 'is-on' : ''}" data-shift="b" ${isReadOnlyRemote ? 'disabled' : ''} aria-pressed="${en.b ? 'true' : 'false'}" aria-label="Shift B ${d.dayNum} ${d.monthShort}">
+                          <span class="shift-mark-icon">${en.b ? '✓' : ''}</span><span>B</span>
+                        </button>
+                        <button type="button" class="shift-toggle-btn ${en.c ? 'is-on' : ''}" data-shift="c" ${isReadOnlyRemote ? 'disabled' : ''} aria-pressed="${en.c ? 'true' : 'false'}" aria-label="Shift C ${d.dayNum} ${d.monthShort}">
+                          <span class="shift-mark-icon">${en.c ? '✓' : ''}</span><span>C</span>
+                        </button>
+                      </div>
+                      <button type="button" class="day-note-trigger ${en.note ? 'has-note' : ''}" data-open-day="${d.key}" ${isReadOnlyRemote ? 'disabled' : ''} aria-label="Note for ${d.dayNum} ${d.monthShort}">
+                        <span class="day-note-text">${en.note ? escapeHTML(en.note) : (isReadOnlyRemote ? 'No note' : 'Add note...')}</span>
+                      </button>
+                    </div>
+                  </article>
+                `;
+              }).join('')}
+            </section>
+
+            <!-- Mobile Cycle Footer Summary -->
+            <div class="cycle-footer-card">
+              <div>
+                <div class="hero-metric-label">Total (${CYCLES[state.activeCycle].label})</div>
+                <div class="mono" style="font-weight:700;" id="mobFootSalary">${formatINR(totals.salary)}</div>
+              </div>
+              <div class="mono" style="font-size:0.875rem;color:var(--muted);">
+                Duty <strong style="color:var(--ink);" id="mobFootDuty">${totals.totalDuty}</strong> &middot;
+                OT <strong style="color:var(--ink);" id="mobFootOt">${totals.totalOt}</strong>
+              </div>
+            </div>
+
+            <!-- Desktop Table View -->
+            <div class="desktop-ledger-wrap">
+              <table class="ledger">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Day</th>
+                    <th class="center">A</th>
+                    <th class="center">B</th>
+                    <th class="center">C</th>
+                    <th class="right">Duty</th>
+                    <th class="right">OT</th>
+                    <th>Note</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${totals.dates.map(d => {
+                    const en = getEntry(staff, d.key);
+                    const { duty, ot } = calcRow(en);
+                    const isWeekend = d.dayName === 'Saturday' || d.dayName === 'Sunday';
+                    const cls = [isWeekend ? 'is-weekend' : '', d.isToday ? 'is-today' : '', duty > 0 ? 'is-marked' : ''].filter(Boolean).join(' ');
+                    return `
+                      <tr class="${cls}" data-key="${d.key}">
+                        <td class="mono date-cell">
+                          <button type="button" class="btn-quiet" data-open-day="${d.key}" ${isReadOnlyRemote ? 'disabled' : ''} style="padding:4px 8px;min-height:44px;color:inherit;font-weight:600;">
+                            ${d.dayNum} ${d.monthShort}${d.isToday ? '<span class="today-badge">Today</span>' : ''}
+                          </button>
+                        </td>
+                        <td>${d.dayName}</td>
+                        <td class="center"><label class="shift-label"><input type="checkbox" class="shift-cb" data-shift="a" ${en.a ? 'checked' : ''} ${isReadOnlyRemote ? 'disabled' : ''} aria-label="Shift A ${d.dayNum} ${d.monthShort}" /></label></td>
+                        <td class="center"><label class="shift-label"><input type="checkbox" class="shift-cb" data-shift="b" ${en.b ? 'checked' : ''} ${isReadOnlyRemote ? 'disabled' : ''} aria-label="Shift B ${d.dayNum} ${d.monthShort}" /></label></td>
+                        <td class="center"><label class="shift-label"><input type="checkbox" class="shift-cb" data-shift="c" ${en.c ? 'checked' : ''} ${isReadOnlyRemote ? 'disabled' : ''} aria-label="Shift C ${d.dayNum} ${d.monthShort}" /></label></td>
+                        <td class="right mono duty-cell">${duty}</td>
+                        <td class="right mono ot-cell">${ot}</td>
+                        <td><input type="text" class="note-input" data-note="1" value="${escapeHTML(en.note || '')}" ${isReadOnlyRemote ? 'disabled' : ''} placeholder="—" /></td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <td colspan="5">Total (${CYCLES[state.activeCycle].label})</td>
+                    <td class="right mono" id="footDuty">${totals.totalDuty}</td>
+                    <td class="right mono" id="footOt">${totals.totalOt}</td>
+                    <td class="mono" id="footSalary">${formatINR(totals.salary)}</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+
+            ${renderUtilityFooter()}
+          </div>
+        `;
+
+        /* Animate hero numbers smoothly (visual-only) */
+        animateCountUp(document.getElementById('kpiSalary'), totals.salary, formatINR);
+        animateCountUp(document.getElementById('kpiDuty'), totals.totalDuty);
+        animateCountUp(document.getElementById('kpiOt'), totals.totalOt);
+        animateCountUp(document.getElementById('kpiActive'), totals.activeDays);
+
+        bindToolbarEvents();
+        document.getElementById('backToOverviewBtn')?.addEventListener('click', () => {
+          inspectedRemoteStaff = null;
+          state.viewMode = 'overview';
+          render();
+        });
+        document.querySelector('[data-action="current-cycle"]')?.addEventListener('click', () => {
+          if (isReadOnlyRemote) {
             const now = new Date();
             const d = now.getDate();
             let y = now.getFullYear();
@@ -897,282 +3523,395 @@
             }
             if (YEARS.includes(y)) state.activeYear = y;
             state.activeCycle = m;
-            state.viewMode = 'sheet';
-            saveState();
             render();
-            showToast('Jumped to current cycle');
-          });
-        }
-        const sel = document.getElementById('staffSelect');
-        if (sel) {
-          sel.addEventListener('change', () => {
-            state.activeStaffId = sel.value;
-            saveState();
-            render();
-          });
-        }
-        document.getElementById('addStaffBtn')?.addEventListener('click', () => openModal('add'));
-        document.getElementById('renameStaffBtn')?.addEventListener('click', () => openModal('rename'));
-        document.getElementById('exportJsonBtn')?.addEventListener('click', exportJSON);
-        document.getElementById('exportCsvBtn')?.addEventListener('click', exportCSV);
-        document.getElementById('importJsonBtn')?.addEventListener('click', () => document.getElementById('importFileInput').click());
-        document.getElementById('resetBtn')?.addEventListener('click', () => {
-          if (confirm('Clear all saved attendance records on this device?')) {
-            localStorage.removeItem(STORAGE_KEY);
-            state = defaultState();
-            render();
-            showToast('All records reset');
+            return;
           }
+          jumpToCurrentCycle();
         });
-      }
-
-      function renderSheet(root, staff) {
-        const totals = calcCycleTotals(staff, state.activeYear, state.activeCycle);
-        root.innerHTML = `
-          ${renderToolbar(staff)}
-
-          <section class="kpi-strip" aria-label="Cycle Summary">
-            <div class="kpi-hero">
-              <div class="kpi-label">Estimated Salary (${CYCLES[state.activeCycle].label} ${state.activeYear})</div>
-              <div class="kpi-hero-val" id="kpiSalary">${formatINR(totals.salary)}</div>
-            </div>
-            <div class="kpi-item">
-              <div class="kpi-label">Total Duty</div>
-              <div class="kpi-val" id="kpiDuty">${totals.totalDuty}</div>
-            </div>
-            <div class="kpi-item">
-              <div class="kpi-label">Total OT</div>
-              <div class="kpi-val" id="kpiOt">${totals.totalOt}</div>
-            </div>
-            <div class="kpi-item">
-              <div class="kpi-label">Active Days</div>
-              <div class="kpi-val" id="kpiActive">${totals.activeDays}</div>
-            </div>
-          </section>
-
-          <div class="meta-bar">
-            <div class="btn-group">
-              <select id="cycleSelect" aria-label="Select cycle">
-                ${CYCLES.map(c => `<option value="${c.index}" ${c.index === state.activeCycle ? 'selected' : ''}>${c.label} ${state.activeYear}</option>`).join('')}
-              </select>
-              <label class="rate-field">Duty ₹ <input id="dutyRateInput" type="number" min="0" value="${staff.dutyRate}" /></label>
-              <label class="rate-field">OT ₹ <input id="otRateInput" type="number" min="0" value="${staff.otRate}" /></label>
-            </div>
-            <div class="btn-group">
-              <button type="button" id="markShiftABtn" class="btn-primary">Mark Standard Shift A</button>
-              <button type="button" id="copyPrevBtn">Copy Prev Cycle</button>
-              <button type="button" id="clearCycleBtn" class="btn-quiet">Clear Cycle</button>
-            </div>
-          </div>
-
-          <div class="ledger-wrap">
-            <table class="ledger">
-              <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>Day</th>
-                  <th class="center">A</th>
-                  <th class="center">B</th>
-                  <th class="center">C</th>
-                  <th class="right">Duty</th>
-                  <th class="right">OT</th>
-                  <th>Note</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${totals.dates.map(d => {
-                  const en = getEntry(staff, d.key);
-                  const { duty, ot } = calcRow(en);
-                  const cls = [d.isToday ? 'is-today' : '', duty > 0 ? 'is-marked' : ''].filter(Boolean).join(' ');
-                  return `
-                    <tr class="${cls}" data-key="${d.key}">
-                      <td class="mono date-cell">${d.dayNum} ${d.monthShort}${d.isToday ? '<span class="today-badge">Today</span>' : ''}</td>
-                      <td>${d.dayName}</td>
-                      <td class="center"><label class="shift-label"><input type="checkbox" class="shift-cb" data-shift="a" ${en.a ? 'checked' : ''} aria-label="Shift A ${d.dayNum} ${d.monthShort}" /></label></td>
-                      <td class="center"><label class="shift-label"><input type="checkbox" class="shift-cb" data-shift="b" ${en.b ? 'checked' : ''} aria-label="Shift B ${d.dayNum} ${d.monthShort}" /></label></td>
-                      <td class="center"><label class="shift-label"><input type="checkbox" class="shift-cb" data-shift="c" ${en.c ? 'checked' : ''} aria-label="Shift C ${d.dayNum} ${d.monthShort}" /></label></td>
-                      <td class="right mono duty-cell">${duty}</td>
-                      <td class="right mono ot-cell">${ot}</td>
-                      <td><input type="text" class="note-input" data-note="1" value="${(en.note || '').replace(/"/g, '&quot;')}" placeholder="—" /></td>
-                    </tr>
-                  `;
-                }).join('')}
-              </tbody>
-              <tfoot>
-                <tr>
-                  <td colspan="5">Total (${CYCLES[state.activeCycle].label})</td>
-                  <td class="right mono" id="footDuty">${totals.totalDuty}</td>
-                  <td class="right mono" id="footOt">${totals.totalOt}</td>
-                  <td class="mono" id="footSalary">${formatINR(totals.salary)}</td>
-                </tr>
-              </tfoot>
-            </table>
-          </div>
-        `;
-
-        bindToolbarEvents();
 
         document.getElementById('cycleSelect').addEventListener('change', e => {
           state.activeCycle = Number(e.target.value);
           saveState();
+          haptic(8);
+          render();
+        });
+        document.getElementById('remoteYearSelect')?.addEventListener('change', e => {
+          state.activeYear = Number(e.target.value);
+          haptic(8);
           render();
         });
 
+        if (isReadOnlyRemote) return;
+
         document.getElementById('dutyRateInput').addEventListener('input', e => {
-          staff.dutyRate = Number(e.target.value) || 0;
+          staff.dutyRate = Math.max(0, Number(e.target.value) || 0);
           saveState();
           updateLiveTotals(staff);
         });
         document.getElementById('otRateInput').addEventListener('input', e => {
-          staff.otRate = Number(e.target.value) || 0;
+          staff.otRate = Math.max(0, Number(e.target.value) || 0);
           saveState();
           updateLiveTotals(staff);
         });
 
         document.getElementById('markShiftABtn').addEventListener('click', () => {
+          const prevMap = {};
+          totals.dates.forEach(d => { prevMap[d.key] = Object.assign({}, getEntry(staff, d.key)); });
           totals.dates.forEach(d => setEntry(staff, d.key, { a: true }));
+          haptic(15);
           render();
-          showToast('Marked Shift A for cycle');
+          showToast('Marked Shift A for cycle', () => {
+            totals.dates.forEach(d => setEntry(staff, d.key, prevMap[d.key]));
+            render();
+          });
         });
+
         document.getElementById('clearCycleBtn').addEventListener('click', () => {
-          totals.dates.forEach(d => setEntry(staff, d.key, { a: false, b: false, c: false }));
-          render();
-          showToast('Cleared cycle shifts');
+          openConfirmSheet({
+            title: 'Clear Cycle Shifts',
+            message: `Clear all shifts for ${staff.name} in ${CYCLES[state.activeCycle].label} ${state.activeYear}?`,
+            confirmLabel: 'Clear Cycle',
+            onConfirm: () => {
+              const prevMap = {};
+              totals.dates.forEach(d => { prevMap[d.key] = Object.assign({}, getEntry(staff, d.key)); });
+              totals.dates.forEach(d => setEntry(staff, d.key, { a: false, b: false, c: false }));
+              haptic(15);
+              render();
+              showToast('Cleared cycle shifts', () => {
+                totals.dates.forEach(d => setEntry(staff, d.key, prevMap[d.key]));
+                render();
+              });
+            }
+          });
         });
+
         document.getElementById('copyPrevBtn').addEventListener('click', () => {
           const prevCycle = state.activeCycle === 0 ? 11 : state.activeCycle - 1;
           const prevYear = state.activeCycle === 0 ? state.activeYear - 1 : state.activeYear;
           const prevDates = getCycleDates(prevYear, prevCycle);
+          const prevMap = {};
+          totals.dates.forEach(d => { prevMap[d.key] = Object.assign({}, getEntry(staff, d.key)); });
           totals.dates.forEach((d, idx) => {
             if (prevDates[idx]) {
               const pe = getEntry(staff, prevDates[idx].key);
               setEntry(staff, d.key, { a: pe.a, b: pe.b, c: pe.c });
             }
           });
+          haptic(15);
           render();
-          showToast('Copied previous cycle');
+          showToast('Copied previous cycle', () => {
+            totals.dates.forEach(d => setEntry(staff, d.key, prevMap[d.key]));
+            render();
+          });
         });
 
+        /* Mobile day card shift buttons */
+        root.querySelectorAll('.shift-toggle-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const card = btn.closest('.day-card');
+            const key = card.dataset.key;
+            const shift = btn.dataset.shift;
+            const prev = Object.assign({}, getEntry(staff, key));
+            setEntry(staff, key, { [shift]: !prev[shift] });
+            haptic(10);
+            syncRowAndTotals(staff, key);
+            showToast(`Shift ${shift.toUpperCase()} ${!prev[shift] ? 'marked' : 'cleared'}`, () => {
+              setEntry(staff, key, prev);
+              syncRowAndTotals(staff, key);
+            });
+          });
+        });
+
+        /* Open Day Entry Bottom Sheet */
+        const dateLookup = {};
+        totals.dates.forEach(d => { dateLookup[d.key] = d; });
+        root.querySelectorAll('[data-open-day]').forEach(el => {
+          el.addEventListener('click', () => {
+            const d = dateLookup[el.dataset.openDay];
+            if (d) {
+              haptic(8);
+              openDaySheet(d);
+            }
+          });
+        });
+
+        /* Desktop table checkboxes & notes */
         root.querySelectorAll('input.shift-cb').forEach(cb => {
           cb.addEventListener('change', () => {
             const tr = cb.closest('tr');
             const key = tr.dataset.key;
             const shift = cb.dataset.shift;
+            const prev = Object.assign({}, getEntry(staff, key));
             setEntry(staff, key, { [shift]: cb.checked });
-            const en = getEntry(staff, key);
-            const { duty, ot } = calcRow(en);
-            tr.classList.toggle('is-marked', duty > 0);
-            tr.querySelector('.duty-cell').textContent = duty;
-            tr.querySelector('.ot-cell').textContent = ot;
-            updateLiveTotals(staff);
+            haptic(10);
+            syncRowAndTotals(staff, key);
+            showToast(`Shift ${shift.toUpperCase()} ${cb.checked ? 'marked' : 'cleared'}`, () => {
+              setEntry(staff, key, prev);
+              syncRowAndTotals(staff, key);
+            });
           });
         });
 
         root.querySelectorAll('input.note-input').forEach(inp => {
           inp.addEventListener('change', () => {
             const key = inp.closest('tr').dataset.key;
+            const prev = Object.assign({}, getEntry(staff, key));
             setEntry(staff, key, { note: inp.value.trim() });
+            syncRowAndTotals(staff, key);
+            showToast('Note saved', () => {
+              setEntry(staff, key, prev);
+              syncRowAndTotals(staff, key);
+            });
           });
         });
       }
 
       function updateLiveTotals(staff) {
         const totals = calcCycleTotals(staff, state.activeYear, state.activeCycle);
-        document.getElementById('kpiSalary').textContent = formatINR(totals.salary);
-        document.getElementById('kpiDuty').textContent = totals.totalDuty;
-        document.getElementById('kpiOt').textContent = totals.totalOt;
-        document.getElementById('kpiActive').textContent = totals.activeDays;
-        document.getElementById('footDuty').textContent = totals.totalDuty;
-        document.getElementById('footOt').textContent = totals.totalOt;
-        document.getElementById('footSalary').textContent = formatINR(totals.salary);
+        animateCountUp(document.getElementById('kpiSalary'), totals.salary, formatINR);
+        animateCountUp(document.getElementById('kpiDuty'), totals.totalDuty);
+        animateCountUp(document.getElementById('kpiOt'), totals.totalOt);
+        animateCountUp(document.getElementById('kpiActive'), totals.activeDays);
+        const footDuty = document.getElementById('footDuty');
+        const footOt = document.getElementById('footOt');
+        const footSalary = document.getElementById('footSalary');
+        const mobDuty = document.getElementById('mobFootDuty');
+        const mobOt = document.getElementById('mobFootOt');
+        const mobSalary = document.getElementById('mobFootSalary');
+        if (footDuty) footDuty.textContent = totals.totalDuty;
+        if (footOt) footOt.textContent = totals.totalOt;
+        if (footSalary) footSalary.textContent = formatINR(totals.salary);
+        if (mobDuty) mobDuty.textContent = totals.totalDuty;
+        if (mobOt) mobOt.textContent = totals.totalOt;
+        if (mobSalary) mobSalary.textContent = formatINR(totals.salary);
+      }
+
+      function buildAdminOverviewList() {
+        const merged = [];
+        const seenDocIds = new Set();
+        adminRemoteSheets.forEach(rs => {
+          seenDocIds.add(rs.docId);
+          const isOwnLocal = authUser && rs.ownerUid === authUser.uid
+            ? state.staff.find(s => sanitizeStaffId(s.id) === rs.staffId)
+            : null;
+          merged.push({
+            staff: isOwnLocal || rs,
+            localId: isOwnLocal ? isOwnLocal.id : null,
+            remoteStaff: isOwnLocal ? null : rs,
+            ownerLabel: isOwnLocal ? 'Your Sheet (Synced)' : (rs.ownerEmail || 'Synced Staff'),
+            keyId: rs.docId
+          });
+        });
+        state.staff.forEach(ls => {
+          const docId = authUser ? getCloudDocId(authUser.uid, ls.id) : null;
+          if (docId && seenDocIds.has(docId)) return;
+          merged.push({
+            staff: ls,
+            localId: ls.id,
+            remoteStaff: null,
+            ownerLabel: 'Your Local Sheet',
+            keyId: ls.id
+          });
+        });
+        return merged;
       }
 
       function renderOverview(root, activeStaff) {
-        const rows = state.staff.map(s => {
-          const t = calcCycleTotals(s, state.activeYear, state.activeCycle);
-          return { staff: s, ...t };
+        if (!isCurrentUserAdmin()) {
+          state.viewMode = 'sheet';
+          if (activeStaff) {
+            renderSheet(root, activeStaff, false);
+          } else {
+            renderOnboarding(root);
+          }
+          return;
+        }
+        ensureAdminOverviewListener();
+        syncChrome();
+
+        const combined = buildAdminOverviewList();
+        const rows = combined.map(item => {
+          const t = calcCycleTotals(item.staff, state.activeYear, state.activeCycle);
+          return { ...item, ...t };
         });
         const grandSalary = rows.reduce((a, r) => a + r.salary, 0);
         const grandDuty = rows.reduce((a, r) => a + r.totalDuty, 0);
         const grandOt = rows.reduce((a, r) => a + r.totalOt, 0);
 
         root.innerHTML = `
-          ${renderToolbar(activeStaff)}
-          <section class="kpi-strip">
-            <div class="kpi-hero">
-              <div class="kpi-label">Total Estimated Payroll (${CYCLES[state.activeCycle].label} ${state.activeYear})</div>
-              <div class="kpi-hero-val">${formatINR(grandSalary)}</div>
-            </div>
-            <div class="kpi-item">
-              <div class="kpi-label">Total Duty</div>
-              <div class="kpi-val">${grandDuty}</div>
-            </div>
-            <div class="kpi-item">
-              <div class="kpi-label">Total OT</div>
-              <div class="kpi-val">${grandOt}</div>
-            </div>
-            <div class="kpi-item">
-              <div class="kpi-label">Staff Count</div>
-              <div class="kpi-val">${rows.length}</div>
-            </div>
-          </section>
+          <div class="view-stage">
+            ${renderStaffAndNavBar(activeStaff)}
 
-          <div class="ledger-wrap">
-            <table class="ledger">
-              <thead>
-                <tr>
-                  <th>Staff Name</th>
-                  <th class="right">Duty Rate</th>
-                  <th class="right">OT Rate</th>
-                  <th class="right">Active Days</th>
-                  <th class="right">Total Duty</th>
-                  <th class="right">Total OT</th>
-                  <th class="right">Estimated Salary</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${rows.map(r => `
-                  <tr>
-                    <td><button type="button" class="btn-quiet open-staff-btn" data-id="${r.staff.id}" style="padding-left:0;color:var(--ink);font-weight:600;">${r.staff.name}</button></td>
-                    <td class="right mono">${formatINR(r.staff.dutyRate)}</td>
-                    <td class="right mono">${formatINR(r.staff.otRate)}</td>
-                    <td class="right mono">${r.activeDays}</td>
-                    <td class="right mono">${r.totalDuty}</td>
-                    <td class="right mono">${r.totalOt}</td>
-                    <td class="right mono" style="font-weight:600;">${formatINR(r.salary)}</td>
-                  </tr>
+            <section class="hero-card" aria-label="All Staff Payroll Summary">
+              <div class="hero-top">
+                <div>
+                  <div class="hero-label">Total Estimated Payroll (${CYCLES[state.activeCycle].label} ${state.activeYear})</div>
+                  <div class="hero-amount" id="ovSalary">${formatINR(0)}</div>
+                </div>
+                <button type="button" data-action="current-cycle" class="btn-quiet" style="min-height:44px;font-size:0.8125rem;">Current Cycle</button>
+              </div>
+              <div class="hero-metrics">
+                <div class="hero-metric">
+                  <span class="hero-metric-label">Total Duty</span>
+                  <span class="hero-metric-val" id="ovDuty">0</span>
+                </div>
+                <div class="hero-metric">
+                  <span class="hero-metric-label">Total OT</span>
+                  <span class="hero-metric-val" id="ovOt">0</span>
+                </div>
+                <div class="hero-metric">
+                  <span class="hero-metric-label">Staff Count</span>
+                  <span class="hero-metric-val" id="ovCount">0</span>
+                </div>
+              </div>
+            </section>
+
+            <section class="controls-card" aria-label="Cycle selector">
+              <div class="cycle-select-wrap" style="width:100%;">
+                <select id="ovCycleSelect" aria-label="Select cycle">
+                  ${CYCLES.map(c => `<option value="${c.index}" ${c.index === state.activeCycle ? 'selected' : ''}>${c.label} ${state.activeYear}</option>`).join('')}
+                </select>
+              </div>
+            </section>
+
+            ${rows.length === 0 ? `
+              <section class="onboarding" style="text-align:center;">
+                <h2>No synced staff sheets yet</h2>
+                <p>When staff members sign in with Google and save their attendance, their sheets will appear here automatically.</p>
+              </section>
+            ` : `
+              <!-- Mobile Overview Cards -->
+              <section class="overview-cards" aria-label="Staff payroll cards">
+                ${rows.map((r, idx) => `
+                  <button type="button" class="overview-card open-staff-btn" data-ov-idx="${idx}">
+                    <div class="overview-card-head">
+                      <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                        <span class="staff-avatar" aria-hidden="true">${escapeHTML(getInitials(r.staff.name))}</span>
+                        <div style="min-width:0;">
+                          <div style="font-weight:700;font-size:1rem;">${escapeHTML(r.staff.name)}</div>
+                          <div class="owner-meta-tag">${escapeHTML(r.ownerLabel)}</div>
+                          <div class="day-name-sub mono">Duty ${formatINR(r.staff.dutyRate)} · OT ${formatINR(r.staff.otRate)}</div>
+                        </div>
+                      </div>
+                      <span class="mono" style="font-weight:700;font-size:1.05rem;color:var(--accent);">${formatINR(r.salary)}</span>
+                    </div>
+                    <div class="overview-card-stats">
+                      <div class="hero-metric">
+                        <span class="hero-metric-label">Active Days</span>
+                        <span class="mono" style="font-weight:600;">${r.activeDays}</span>
+                      </div>
+                      <div class="hero-metric">
+                        <span class="hero-metric-label">Total Duty</span>
+                        <span class="mono" style="font-weight:600;">${r.totalDuty}</span>
+                      </div>
+                      <div class="hero-metric">
+                        <span class="hero-metric-label">Total OT</span>
+                        <span class="mono" style="font-weight:600;">${r.totalOt}</span>
+                      </div>
+                    </div>
+                  </button>
                 `).join('')}
-              </tbody>
-            </table>
+              </section>
+
+              <!-- Desktop Overview Table -->
+              <div class="desktop-ledger-wrap">
+                <table class="ledger">
+                  <thead>
+                    <tr>
+                      <th>Staff Name</th>
+                      <th>Account</th>
+                      <th class="right">Duty Rate</th>
+                      <th class="right">OT Rate</th>
+                      <th class="right">Active Days</th>
+                      <th class="right">Total Duty</th>
+                      <th class="right">Total OT</th>
+                      <th class="right">Estimated Salary</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${rows.map((r, idx) => `
+                      <tr>
+                        <td><button type="button" class="btn-quiet open-staff-btn" data-ov-idx="${idx}" style="padding-left:0;color:var(--ink);font-weight:600;">${escapeHTML(r.staff.name)}</button></td>
+                        <td class="owner-meta-tag">${escapeHTML(r.ownerLabel)}</td>
+                        <td class="right mono">${formatINR(r.staff.dutyRate)}</td>
+                        <td class="right mono">${formatINR(r.staff.otRate)}</td>
+                        <td class="right mono">${r.activeDays}</td>
+                        <td class="right mono">${r.totalDuty}</td>
+                        <td class="right mono">${r.totalOt}</td>
+                        <td class="right mono" style="font-weight:600;">${formatINR(r.salary)}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            `}
+
+            ${renderUtilityFooter()}
           </div>
         `;
 
+        animateCountUp(document.getElementById('ovSalary'), grandSalary, formatINR);
+        animateCountUp(document.getElementById('ovDuty'), grandDuty);
+        animateCountUp(document.getElementById('ovOt'), grandOt);
+        animateCountUp(document.getElementById('ovCount'), rows.length);
+
         bindToolbarEvents();
+        document.querySelector('[data-action="current-cycle"]')?.addEventListener('click', jumpToCurrentCycle);
+        document.getElementById('ovCycleSelect')?.addEventListener('change', e => {
+          state.activeCycle = Number(e.target.value);
+          saveState();
+          haptic(8);
+          render();
+        });
+
         root.querySelectorAll('.open-staff-btn').forEach(btn => {
           btn.addEventListener('click', () => {
-            state.activeStaffId = btn.dataset.id;
-            state.viewMode = 'sheet';
-            saveState();
-            render();
+            const idx = Number(btn.dataset.ovIdx);
+            const item = rows[idx];
+            if (!item) return;
+            haptic(8);
+            if (item.localId) {
+              inspectedRemoteStaff = null;
+              state.activeStaffId = item.localId;
+              state.viewMode = 'sheet';
+              saveState();
+              render();
+            } else if (item.remoteStaff) {
+              inspectedRemoteStaff = item.remoteStaff;
+              state.viewMode = 'sheet';
+              render();
+            }
           });
         });
       }
 
       function render() {
         const root = document.getElementById('appRoot');
+        if (!isAuthenticatedUser()) {
+          renderAuthGate(root);
+          return;
+        }
+        if (inspectedRemoteStaff && isCurrentUserAdmin()) {
+          renderSheet(root, inspectedRemoteStaff, true);
+          return;
+        }
+        inspectedRemoteStaff = null;
+
         const staff = getActiveStaff();
+        if (isCurrentUserAdmin() && state.viewMode === 'overview') {
+          renderOverview(root, staff);
+          return;
+        }
         if (!staff) {
           renderOnboarding(root);
           return;
         }
-        if (state.viewMode === 'overview') {
-          renderOverview(root, staff);
-        } else {
-          renderSheet(root, staff);
-        }
+        renderSheet(root, staff, false);
       }
 
+      syncAuthUI();
       render();
+      initFirebase();
     })();
   </script>
 </body>
