@@ -3,1721 +3,1176 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>26th–25th Shift & Attendance Tracker</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts loaded with display=swap (single-file HTML cannot reliably inline self-hosted woff2 assets) -->
+  <title>26th–25th Shift &amp; Attendance Tracker / हाज़िरी और शिफ्ट रजिस्टर</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Bricolage Grotesque"', 'sans-serif'],
-            mono: ['"IBM Plex Mono"', 'monospace'],
-          },
-          colors: {
-            paper: 'var(--bg-paper)',
-            surface: 'var(--bg-surface)',
-            subtle: 'var(--bg-subtle)',
-            ink: 'var(--ink-primary)',
-            'ink-sec': 'var(--ink-secondary)',
-            'ink-muted': 'var(--ink-muted)',
-            rule: 'var(--border-rule)',
-            'rule-strong': 'var(--border-strong)',
-            accent: 'var(--accent)',
-            'accent-hover': 'var(--accent-hover)',
-            'accent-ink': 'var(--accent-ink)',
-            active: 'var(--status-active)',
-            'active-bg': 'var(--status-active-bg)',
-          },
-        },
-      },
-    };
-  </script>
   <style>
     :root {
-      --bg-paper: #F7F4EE;
-      --bg-surface: #FFFFFF;
-      --bg-subtle: #EFEAE0;
-      --ink-primary: #1A1916;
-      --ink-secondary: #57534E;
-      --ink-muted: #78716C;
-      --border-rule: #D6D0C4;
-      --border-strong: #1A1916;
+      --bg: #F7F4EE;
+      --surface: #EFECE4;
+      --surface-elevated: #FAF8F4;
+      --ink: #1A1916;
+      --muted: #5C5852;
+      --rule: #D5D0C5;
+      --rule-strong: #1A1916;
       --accent: #C83E2B;
-      --accent-hover: #A63120;
-      --accent-ink: #FFFFFF;
-      --status-active: #1F6F4A;
-      --status-active-bg: #E9F3EE;
-
+      --accent-ink: #FAF8F4;
+      --accent-soft: rgba(200, 62, 43, 0.08);
+      --status-ok: #2A6F4E;
+      --status-ok-soft: rgba(42, 111, 78, 0.08);
       --sp-1: 4px;
       --sp-2: 8px;
       --sp-3: 12px;
       --sp-4: 16px;
-      --sp-6: 24px;
-      --sp-10: 40px;
-      --sp-16: 64px;
+      --sp-5: 24px;
+      --sp-6: 40px;
+      --sp-7: 64px;
+      --radius: 2px;
+      --font-sans: 'Bricolage Grotesque', Georgia, serif;
+      --font-mono: 'IBM Plex Mono', monospace;
     }
 
-    .dark {
-      --bg-paper: #121210;
-      --bg-surface: #1A1917;
-      --bg-subtle: #24221F;
-      --ink-primary: #F2EFE9;
-      --ink-secondary: #B8B2A6;
-      --ink-muted: #8C857A;
-      --border-rule: #2E2B27;
-      --border-strong: #F2EFE9;
+    html.dark {
+      --bg: #121210;
+      --surface: #1A1916;
+      --surface-elevated: #22201C;
+      --ink: #F2EFE9;
+      --muted: #A39E93;
+      --rule: #2E2C27;
+      --rule-strong: #F2EFE9;
       --accent: #E25B47;
-      --accent-hover: #F0715E;
       --accent-ink: #121210;
-      --status-active: #4CA97D;
-      --status-active-bg: #1B2C24;
+      --accent-soft: rgba(226, 91, 71, 0.14);
+      --status-ok: #4E9F76;
+      --status-ok-soft: rgba(78, 159, 118, 0.12);
     }
 
-    html {
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
       font-size: 14px;
-    }
-
-    body {
-      background-color: var(--bg-paper);
-      color: var(--ink-primary);
-      font-family: "Bricolage Grotesque", sans-serif;
-      min-height: 100vh;
-      line-height: 1.45;
+      line-height: 1.5;
       -webkit-font-smoothing: antialiased;
     }
 
-    .font-mono-tabular {
-      font-family: "IBM Plex Mono", monospace;
+    .mono {
+      font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
     }
 
-    /* Hairline focus ring using accent color */
-    *:focus-visible {
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 var(--sp-4) var(--sp-7);
+    }
+
+    /* Masthead Header */
+    .masthead {
+      border-bottom: 2px solid var(--rule-strong);
+      padding: var(--sp-5) 0 var(--sp-4);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--sp-4);
+    }
+    .masthead-title {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+    .masthead-sub {
+      margin: var(--sp-1) 0 0;
+      color: var(--muted);
+      font-size: 0.9375rem;
+    }
+    .masthead-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--sp-2);
+    }
+
+    /* Buttons */
+    button, .btn {
+      font-family: var(--font-sans);
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--ink);
+      background: transparent;
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      padding: 8px 12px;
+      min-height: 36px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+    }
+    button:hover {
+      background: var(--surface);
+      border-color: var(--ink);
+    }
+    button:focus-visible, input:focus-visible, select:focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 2px;
     }
-
-    /* Ledger shift checkbox — touch target >= 36px via wrapper label, crisp square mark */
-    .shift-hit {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 36px;
-      min-height: 36px;
-      cursor: pointer;
-    }
-
-    .shift-checkbox {
-      appearance: none;
-      -webkit-appearance: none;
-      width: 20px;
-      height: 20px;
-      border-radius: 2px;
-      border: 1.5px solid var(--ink-muted);
-      background-color: var(--bg-surface);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      transition: background-color 0.12s ease, border-color 0.12s ease;
-    }
-
-    .shift-checkbox:hover {
-      border-color: var(--ink-primary);
-    }
-
-    .shift-checkbox:checked {
-      background-color: var(--status-active);
-      border-color: var(--status-active);
-    }
-
-    .shift-checkbox:checked::after {
-      content: "";
-      width: 5px;
-      height: 10px;
-      border: solid #FFFFFF;
-      border-width: 0 2px 2px 0;
-      transform: rotate(42deg) translateY(-1px);
-    }
-
-    /* Restrained inputs */
-    .ledger-input {
-      background-color: var(--bg-surface);
-      color: var(--ink-primary);
-      border: 1px solid var(--border-rule);
-      border-radius: 2px;
-      transition: border-color 0.12s ease;
-    }
-
-    .ledger-input:hover {
-      border-color: var(--ink-muted);
-    }
-
-    .ledger-input:focus {
-      outline: none;
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-ink);
       border-color: var(--accent);
+      font-weight: 600;
+    }
+    .btn-primary:hover {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--bg);
+    }
+    .btn-quiet {
+      border-color: transparent;
+      color: var(--muted);
+      padding: 8px 10px;
+    }
+    .btn-quiet:hover {
+      color: var(--ink);
+      background: var(--surface);
+      border-color: var(--rule);
+    }
+    .btn-active {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+    .btn-active:hover {
+      background: var(--ink);
+      color: var(--bg);
     }
 
-    .ledger-input-underline {
-      background-color: transparent;
-      color: var(--ink-primary);
-      border: 0;
-      border-bottom: 1px solid var(--border-strong);
-      border-radius: 0;
-      font-family: "IBM Plex Mono", monospace;
+    /* Inputs */
+    input[type="text"], input[type="number"], select {
+      font-family: var(--font-sans);
+      font-size: 0.875rem;
+      color: var(--ink);
+      background: var(--surface-elevated);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      padding: 8px 10px;
+      min-height: 36px;
+    }
+    input[type="number"] {
+      font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
     }
 
-    .ledger-input-underline:focus {
-      outline: none;
-      border-bottom-color: var(--accent);
-      border-bottom-width: 2px;
+    /* Nav / Tabs bar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-3);
+      padding: var(--sp-3) 0;
+      border-bottom: 1px solid var(--rule);
+    }
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--sp-2);
     }
 
-    /* Buttons: sharp 2px radius, hairline borders, zero soft shadows */
-    .btn-primary {
-      background-color: var(--accent);
-      color: var(--accent-ink);
-      border: 1px solid var(--accent);
-      border-radius: 2px;
+    /* Sticky Compact KPI Strip */
+    .kpi-strip {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--bg);
+      border-bottom: 2px solid var(--rule-strong);
+      padding: var(--sp-3) 0;
+      display: grid;
+      grid-template-columns: 1.5fr repeat(3, 1fr);
+      gap: var(--sp-4);
+      align-items: center;
+    }
+    .kpi-hero {
+      padding-right: var(--sp-4);
+      border-right: 1px solid var(--rule);
+    }
+    .kpi-label {
+      font-size: 0.8125rem;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .kpi-hero-val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 1.875rem;
       font-weight: 600;
-      min-height: 36px;
-      padding: 0 14px;
-      transition: background-color 0.12s ease, border-color 0.12s ease;
-    }
-
-    .btn-primary:hover {
-      background-color: var(--accent-hover);
-      border-color: var(--accent-hover);
-    }
-
-    .btn-secondary {
-      background-color: var(--bg-surface);
-      color: var(--ink-primary);
-      border: 1px solid var(--border-rule);
-      border-radius: 2px;
-      font-weight: 500;
-      min-height: 36px;
-      padding: 0 12px;
-      transition: background-color 0.12s ease, border-color 0.12s ease;
-    }
-
-    .btn-secondary:hover {
-      background-color: var(--bg-subtle);
-      border-color: var(--ink-muted);
-    }
-
-    .btn-quiet {
-      background-color: transparent;
-      color: var(--ink-secondary);
-      border: 1px solid transparent;
-      border-radius: 2px;
-      font-weight: 500;
-      min-height: 36px;
-      padding: 0 10px;
-      transition: color 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
-    }
-
-    .btn-quiet:hover {
-      color: var(--ink-primary);
-      background-color: var(--bg-subtle);
-      border-color: var(--border-rule);
-    }
-
-    .btn-danger {
-      background-color: transparent;
+      line-height: 1.1;
       color: var(--accent);
-      border: 1px solid var(--border-rule);
-      border-radius: 2px;
-      font-weight: 500;
-      min-height: 36px;
-      padding: 0 12px;
-      transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+    .kpi-item {
+      padding-right: var(--sp-3);
+      border-right: 1px solid var(--rule);
+    }
+    .kpi-item:last-child {
+      border-right: none;
+      padding-right: 0;
+    }
+    .kpi-val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 1.25rem;
+      font-weight: 600;
+      line-height: 1.2;
     }
 
-    .btn-danger:hover {
-      border-color: var(--accent);
-      background-color: var(--bg-subtle);
+    /* Rates & Cycle bar */
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-3);
+      padding: var(--sp-3) 0;
+      border-bottom: 1px solid var(--rule);
+    }
+    .rate-field {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-2);
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+    .rate-field input {
+      width: 96px;
     }
 
-    /* Active day row left rule */
-    .row-has-duty td:first-child {
-      box-shadow: inset 3px 0 0 var(--status-active);
+    /* Ledger Table */
+    .ledger-wrap {
+      overflow-x: auto;
+      margin-top: var(--sp-3);
+      border-top: 1px solid var(--rule-strong);
+      border-bottom: 2px solid var(--rule-strong);
     }
-
-    /* Toast elevation (single hard crisp border + minimal offset shadow) */
-    .ledger-toast {
-      border-radius: 2px;
-      border: 1px solid var(--border-strong);
-      box-shadow: 2px 2px 0 rgba(26, 25, 22, 0.18);
+    table.ledger {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
     }
-
-    /* Sticky ledger header */
-    .ledger-table thead th {
+    table.ledger thead th {
       position: sticky;
       top: 0;
       z-index: 10;
-      background-color: var(--bg-subtle);
-      border-bottom: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 0.8125rem;
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--rule-strong);
+      white-space: nowrap;
+    }
+    table.ledger thead th.center,
+    table.ledger tbody td.center,
+    table.ledger tfoot td.center {
+      text-align: center;
+    }
+    table.ledger thead th.right,
+    table.ledger tbody td.right,
+    table.ledger tfoot td.right {
+      text-align: right;
+    }
+    table.ledger tbody tr {
+      border-bottom: 1px solid var(--rule);
+      transition: background 100ms ease;
+    }
+    table.ledger tbody tr:hover {
+      background: var(--surface);
+    }
+    table.ledger tbody tr.is-marked {
+      border-left: 3px solid var(--status-ok);
+      background: var(--status-ok-soft);
+    }
+    table.ledger tbody tr.is-marked td.duty-cell {
+      font-weight: 600;
+    }
+    table.ledger tbody tr.is-today {
+      border-left: 4px solid var(--accent);
+      background: var(--accent-soft);
+    }
+    table.ledger tbody tr.is-today td.date-cell {
+      color: var(--accent);
+      font-weight: 600;
+    }
+    table.ledger tbody td {
+      padding: 6px 12px;
+      vertical-align: middle;
+      font-size: 0.875rem;
+    }
+    table.ledger tfoot td {
+      background: var(--surface);
+      font-weight: 600;
+      padding: 12px;
+      border-top: 2px solid var(--rule-strong);
     }
 
-    /* Subtle scrollbars */
-    ::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
+    /* Accessible >= 40px Shift Checkbox Tap Target */
+    .shift-label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      cursor: pointer;
+      border-radius: var(--radius);
     }
-    ::-webkit-scrollbar-track {
-      background: var(--bg-paper);
+    .shift-label:hover {
+      background: var(--surface);
     }
-    ::-webkit-scrollbar-thumb {
-      background: var(--border-rule);
-      border-radius: 0;
+    .shift-cb {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 24px;
+      height: 24px;
+      border: 1.5px solid var(--ink);
+      border-radius: var(--radius);
+      background: var(--bg);
+      cursor: pointer;
+      display: inline-grid;
+      place-content: center;
+      margin: 0;
     }
-    ::-webkit-scrollbar-thumb:hover {
-      background: var(--ink-muted);
+    .shift-cb::before {
+      content: "";
+      width: 12px;
+      height: 12px;
+      background: var(--accent);
+      opacity: 0;
+      transition: opacity 80ms ease;
+    }
+    .shift-cb:checked {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .shift-cb:checked::before {
+      opacity: 1;
+    }
+
+    .note-input {
+      width: 100%;
+      min-width: 120px;
+      background: transparent;
+      border: 1px solid transparent;
+      padding: 6px 8px;
+      min-height: 36px;
+    }
+    .note-input:hover, .note-input:focus {
+      border-color: var(--rule);
+      background: var(--surface-elevated);
+    }
+
+    /* Empty / Onboarding State */
+    .onboarding {
+      max-width: 480px;
+      margin: var(--sp-7) auto;
+      padding: var(--sp-5) 0;
+      border-top: 2px solid var(--rule-strong);
+      border-bottom: 1px solid var(--rule);
+    }
+    .onboarding h2 {
+      margin: 0 0 var(--sp-2);
+      font-size: 1.375rem;
+    }
+    .onboarding p {
+      margin: 0 0 var(--sp-4);
+      color: var(--muted);
+    }
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-3);
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--sp-3);
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .field label {
+      font-size: 0.8125rem;
+      color: var(--muted);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 18, 16, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: var(--sp-4);
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: var(--bg);
+      border: 2px solid var(--rule-strong);
+      padding: var(--sp-5);
+    }
+    .modal h3 {
+      margin: 0 0 var(--sp-3);
+      font-size: 1.125rem;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: var(--sp-4);
+      right: var(--sp-4);
+      background: var(--ink);
+      color: var(--bg);
+      padding: 10px 16px;
+      font-size: 0.875rem;
+      border-radius: var(--radius);
+      display: none;
+      z-index: 60;
+    }
+    .toast.show { display: block; }
+
+    .today-badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      color: var(--accent);
+      margin-left: 6px;
+      font-weight: 600;
+    }
+
+    @media (max-width: 720px) {
+      .kpi-strip {
+        grid-template-columns: 1fr 1fr;
+        gap: var(--sp-3);
+      }
+      .kpi-hero {
+        grid-column: span 2;
+        border-right: none;
+        border-bottom: 1px solid var(--rule);
+        padding-bottom: var(--sp-2);
+        padding-right: 0;
+      }
+      .kpi-item {
+        border-right: none;
+        padding-right: 0;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         transition-duration: 0.01ms !important;
-        animation-duration: 0.01ms !important;
       }
     }
 
     @media print {
-      body {
-        background: #FFFFFF !important;
-        color: #000000 !important;
-        font-size: 11px !important;
-      }
-      .no-print {
-        display: none !important;
-      }
-      .ledger-table thead th {
-        position: static !important;
-        background: #F2F2F2 !important;
-        color: #000000 !important;
-        border-bottom: 1.5px solid #000000 !important;
-      }
-      .row-has-duty {
-        background: #FFFFFF !important;
-      }
-      .row-has-duty td:first-child {
-        box-shadow: inset 3px 0 0 #000000 !important;
-      }
-      .shift-checkbox {
-        border: 1px solid #000000 !important;
-        print-color-adjust: exact;
-        -webkit-print-color-adjust: exact;
-      }
-      .shift-checkbox:checked {
-        background-color: #000000 !important;
-      }
-      .print-border {
-        border-color: #000000 !important;
-      }
-      .overflow-x-auto {
-        overflow: visible !important;
-      }
+      body { background: #ffffff !important; color: #000000 !important; }
+      .toolbar, .masthead-controls, .meta-bar .btn-group, .toast, .modal-backdrop { display: none !important; }
+      .kpi-strip { position: static; border-bottom: 2px solid #000; }
+      .kpi-hero-val { color: #000 !important; }
+      table.ledger thead th { position: static; background: #eee !important; color: #000 !important; }
+      .shift-cb:checked::before { background: #000 !important; }
     }
   </style>
 </head>
-<body class="bg-paper text-ink min-h-screen antialiased">
-  <!-- Toast / Status Banner Container (No alert/confirm used anywhere) -->
-  <div id="toastContainer" class="no-print fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
-
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-6">
-    <!-- MASTHEAD HEADER: Ruled, editorial, not a floating rounded card -->
-    <header class="border-b-2 border-rule-strong pb-4 space-y-4 print-border">
-      <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
-        <div class="space-y-1">
-          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-sec">
-            <span class="font-medium text-accent">26th → 25th Billing Cycle</span>
-            <span aria-hidden="true" class="text-rule">|</span>
-            <span>A / B / C Shift Checkboxes • Duty, OT &amp; Salary Auto-Calc</span>
-          </div>
-          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
-            Shift &amp; Attendance Tracker <span class="text-ink-muted font-normal text-lg sm:text-xl">/ हाज़िरी और शिफ्ट रजिस्टर</span>
-          </h1>
-        </div>
-
-        <!-- Global Controls: Year, View Mode, Theme -->
-        <div class="no-print flex flex-wrap items-center gap-2 sm:gap-3">
-          <!-- Year Selector (2027, 2028, 2029) -->
-          <div class="flex items-center border border-rule bg-surface rounded-[2px]" role="group" aria-label="Select year">
-            <button type="button" data-year="2027" class="year-btn px-3 min-h-[36px] text-sm font-mono-tabular transition">2027</button>
-            <button type="button" data-year="2028" class="year-btn px-3 min-h-[36px] text-sm font-mono-tabular border-l border-rule transition">2028</button>
-            <button type="button" data-year="2029" class="year-btn px-3 min-h-[36px] text-sm font-mono-tabular border-l border-rule transition">2029</button>
-          </div>
-
-          <!-- View Switcher: Staff Sheet vs All Staff Overview -->
-          <div class="flex items-center border border-rule bg-surface rounded-[2px]" role="group" aria-label="Select view">
-            <button type="button" id="viewIndividualBtn" class="px-3 min-h-[36px] text-sm transition">
-              Staff Sheet
-            </button>
-            <button type="button" id="viewOverviewBtn" class="px-3 min-h-[36px] text-sm border-l border-rule transition">
-              All Staff Overview
-            </button>
-          </div>
-
-          <!-- Dark Mode Toggle (small functional thin-stroked icon) -->
-          <button type="button" id="themeToggleBtn" aria-label="Toggle dark mode" class="btn-secondary inline-flex items-center justify-center w-9 h-9 p-0">
-            <svg id="sunIcon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
-            </svg>
-            <svg id="moonIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
-            </svg>
-          </button>
-        </div>
+<body>
+  <div class="container">
+    <header class="masthead">
+      <div>
+        <h1 class="masthead-title">26th–25th Shift &amp; Attendance Tracker</h1>
+        <p class="masthead-sub">हाज़िरी और शिफ्ट रजिस्टर &middot; Local browser register</p>
       </div>
-
-      <!-- Staff Register Tabs + Action Row -->
-      <div class="no-print pt-3 border-t border-rule flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-        <div class="flex items-center gap-4 overflow-x-auto pb-1 lg:pb-0" id="staffTabsContainer" role="tablist" aria-label="Staff profiles">
-          <!-- Staff tabs rendered dynamically -->
-        </div>
-
-        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-          <button type="button" id="jumpCurrentCycleBtn" class="btn-primary text-sm inline-flex items-center">
-            Current Cycle
-          </button>
-          <button type="button" id="openAddStaffBtn" class="btn-secondary text-sm inline-flex items-center">
-            + Add Name
-          </button>
-          <button type="button" id="renameActiveStaffBtn" class="btn-quiet text-sm inline-flex items-center">
-            Rename
-          </button>
-          <button type="button" id="resetActiveStaffBtn" class="btn-danger text-sm inline-flex items-center">
-            Reset Record
-          </button>
-          <span aria-hidden="true" class="hidden sm:inline-block h-5 w-px bg-rule mx-1"></span>
-          <button type="button" id="exportJsonBtn" class="btn-quiet text-sm inline-flex items-center">
-            Export JSON
-          </button>
-          <button type="button" id="exportCsvBtn" class="btn-quiet text-sm inline-flex items-center">
-            Export CSV
-          </button>
-          <label class="btn-quiet text-sm inline-flex items-center cursor-pointer">
-            <span>Import JSON</span>
-            <input type="file" id="importJsonInput" accept=".json,application/json" class="hidden" />
-          </label>
-        </div>
-      </div>
-
-      <!-- Collapsible Add Staff Panel -->
-      <div id="addStaffPanel" class="no-print hidden pt-4 border-t border-rule">
-        <form id="addStaffForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
-          <div class="lg:col-span-2">
-            <label for="newStaffName" class="block text-sm font-medium text-ink-sec mb-1">
-              Your Name / अपना नाम
-            </label>
-            <input type="text" id="newStaffName" required placeholder="Enter your name" class="ledger-input w-full px-3 py-2 text-sm min-h-[38px]" />
-          </div>
-          <div>
-            <label for="newStaffDutyRate" class="block text-sm font-medium text-ink-sec mb-1">
-              Duty Rate (₹ / Duty)
-            </label>
-            <input type="number" id="newStaffDutyRate" min="0" step="any" value="600" class="ledger-input font-mono-tabular w-full px-3 py-2 text-sm min-h-[38px]" />
-          </div>
-          <div>
-            <label for="newStaffOtRate" class="block text-sm font-medium text-ink-sec mb-1">
-              OT Rate (₹ / OT)
-            </label>
-            <input type="number" id="newStaffOtRate" min="0" step="any" value="300" class="ledger-input font-mono-tabular w-full px-3 py-2 text-sm min-h-[38px]" />
-          </div>
-          <div class="flex items-center gap-2">
-            <button type="submit" class="btn-primary flex-1 text-sm">
-              Save
-            </button>
-            <button type="button" id="cancelAddStaffBtn" class="btn-secondary text-sm">
-              Cancel
-            </button>
-          </div>
-        </form>
-      </div>
-
-      <!-- Inline Rename Profile Panel -->
-      <div id="renameStaffPanel" class="no-print hidden pt-4 border-t border-rule">
-        <form id="renameStaffForm" class="flex flex-col sm:flex-row sm:items-end gap-3">
-          <div class="flex-1">
-            <label for="renameStaffInput" class="block text-sm font-medium text-ink-sec mb-1">
-              Update Name / नया नाम लिखें
-            </label>
-            <input type="text" id="renameStaffInput" required class="ledger-input w-full px-3 py-2 text-sm min-h-[38px]" />
-          </div>
-          <div class="flex items-center gap-2">
-            <button type="submit" class="btn-primary text-sm">
-              Update Name
-            </button>
-            <button type="button" id="cancelRenameStaffBtn" class="btn-secondary text-sm">
-              Cancel
-            </button>
-          </div>
-        </form>
+      <div class="masthead-controls">
+        <button id="themeToggle" type="button" aria-label="Toggle theme">Dark / Light</button>
       </div>
     </header>
 
-    <!-- FIRST-TIME ONBOARDING SCREEN (Quiet ruled form, no marketing card / soft shadow) -->
-    <section id="onboardingView" class="hidden border-t border-b border-rule-strong py-8 sm:py-10 max-w-2xl">
-      <div class="space-y-2 mb-6">
-        <div class="text-sm font-medium text-accent">
-          Personal Device Record • 2027 – 2029
-        </div>
-        <h2 class="text-2xl font-bold text-ink">
-          अपना नाम दर्ज करें / Start Your Attendance Sheet
-        </h2>
-        <p class="text-sm text-ink-sec max-w-xl">
-          Koi pre-filled naam nahi hai. Apna naam likhein aur 26th–25th shift attendance (A / B / C) apni marzi se shuru karein. Data aapke apne phone/browser mein save rahega.
-        </p>
-      </div>
-
-      <form id="onboardingForm" class="space-y-5">
-        <div>
-          <label for="onboardingNameInput" class="block text-sm font-medium text-ink-sec mb-1.5">
-            Your Name / नाम *
-          </label>
-          <input
-            type="text"
-            id="onboardingNameInput"
-            required
-            placeholder="Apna naam yahan likhein..."
-            class="ledger-input w-full px-3 py-2.5 text-base min-h-[42px]"
-          />
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label for="onboardingDutyRate" class="block text-sm font-medium text-ink-sec mb-1">
-              Duty Rate (₹ / Duty)
-            </label>
-            <input
-              type="number"
-              id="onboardingDutyRate"
-              min="0"
-              step="any"
-              value="600"
-              class="ledger-input font-mono-tabular w-full px-3 py-2 text-base min-h-[40px]"
-            />
-          </div>
-          <div>
-            <label for="onboardingOtRate" class="block text-sm font-medium text-ink-sec mb-1">
-              OT Rate (₹ / OT)
-            </label>
-            <input
-              type="number"
-              id="onboardingOtRate"
-              min="0"
-              step="any"
-              value="300"
-              class="ledger-input font-mono-tabular w-full px-3 py-2 text-base min-h-[40px]"
-            />
-          </div>
-        </div>
-
-        <button
-          type="submit"
-          class="btn-primary w-full sm:w-auto px-6 py-2.5 text-base min-h-[42px]"
-        >
-          Create My Blank Sheet
-        </button>
-      </form>
-    </section>
-
-    <!-- MAIN CONTENT: INDIVIDUAL STAFF SHEET VIEW -->
-    <main id="individualView" class="hidden space-y-6">
-      <!-- Active Cycle Heading & 12-Cycle Index Strip -->
-      <section class="space-y-4">
-        <div class="flex flex-col md:flex-row md:items-baseline md:justify-between gap-2">
-          <div>
-            <h2 class="text-xl font-bold text-ink" id="activeStaffHeading">
-              Cycle Attendance
-            </h2>
-            <p class="text-sm text-ink-sec font-mono-tabular" id="activeCycleRangeText">
-              26th to 25th Cycle • Exact day-by-day shift sheet
-            </p>
-          </div>
-        </div>
-
-        <!-- 12 Monthly Cycles Index (Hairline ledger grid, not rounded pill soup) -->
-        <div class="no-print grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 border-t border-l border-rule" id="cycleSelectorGrid">
-          <!-- Cycle buttons rendered dynamically -->
-        </div>
-      </section>
-
-      <!-- ASYMMETRIC HERO METRIC STRIP (Estimated Salary hero left; compact Duty/OT/Active Days right with hairline dividers) -->
-      <section class="border-t border-b border-rule-strong py-5 bg-surface px-4 sm:px-6 print-border">
-        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-          <!-- Left: Hero Metric (Estimated Salary) -->
-          <div class="space-y-1">
-            <div class="text-sm font-medium text-ink-sec">Estimated Salary</div>
-            <div id="summarySalary" class="font-mono-tabular text-4xl sm:text-5xl font-semibold tracking-tight text-ink">₹0</div>
-            <p class="text-sm text-ink-muted">Duty Pay + OT Pay</p>
-          </div>
-
-          <!-- Right: Secondary Figures + Inline Rate Inputs -->
-          <div class="flex flex-col gap-4 lg:items-end">
-            <div class="grid grid-cols-3 divide-x divide-rule border border-rule bg-paper">
-              <div class="px-3 sm:px-5 py-2.5">
-                <div class="text-sm text-ink-sec">Total Duty</div>
-                <div class="mt-0.5 flex flex-wrap items-baseline gap-x-2">
-                  <span id="summaryDuty" class="font-mono-tabular text-xl sm:text-2xl font-semibold text-ink">0</span>
-                  <span id="summaryDutyPay" class="font-mono-tabular text-xs text-ink-muted">₹0</span>
-                </div>
-              </div>
-              <div class="px-3 sm:px-5 py-2.5">
-                <div class="text-sm text-ink-sec">Total OT</div>
-                <div class="mt-0.5 flex flex-wrap items-baseline gap-x-2">
-                  <span id="summaryOt" class="font-mono-tabular text-xl sm:text-2xl font-semibold text-accent">0</span>
-                  <span id="summaryOtPay" class="font-mono-tabular text-xs text-ink-muted">₹0</span>
-                </div>
-              </div>
-              <div class="px-3 sm:px-5 py-2.5">
-                <div class="text-sm text-ink-sec">Active Days</div>
-                <div class="mt-0.5 flex flex-wrap items-baseline gap-x-1.5">
-                  <span id="summaryActiveDays" class="font-mono-tabular text-xl sm:text-2xl font-semibold text-active">0</span>
-                  <span id="summaryCycleDays" class="font-mono-tabular text-xs text-ink-muted">/ 30 days</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Inline Editable Rates with bottom hairline borders -->
-            <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-              <div class="flex items-center gap-2">
-                <label for="dutyRateInput" class="text-ink-sec font-medium">Duty ₹:</label>
-                <input type="number" id="dutyRateInput" min="0" step="any" class="ledger-input-underline w-24 py-0.5 text-sm font-semibold" />
-              </div>
-              <div class="flex items-center gap-2">
-                <label for="otRateInput" class="text-ink-sec font-medium">OT ₹:</label>
-                <input type="number" id="otRateInput" min="0" step="any" class="ledger-input-underline w-24 py-0.5 text-sm font-semibold" />
-              </div>
-              <div class="flex items-center gap-2">
-                <label for="otThresholdInput" class="text-ink-sec font-medium" title="Shifts above this count become OT">OT After:</label>
-                <select id="otThresholdInput" class="ledger-input-underline py-0.5 text-sm font-sans bg-transparent cursor-pointer">
-                  <option value="1">1 Shift (Duty &gt; 1)</option>
-                  <option value="0">0 Shifts (All = OT)</option>
-                  <option value="2">2 Shifts (Duty &gt; 2)</option>
-                </select>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Quick Actions Bar -->
-      <section class="no-print flex flex-wrap items-center justify-between gap-3 py-1">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="text-sm font-medium text-ink-sec mr-1">Quick Actions / त्वरित एक्शन:</span>
-          <button type="button" id="markStandardShiftBtn" class="btn-secondary text-sm">
-            Mark Standard Shift (A)
-          </button>
-          <button type="button" id="clearCycleBtn" class="btn-danger text-sm">
-            Clear Cycle
-          </button>
-          <button type="button" id="copyPrevCycleBtn" class="btn-secondary text-sm">
-            Copy Prev Cycle
-          </button>
-        </div>
-
-        <div class="flex items-center gap-2">
-          <label for="defaultShiftSelect" class="text-sm text-ink-sec">Default Shift:</label>
-          <select id="defaultShiftSelect" class="ledger-input px-2.5 py-1.5 text-sm min-h-[36px]">
-            <option value="A">Shift A (Morning / A)</option>
-            <option value="B">Shift B (Evening / B)</option>
-            <option value="C">Shift C (Night / C)</option>
-          </select>
-        </div>
-      </section>
-
-      <!-- RULED LEDGER TABLE (26th to 25th) -->
-      <section class="border border-rule bg-surface print-border">
-        <div class="overflow-x-auto max-h-[75vh] overflow-y-auto">
-          <table class="ledger-table w-full text-left border-collapse">
-            <thead>
-              <tr class="text-sm font-semibold text-ink">
-                <th class="py-3 px-3 sm:px-4 whitespace-nowrap">Date / तारीख</th>
-                <th class="py-3 px-3 sm:px-4 whitespace-nowrap">Day / दिन</th>
-                <th class="py-3 px-2 sm:px-4 text-center whitespace-nowrap">Shift A</th>
-                <th class="py-3 px-2 sm:px-4 text-center whitespace-nowrap">Shift B</th>
-                <th class="py-3 px-2 sm:px-4 text-center whitespace-nowrap">Shift C</th>
-                <th class="py-3 px-3 sm:px-4 text-center whitespace-nowrap">Duty</th>
-                <th class="py-3 px-3 sm:px-4 text-center whitespace-nowrap">OT</th>
-                <th class="py-3 px-3 sm:px-4 whitespace-nowrap">Note / टिप्पणी</th>
-              </tr>
-            </thead>
-            <tbody id="attendanceTableBody" class="divide-y divide-rule text-sm">
-              <!-- Day rows rendered dynamically -->
-            </tbody>
-            <tfoot id="attendanceTableFoot" class="bg-subtle border-t-2 border-rule-strong font-semibold text-ink print-border">
-              <!-- Total row rendered dynamically -->
-            </tfoot>
-          </table>
-        </div>
-      </section>
-    </main>
-
-    <!-- ALL STAFF OVERVIEW VIEW -->
-    <section id="overviewView" class="hidden space-y-5">
-      <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 border-b border-rule pb-4">
-        <div>
-          <h2 class="text-xl font-bold text-ink">All Staff Overview — <span id="overviewYearLabel" class="font-mono-tabular">2027</span></h2>
-          <p class="text-sm text-ink-sec">
-            Compare Duty, OT, and Salary across all staff members for a selected 26th–25th cycle or full year.
-          </p>
-        </div>
-        <div class="no-print flex items-center gap-2">
-          <select id="overviewCycleSelect" class="ledger-input px-3 py-2 text-sm min-h-[38px]">
-            <!-- Populated dynamically -->
-          </select>
-        </div>
-      </div>
-
-      <div class="border border-rule bg-surface print-border">
-        <div class="overflow-x-auto">
-          <table class="ledger-table w-full text-left border-collapse">
-            <thead>
-              <tr class="text-sm font-semibold text-ink">
-                <th class="py-3 px-4">Staff Name</th>
-                <th class="py-3 px-4 text-center">Duty Rate</th>
-                <th class="py-3 px-4 text-center">OT Rate</th>
-                <th class="py-3 px-4 text-center">Total Duty</th>
-                <th class="py-3 px-4 text-center">Total OT</th>
-                <th class="py-3 px-4 text-right">Estimated Salary</th>
-                <th class="no-print py-3 px-4 text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody id="overviewTableBody" class="divide-y divide-rule text-sm">
-              <!-- Populated dynamically -->
-            </tbody>
-            <tfoot id="overviewTableFoot" class="bg-subtle border-t-2 border-rule-strong font-semibold text-ink print-border">
-              <!-- Populated dynamically -->
-            </tfoot>
-          </table>
-        </div>
-      </div>
-    </section>
+    <main id="appRoot"></main>
   </div>
 
+  <!-- Add / Rename Modal -->
+  <div id="profileModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h3 id="modalTitle">Add Staff Profile</h3>
+      <form id="modalForm" class="form-stack">
+        <div class="field">
+          <label for="modalName">Name</label>
+          <input id="modalName" type="text" required placeholder="Enter staff name" />
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="modalDutyRate">Duty Rate (₹)</label>
+            <input id="modalDutyRate" type="number" min="0" step="1" value="690" required />
+          </div>
+          <div class="field">
+            <label for="modalOtRate">OT Rate (₹)</label>
+            <input id="modalOtRate" type="number" min="0" step="1" value="690" required />
+          </div>
+        </div>
+        <div class="btn-group" style="justify-content: flex-end; margin-top: var(--sp-2);">
+          <button id="modalCancel" type="button">Cancel</button>
+          <button type="submit" class="btn-primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <input id="importFileInput" type="file" accept=".json,application/json" style="display:none;" />
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
   <script>
-    /**
-     * 26th-to-25th Shift & Attendance Tracker
-     * Replicates the exact 26th-of-month to 25th-of-next-month billing cycle mechanism
-     * across 2027, 2028, and 2029 with A/B/C checkboxes, Duty/OT/Salary calculation,
-     * multi-person support, and localStorage + JSON/CSV backup/restore.
-     */
     (function () {
-      const STORAGE_KEY = 'shift_attendance_26_25_v1';
-      const THEME_KEY = 'shift_attendance_theme_v1';
+      const STORAGE_KEY = 'hajri_ledger_v2_data';
+      const THEME_KEY = 'hajri_ledger_theme';
+      const YEARS = [2027, 2028, 2029];
+      const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
-      const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-      const MONTH_FULL_TITLE = [
-        'January', 'February', 'March', 'April', 'May', 'June',
-        'July', 'August', 'September', 'October', 'November', 'December'
-      ];
-      const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-      const WEEKDAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-
-      function getCyclesForYear(year) {
-        const cycles = [];
+      function buildCycles() {
+        const list = [];
         for (let i = 0; i < 12; i++) {
-          const startDate = new Date(year, i - 1, 26);
-          const endDate = new Date(year, i, 25);
-
-          const sMonthShort = MONTH_SHORT[startDate.getMonth()];
-          const eMonthShort = MONTH_SHORT[endDate.getMonth()];
-          const sMonthFull = MONTH_FULL_TITLE[startDate.getMonth()];
-          const eMonthFull = MONTH_FULL_TITLE[endDate.getMonth()];
-
-          const id = `${year}-C${String(i + 1).padStart(2, '0')}`;
-          const label = `${sMonthShort}-${eMonthShort}`;
-          const fullRange = `${formatDisplayDate(startDate)} – ${formatDisplayDate(endDate)}`;
-
-          const dates = [];
-          const cursor = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate());
-          while (cursor <= endDate) {
-            const iso = toIsoDate(cursor);
-            dates.push({
-              iso,
-              dateObj: new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate()),
-              displayDate: formatDisplayDate(cursor),
-              dayName: WEEKDAYS[cursor.getDay()],
-              dayShort: WEEKDAYS_SHORT[cursor.getDay()],
-              isWeekend: cursor.getDay() === 0 || cursor.getDay() === 6,
-            });
-            cursor.setDate(cursor.getDate() + 1);
-          }
-
-          cycles.push({
-            index: i,
-            id,
-            label,
-            title: `${sMonthFull}–${eMonthFull} (${label})`,
-            fullRange,
-            startDate,
-            endDate,
-            dates,
-          });
+          const prev = (i + 11) % 12;
+          list.push({ index: i, label: `${MONTHS[prev]}-${MONTHS[i]}` });
         }
-        return cycles;
+        return list;
       }
+      const CYCLES = buildCycles();
 
-      function toIsoDate(d) {
-        const y = d.getFullYear();
-        const m = String(d.getMonth() + 1).padStart(2, '0');
-        const day = String(d.getDate()).padStart(2, '0');
-        return `${y}-${m}-${day}`;
-      }
-
-      function formatDisplayDate(d) {
-        const day = String(d.getDate()).padStart(2, '0');
-        const mon = MONTH_SHORT[d.getMonth()];
-        const yr = String(d.getFullYear()).slice(-2);
-        return `${day}-${mon}-${yr}`;
-      }
-
-      function createDefaultState() {
+      function defaultState() {
         return {
-          activeYear: 2027,
-          activeCycleIndex: 0,
-          activeStaffId: null,
-          viewMode: 'individual',
-          defaultShift: 'A',
           staff: [],
+          activeStaffId: null,
+          activeYear: 2027,
+          activeCycle: 0,
+          viewMode: 'sheet' // 'sheet' | 'overview'
         };
       }
 
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return createDefaultState();
+          if (!raw) return defaultState();
           const parsed = JSON.parse(raw);
-          if (!parsed || !Array.isArray(parsed.staff)) {
-            return createDefaultState();
-          }
-          const def = createDefaultState();
-          const normalizedStaff = parsed.staff
-            .filter((person) => person && String(person.name || '').trim().length > 0)
-            .map((person) => ({
-              id: person.id || `staff_${Math.random().toString(36).slice(2, 9)}`,
-              name: String(person.name).trim(),
-              dutyRate: Number.isFinite(Number(person.dutyRate)) ? Number(person.dutyRate) : 600,
-              otRate: Number.isFinite(Number(person.otRate)) ? Number(person.otRate) : 300,
-              otThreshold: [0, 1, 2].includes(Number(person.otThreshold)) ? Number(person.otThreshold) : 1,
-              entries: person.entries && typeof person.entries === 'object' ? person.entries : {},
-            }));
-
-          return {
-            activeYear: [2027, 2028, 2029].includes(Number(parsed.activeYear)) ? Number(parsed.activeYear) : def.activeYear,
-            activeCycleIndex: typeof parsed.activeCycleIndex === 'number' && parsed.activeCycleIndex >= 0 && parsed.activeCycleIndex < 12
-              ? parsed.activeCycleIndex
-              : def.activeCycleIndex,
-            activeStaffId: normalizedStaff.some((s) => s.id === parsed.activeStaffId)
-              ? parsed.activeStaffId
-              : (normalizedStaff[0] ? normalizedStaff[0].id : null),
-            viewMode: parsed.viewMode === 'overview' && normalizedStaff.length > 0 ? 'overview' : 'individual',
-            defaultShift: ['A', 'B', 'C'].includes(parsed.defaultShift) ? parsed.defaultShift : 'A',
-            staff: normalizedStaff,
-          };
-        } catch (err) {
-          console.error('Error loading state:', err);
-          return createDefaultState();
+          if (!YEARS.includes(parsed.activeYear)) parsed.activeYear = 2027;
+          if (!Array.isArray(parsed.staff)) parsed.staff = [];
+          if (!parsed.activeStaffId && parsed.staff.length) parsed.activeStaffId = parsed.staff[0].id;
+          return Object.assign(defaultState(), parsed);
+        } catch {
+          return defaultState();
         }
       }
 
       let state = loadState();
+      let modalMode = 'add'; // 'add' | 'rename'
 
       function saveState() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (err) {
-          console.error('Failed to save to localStorage:', err);
-          showToast('Storage warning: could not save changes locally.', 'error');
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove('show'), 2400);
+      }
+
+      function applyTheme(theme) {
+        if (theme === 'dark') {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
         }
+        localStorage.setItem(THEME_KEY, theme);
       }
+      applyTheme(localStorage.getItem(THEME_KEY) || 'light');
 
-      function showToast(message, type = 'info') {
-        const container = document.getElementById('toastContainer');
-        if (!container) return;
-        const toast = document.createElement('div');
-        const palette = type === 'error'
-          ? 'bg-accent text-accent-ink'
-          : type === 'success'
-            ? 'bg-active text-white'
-            : 'bg-surface text-ink';
-        toast.className = `ledger-toast ${palette} px-4 py-2.5 text-sm font-medium transition-opacity duration-200 pointer-events-auto`;
-        toast.textContent = message;
-        container.appendChild(toast);
-        setTimeout(() => {
-          toast.classList.add('opacity-0');
-          setTimeout(() => toast.remove(), 220);
-        }, 2600);
-      }
+      document.getElementById('themeToggle').addEventListener('click', () => {
+        const isDark = document.documentElement.classList.contains('dark');
+        applyTheme(isDark ? 'light' : 'dark');
+      });
 
-      function getActiveStaff() {
-        if (!state.staff.length) return null;
-        return state.staff.find((s) => s.id === state.activeStaffId) || state.staff[0];
-      }
+      function getCycleDates(year, cycleIndex) {
+        // Cycle 0 is Dec (year-1) 26 to Jan (year) 25
+        const startYear = cycleIndex === 0 ? year - 1 : year;
+        const startMonth = cycleIndex === 0 ? 11 : cycleIndex - 1;
+        const endYear = year;
+        const endMonth = cycleIndex;
 
-      function getDayEntry(staff, isoDate) {
-        const raw = staff.entries[isoDate] || {};
-        return {
-          A: Boolean(raw.A),
-          B: Boolean(raw.B),
-          C: Boolean(raw.C),
-          note: typeof raw.note === 'string' ? raw.note : '',
-          dutyOverride: raw.dutyOverride === null || raw.dutyOverride === undefined || raw.dutyOverride === ''
-            ? null
-            : Math.max(0, Number(raw.dutyOverride) || 0),
-        };
-      }
+        const dates = [];
+        const cur = new Date(startYear, startMonth, 26);
+        const end = new Date(endYear, endMonth, 25);
+        const today = new Date();
+        const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
 
-      function computeDayMetrics(entry, otThreshold = 1) {
-        const checkedCount = (entry.A ? 1 : 0) + (entry.B ? 1 : 0) + (entry.C ? 1 : 0);
-        const totalShifts = entry.dutyOverride !== null ? entry.dutyOverride : checkedCount;
-
-        if (otThreshold === 0) {
-          return {
-            checkedCount,
-            totalShifts,
-            duty: totalShifts,
-            ot: totalShifts,
-          };
+        while (cur <= end) {
+          const key = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, '0')}-${String(cur.getDate()).padStart(2, '0')}`;
+          dates.push({
+            key,
+            dayNum: cur.getDate(),
+            monthShort: MONTHS[cur.getMonth()],
+            dayName: DAYS[cur.getDay()],
+            isToday: key === todayKey
+          });
+          cur.setDate(cur.getDate() + 1);
         }
-
-        const duty = Math.min(totalShifts, otThreshold);
-        const ot = Math.max(0, totalShifts - otThreshold);
-        return {
-          checkedCount,
-          totalShifts,
-          duty,
-          ot,
-        };
+        return dates;
       }
 
-      function computeCycleTotals(staff, cycle) {
+      function getEntry(staff, dateKey) {
+        if (!staff.records) staff.records = {};
+        return staff.records[dateKey] || { a: false, b: false, c: false, note: '' };
+      }
+
+      function setEntry(staff, dateKey, patch) {
+        if (!staff.records) staff.records = {};
+        const prev = getEntry(staff, dateKey);
+        const next = Object.assign({}, prev, patch);
+        if (!next.a && !next.b && !next.c && !next.note) {
+          delete staff.records[dateKey];
+        } else {
+          staff.records[dateKey] = next;
+        }
+        saveState();
+      }
+
+      function calcRow(entry) {
+        const count = (entry.a ? 1 : 0) + (entry.b ? 1 : 0) + (entry.c ? 1 : 0);
+        const duty = count > 0 ? 1 : 0;
+        const ot = count > 1 ? count - 1 : 0;
+        return { duty, ot, totalShifts: count };
+      }
+
+      function calcCycleTotals(staff, year, cycleIndex) {
+        const dates = getCycleDates(year, cycleIndex);
         let totalDuty = 0;
         let totalOt = 0;
         let activeDays = 0;
-        const threshold = Number.isFinite(Number(staff.otThreshold)) ? Number(staff.otThreshold) : 1;
-
-        for (const d of cycle.dates) {
-          const entry = getDayEntry(staff, d.iso);
-          const m = computeDayMetrics(entry, threshold);
-          totalDuty += m.duty;
-          totalOt += m.ot;
-          if (m.totalShifts > 0) activeDays += 1;
-        }
-
-        const dutyPay = totalDuty * (Number(staff.dutyRate) || 0);
-        const otPay = totalOt * (Number(staff.otRate) || 0);
-        const totalSalary = dutyPay + otPay;
-
-        return {
-          totalDuty,
-          totalOt,
-          activeDays,
-          totalDays: cycle.dates.length,
-          dutyPay,
-          otPay,
-          totalSalary,
-        };
-      }
-
-      function formatCurrency(amount) {
-        const num = Number(amount) || 0;
-        return '₹' + num.toLocaleString('en-IN', { maximumFractionDigits: 2 });
-      }
-
-      function formatNum(num) {
-        return Number.isInteger(num) ? String(num) : num.toFixed(2).replace(/\.?0+$/, '');
-      }
-
-      // Theme Management
-      function applyTheme(theme) {
-        const root = document.documentElement;
-        const sunIcon = document.getElementById('sunIcon');
-        const moonIcon = document.getElementById('moonIcon');
-        if (theme === 'dark') {
-          root.classList.add('dark');
-          sunIcon.classList.remove('hidden');
-          moonIcon.classList.add('hidden');
-        } else {
-          root.classList.remove('dark');
-          sunIcon.classList.add('hidden');
-          moonIcon.classList.add('hidden');
-          moonIcon.classList.remove('hidden');
-        }
-        try {
-          localStorage.setItem(THEME_KEY, theme);
-        } catch (_) {}
-      }
-
-      function initTheme() {
-        let savedTheme = null;
-        try {
-          savedTheme = localStorage.getItem(THEME_KEY);
-        } catch (_) {}
-        if (savedTheme === 'dark' || savedTheme === 'light') {
-          applyTheme(savedTheme);
-        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-          applyTheme('dark');
-        } else {
-          applyTheme('light');
-        }
-      }
-
-      // Rendering Functions
-      function renderAll() {
-        renderTopBar();
-
-        const onboardingEl = document.getElementById('onboardingView');
-        const individualEl = document.getElementById('individualView');
-        const overviewEl = document.getElementById('overviewView');
-
-        if (!state.staff.length) {
-          onboardingEl.classList.remove('hidden');
-          individualEl.classList.add('hidden');
-          overviewEl.classList.add('hidden');
-          return;
-        }
-
-        onboardingEl.classList.add('hidden');
-
-        if (state.viewMode === 'overview') {
-          individualEl.classList.add('hidden');
-          overviewEl.classList.remove('hidden');
-          renderOverview();
-        } else {
-          individualEl.classList.remove('hidden');
-          overviewEl.classList.add('hidden');
-          renderIndividualView();
-        }
-      }
-
-      function renderTopBar() {
-        // Year buttons (2027, 2028, 2029 only)
-        document.querySelectorAll('.year-btn').forEach((btn, idx) => {
-          const y = Number(btn.dataset.year);
-          const isActive = y === state.activeYear;
-          const borderLeft = idx > 0 ? ' border-l border-rule' : '';
-          btn.className = isActive
-            ? `year-btn px-3 min-h-[36px] text-sm font-mono-tabular font-semibold bg-ink text-paper${borderLeft} transition`
-            : `year-btn px-3 min-h-[36px] text-sm font-mono-tabular text-ink-sec hover:bg-subtle hover:text-ink${borderLeft} transition`;
+        dates.forEach(d => {
+          const { duty, ot } = calcRow(getEntry(staff, d.key));
+          totalDuty += duty;
+          totalOt += ot;
+          if (duty > 0) activeDays += 1;
         });
-
-        // View mode buttons
-        const indBtn = document.getElementById('viewIndividualBtn');
-        const ovBtn = document.getElementById('viewOverviewBtn');
-        if (state.viewMode === 'individual') {
-          indBtn.className = 'px-3 min-h-[36px] text-sm font-semibold bg-ink text-paper transition';
-          ovBtn.className = 'px-3 min-h-[36px] text-sm text-ink-sec hover:bg-subtle hover:text-ink border-l border-rule transition';
-        } else {
-          ovBtn.className = 'px-3 min-h-[36px] text-sm font-semibold bg-ink text-paper border-l border-rule transition';
-          indBtn.className = 'px-3 min-h-[36px] text-sm text-ink-sec hover:bg-subtle hover:text-ink transition';
-        }
-
-        // Staff Tabs (register underline style, no pill soup)
-        const tabsContainer = document.getElementById('staffTabsContainer');
-        tabsContainer.innerHTML = '';
-
-        if (!state.staff.length) {
-          const hint = document.createElement('span');
-          hint.className = 'text-sm text-ink-muted';
-          hint.textContent = 'No profile yet — enter your name below to start.';
-          tabsContainer.appendChild(hint);
-        } else {
-          state.staff.forEach((person) => {
-            const isSelected = person.id === state.activeStaffId && state.viewMode === 'individual';
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.setAttribute('role', 'tab');
-            btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
-            btn.className = isSelected
-              ? 'py-1.5 text-sm font-semibold text-ink border-b-2 border-accent whitespace-nowrap shrink-0 transition'
-              : 'py-1.5 text-sm font-medium text-ink-sec hover:text-ink border-b-2 border-transparent whitespace-nowrap shrink-0 transition';
-            btn.textContent = person.name;
-
-            btn.addEventListener('click', () => {
-              state.activeStaffId = person.id;
-              state.viewMode = 'individual';
-              saveState();
-              renderAll();
-            });
-
-            tabsContainer.appendChild(btn);
-          });
-        }
-
-        const hasStaff = state.staff.length > 0;
-        const renameBtn = document.getElementById('renameActiveStaffBtn');
-        const resetBtn = document.getElementById('resetActiveStaffBtn');
-        renameBtn.disabled = !hasStaff;
-        resetBtn.disabled = !hasStaff;
-        renameBtn.classList.toggle('opacity-40', !hasStaff);
-        resetBtn.classList.toggle('opacity-40', !hasStaff);
-
-        document.getElementById('defaultShiftSelect').value = state.defaultShift;
+        const salary = totalDuty * (Number(staff.dutyRate) || 0) + totalOt * (Number(staff.otRate) || 0);
+        return { totalDuty, totalOt, activeDays, salary, dates };
       }
 
-      function renderIndividualView() {
+      function formatINR(val) {
+        return '₹' + Number(val || 0).toLocaleString('en-IN');
+      }
+
+      function getActiveStaff() {
+        return state.staff.find(s => s.id === state.activeStaffId) || state.staff[0] || null;
+      }
+
+      function renderOnboarding(root) {
+        root.innerHTML = `
+          <section class="onboarding">
+            <h2>Apna attendance register shuru karein</h2>
+            <p>Enter your name to create your personal local record for 2027–2029. No sample names are pre-loaded; your data stays only on this device.</p>
+            <form id="onboardForm" class="form-stack">
+              <div class="field">
+                <label for="obName">Your Name</label>
+                <input id="obName" type="text" required placeholder="e.g. Sumit" />
+              </div>
+              <div class="form-row">
+                <div class="field">
+                  <label for="obDutyRate">Duty Rate (₹)</label>
+                  <input id="obDutyRate" type="number" min="0" step="1" value="690" required />
+                </div>
+                <div class="field">
+                  <label for="obOtRate">OT Rate (₹)</label>
+                  <input id="obOtRate" type="number" min="0" step="1" value="690" required />
+                </div>
+              </div>
+              <div style="margin-top: var(--sp-2);">
+                <button type="submit" class="btn-primary">Create My Sheet</button>
+              </div>
+            </form>
+          </section>
+        `;
+        document.getElementById('onboardForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const name = document.getElementById('obName').value.trim();
+          if (!name) return;
+          const dutyRate = Number(document.getElementById('obDutyRate').value) || 0;
+          const otRate = Number(document.getElementById('obOtRate').value) || 0;
+          const id = 's_' + Date.now();
+          state.staff.push({ id, name, dutyRate, otRate, records: {} });
+          state.activeStaffId = id;
+          saveState();
+          render();
+          showToast('Profile created');
+        });
+      }
+
+      function openModal(mode) {
+        modalMode = mode;
+        const staff = getActiveStaff();
+        const modal = document.getElementById('profileModal');
+        document.getElementById('modalTitle').textContent = mode === 'rename' ? 'Rename / Edit Rates' : 'Add Staff Profile';
+        document.getElementById('modalName').value = mode === 'rename' && staff ? staff.name : '';
+        document.getElementById('modalDutyRate').value = mode === 'rename' && staff ? staff.dutyRate : 690;
+        document.getElementById('modalOtRate').value = mode === 'rename' && staff ? staff.otRate : 690;
+        modal.classList.add('open');
+        document.getElementById('modalName').focus();
+      }
+
+      document.getElementById('modalCancel').addEventListener('click', () => {
+        document.getElementById('profileModal').classList.remove('open');
+      });
+
+      document.getElementById('modalForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const name = document.getElementById('modalName').value.trim();
+        const dutyRate = Number(document.getElementById('modalDutyRate').value) || 0;
+        const otRate = Number(document.getElementById('modalOtRate').value) || 0;
+        if (!name) return;
+
+        if (modalMode === 'add') {
+          const id = 's_' + Date.now();
+          state.staff.push({ id, name, dutyRate, otRate, records: {} });
+          state.activeStaffId = id;
+          state.viewMode = 'sheet';
+          showToast('Added ' + name);
+        } else {
+          const staff = getActiveStaff();
+          if (staff) {
+            staff.name = name;
+            staff.dutyRate = dutyRate;
+            staff.otRate = otRate;
+            showToast('Updated profile');
+          }
+        }
+        document.getElementById('profileModal').classList.remove('open');
+        saveState();
+        render();
+      });
+
+      function exportJSON() {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `attendance_backup_${state.activeYear}.json`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast('Exported JSON');
+      }
+
+      function exportCSV() {
         const staff = getActiveStaff();
         if (!staff) return;
-        const cycles = getCyclesForYear(state.activeYear);
-        const cycle = cycles[state.activeCycleIndex] || cycles[0];
-
-        document.getElementById('activeStaffHeading').textContent = `${staff.name} — ${cycle.title}`;
-        document.getElementById('activeCycleRangeText').textContent =
-          `Cycle Dates: ${cycle.fullRange} (${cycle.dates.length} days) • 26th-to-25th Sheet Format`;
-
-        // Sync rates
-        document.getElementById('dutyRateInput').value = staff.dutyRate;
-        document.getElementById('otRateInput').value = staff.otRate;
-        document.getElementById('otThresholdInput').value = String(staff.otThreshold ?? 1);
-
-        // Render 12 Cycle Index Grid (hairline ruled cells)
-        const cycleGrid = document.getElementById('cycleSelectorGrid');
-        cycleGrid.innerHTML = '';
-        cycles.forEach((c) => {
-          const isCurrent = c.index === state.activeCycleIndex;
-          const totals = computeCycleTotals(staff, c);
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = isCurrent
-            ? 'p-2.5 text-left bg-ink text-paper border-r border-b border-rule transition'
-            : 'p-2.5 text-left bg-surface hover:bg-subtle text-ink border-r border-b border-rule transition';
-
-          btn.innerHTML = `
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-sm font-semibold">${escapeHtml(c.label)}</span>
-              <span class="font-mono-tabular text-xs font-medium ${
-                isCurrent ? 'text-paper' : 'text-ink-sec'
-              }">${formatNum(totals.totalDuty)}D${totals.totalOt > 0 ? ` +${formatNum(totals.totalOt)}OT` : ''}</span>
-            </div>
-            <div class="mt-0.5 font-mono-tabular text-xs ${isCurrent ? 'text-paper/80' : 'text-ink-muted'} truncate">
-              ${escapeHtml(c.fullRange)}
-            </div>
-          `;
-
-          btn.addEventListener('click', () => {
-            state.activeCycleIndex = c.index;
-            saveState();
-            renderAll();
-          });
-
-          cycleGrid.appendChild(btn);
+        const { dates, totalDuty, totalOt, salary } = calcCycleTotals(staff, state.activeYear, state.activeCycle);
+        const rows = [['Date', 'Day', 'A', 'B', 'C', 'Duty', 'OT', 'Note']];
+        dates.forEach(d => {
+          const en = getEntry(staff, d.key);
+          const { duty, ot } = calcRow(en);
+          rows.push([
+            `${d.dayNum} ${d.monthShort}`,
+            d.dayName,
+            en.a ? '1' : '0',
+            en.b ? '1' : '0',
+            en.c ? '1' : '0',
+            String(duty),
+            String(ot),
+            `"${(en.note || '').replace(/"/g, '""')}"`
+          ]);
         });
+        rows.push(['Total', '', '', '', '', String(totalDuty), String(totalOt), String(salary)]);
+        const csv = rows.map(r => r.join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `${staff.name.replace(/\s+/g, '_')}_${CYCLES[state.activeCycle].label}_${state.activeYear}.csv`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast('Exported CSV');
+      }
 
-        // Render Summary Metrics
-        const totals = computeCycleTotals(staff, cycle);
-        document.getElementById('summaryDuty').textContent = formatNum(totals.totalDuty);
-        document.getElementById('summaryDutyPay').textContent = formatCurrency(totals.dutyPay);
-        document.getElementById('summaryOt').textContent = formatNum(totals.totalOt);
-        document.getElementById('summaryOtPay').textContent = formatCurrency(totals.otPay);
-        document.getElementById('summarySalary').textContent = formatCurrency(totals.totalSalary);
-        document.getElementById('summaryActiveDays').textContent = String(totals.activeDays);
-        document.getElementById('summaryCycleDays').textContent = `/ ${totals.totalDays} days`;
-
-        // Render Day-by-Day Ledger Table
-        const tbody = document.getElementById('attendanceTableBody');
-        tbody.innerHTML = '';
-
-        const threshold = Number.isFinite(Number(staff.otThreshold)) ? Number(staff.otThreshold) : 1;
-
-        cycle.dates.forEach((d) => {
-          const entry = getDayEntry(staff, d.iso);
-          const metrics = computeDayMetrics(entry, threshold);
-          const hasShift = metrics.totalShifts > 0;
-
-          const tr = document.createElement('tr');
-          tr.className = hasShift
-            ? 'row-has-duty bg-active-bg transition'
-            : d.isWeekend
-              ? 'bg-subtle/60 hover:bg-subtle transition'
-              : 'hover:bg-subtle/50 transition';
-
-          // Date cell
-          const dateTd = document.createElement('td');
-          dateTd.className = 'py-2 px-3 sm:px-4 font-mono-tabular font-medium whitespace-nowrap text-ink';
-          dateTd.textContent = d.displayDate;
-
-          // Day cell
-          const dayTd = document.createElement('td');
-          dayTd.className = `py-2 px-3 sm:px-4 whitespace-nowrap text-sm ${
-            d.dayName === 'Sunday' ? 'text-accent font-medium' : 'text-ink-sec'
-          }`;
-          dayTd.textContent = d.dayName;
-
-          // Shift Checkboxes A, B, C (hit target >= 36px)
-          const makeShiftTd = (shiftKey) => {
-            const td = document.createElement('td');
-            td.className = 'py-1 px-1 sm:px-3 text-center';
-            const label = document.createElement('label');
-            label.className = 'shift-hit';
-            const cb = document.createElement('input');
-            cb.type = 'checkbox';
-            cb.className = 'shift-checkbox';
-            cb.checked = entry[shiftKey];
-            cb.setAttribute('aria-label', `${d.displayDate} Shift ${shiftKey}`);
-            cb.addEventListener('change', () => {
-              const current = getDayEntry(staff, d.iso);
-              staff.entries[d.iso] = {
-                ...current,
-                [shiftKey]: cb.checked,
-                dutyOverride: null,
-              };
+      document.getElementById('importFileInput').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (parsed && Array.isArray(parsed.staff)) {
+              state = Object.assign(defaultState(), parsed);
+              if (!YEARS.includes(state.activeYear)) state.activeYear = 2027;
               saveState();
-              renderIndividualView();
-            });
-            label.appendChild(cb);
-            td.appendChild(label);
-            return td;
-          };
-
-          // Duty cell
-          const dutyTd = document.createElement('td');
-          dutyTd.className = `py-2 px-3 sm:px-4 text-center font-mono-tabular font-semibold ${
-            metrics.duty > 0 ? 'text-ink' : 'text-ink-muted'
-          }`;
-          dutyTd.textContent = formatNum(metrics.duty);
-
-          // OT cell
-          const otTd = document.createElement('td');
-          otTd.className = `py-2 px-3 sm:px-4 text-center font-mono-tabular font-semibold ${
-            metrics.ot > 0 ? 'text-accent' : 'text-ink-muted'
-          }`;
-          otTd.textContent = formatNum(metrics.ot);
-
-          // Note input cell
-          const noteTd = document.createElement('td');
-          noteTd.className = 'py-1.5 px-3 sm:px-4 min-w-[140px]';
-          const noteInput = document.createElement('input');
-          noteInput.type = 'text';
-          noteInput.value = entry.note;
-          noteInput.placeholder = 'Remark / note...';
-          noteInput.className = 'w-full px-2 py-1 text-sm bg-transparent border-b border-transparent hover:border-rule focus:border-accent focus:outline-none text-ink placeholder:text-ink-muted';
-          noteInput.addEventListener('change', () => {
-            const current = getDayEntry(staff, d.iso);
-            staff.entries[d.iso] = {
-              ...current,
-              note: noteInput.value.trim(),
-            };
-            saveState();
-          });
-          noteTd.appendChild(noteInput);
-
-          tr.appendChild(dateTd);
-          tr.appendChild(dayTd);
-          tr.appendChild(makeShiftTd('A'));
-          tr.appendChild(makeShiftTd('B'));
-          tr.appendChild(makeShiftTd('C'));
-          tr.appendChild(dutyTd);
-          tr.appendChild(otTd);
-          tr.appendChild(noteTd);
-
-          tbody.appendChild(tr);
-        });
-
-        // Render Cycle Total Footer Row
-        const tfoot = document.getElementById('attendanceTableFoot');
-        tfoot.innerHTML = `
-          <tr>
-            <td colspan="2" class="py-3 px-3 sm:px-4 text-sm font-semibold">
-              Total (${escapeHtml(cycle.label)})
-            </td>
-            <td colspan="3" class="py-3 px-3 sm:px-4 text-center text-sm font-normal text-ink-sec font-mono-tabular">
-              Active Days: ${totals.activeDays} / ${totals.totalDays}
-            </td>
-            <td class="py-3 px-3 sm:px-4 text-center font-mono-tabular text-base font-semibold text-ink">
-              ${formatNum(totals.totalDuty)}
-            </td>
-            <td class="py-3 px-3 sm:px-4 text-center font-mono-tabular text-base font-semibold text-accent">
-              ${formatNum(totals.totalOt)}
-            </td>
-            <td class="py-3 px-3 sm:px-4 text-right font-mono-tabular text-base font-semibold text-ink whitespace-nowrap">
-              Salary: ${formatCurrency(totals.totalSalary)}
-            </td>
-          </tr>
-        `;
-      }
-
-      function renderOverview() {
-        const cycles = getCyclesForYear(state.activeYear);
-        document.getElementById('overviewYearLabel').textContent = String(state.activeYear);
-
-        const cycleSelect = document.getElementById('overviewCycleSelect');
-        const prevSelected = cycleSelect.value;
-        cycleSelect.innerHTML = `<option value="ALL">Full Year (${state.activeYear} — All 12 Cycles)</option>`;
-        cycles.forEach((c) => {
-          const opt = document.createElement('option');
-          opt.value = String(c.index);
-          opt.textContent = `${c.label} (${c.fullRange})`;
-          cycleSelect.appendChild(opt);
-        });
-        if (prevSelected && [...cycleSelect.options].some((o) => o.value === prevSelected)) {
-          cycleSelect.value = prevSelected;
-        } else {
-          cycleSelect.value = String(state.activeCycleIndex);
-        }
-
-        const selectedMode = cycleSelect.value;
-        const tbody = document.getElementById('overviewTableBody');
-        tbody.innerHTML = '';
-
-        let grandDuty = 0;
-        let grandOt = 0;
-        let grandSalary = 0;
-
-        state.staff.forEach((person) => {
-          let dutySum = 0;
-          let otSum = 0;
-          let salarySum = 0;
-
-          if (selectedMode === 'ALL') {
-            cycles.forEach((c) => {
-              const t = computeCycleTotals(person, c);
-              dutySum += t.totalDuty;
-              otSum += t.totalOt;
-              salarySum += t.totalSalary;
-            });
-          } else {
-            const c = cycles[Number(selectedMode)] || cycles[0];
-            const t = computeCycleTotals(person, c);
-            dutySum = t.totalDuty;
-            otSum = t.totalOt;
-            salarySum = t.totalSalary;
-          }
-
-          grandDuty += dutySum;
-          grandOt += otSum;
-          grandSalary += salarySum;
-
-          const tr = document.createElement('tr');
-          tr.className = 'hover:bg-subtle/50 transition';
-          tr.innerHTML = `
-            <td class="py-3 px-4 font-semibold text-ink">${escapeHtml(person.name)}</td>
-            <td class="py-3 px-4 text-center font-mono-tabular text-ink-sec">${formatCurrency(person.dutyRate)}</td>
-            <td class="py-3 px-4 text-center font-mono-tabular text-ink-sec">${formatCurrency(person.otRate)}</td>
-            <td class="py-3 px-4 text-center font-mono-tabular font-semibold text-ink">${formatNum(dutySum)}</td>
-            <td class="py-3 px-4 text-center font-mono-tabular font-semibold text-accent">${formatNum(otSum)}</td>
-            <td class="py-3 px-4 text-right font-mono-tabular font-semibold text-ink">${formatCurrency(salarySum)}</td>
-            <td class="no-print py-3 px-4 text-right">
-              <button type="button" data-open-staff="${escapeHtml(person.id)}" class="open-staff-btn btn-secondary text-sm">
-                Open Sheet
-              </button>
-            </td>
-          `;
-          tbody.appendChild(tr);
-        });
-
-        tbody.querySelectorAll('.open-staff-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            state.activeStaffId = btn.dataset.openStaff;
-            state.viewMode = 'individual';
-            if (selectedMode !== 'ALL') {
-              state.activeCycleIndex = Number(selectedMode);
+              render();
+              showToast('Imported JSON');
+            } else {
+              showToast('Invalid JSON format');
             }
-            saveState();
-            renderAll();
-          });
-        });
+          } catch {
+            showToast('Failed to read JSON');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
 
-        const tfoot = document.getElementById('overviewTableFoot');
-        tfoot.innerHTML = `
-          <tr>
-            <td colspan="3" class="py-3 px-4 text-sm font-semibold">Combined Total</td>
-            <td class="py-3 px-4 text-center font-mono-tabular text-base font-semibold text-ink">${formatNum(grandDuty)}</td>
-            <td class="py-3 px-4 text-center font-mono-tabular text-base font-semibold text-accent">${formatNum(grandOt)}</td>
-            <td class="py-3 px-4 text-right font-mono-tabular text-base font-semibold text-ink">${formatCurrency(grandSalary)}</td>
-            <td class="no-print"></td>
-          </tr>
+      function renderToolbar(staff) {
+        return `
+          <div class="toolbar">
+            <div class="btn-group">
+              <button type="button" data-action="view" data-view="sheet" class="${state.viewMode === 'sheet' ? 'btn-active' : ''}">Staff Sheet</button>
+              <button type="button" data-action="view" data-view="overview" class="${state.viewMode === 'overview' ? 'btn-active' : ''}">All Staff Overview</button>
+              <button type="button" data-action="current-cycle" class="btn-quiet">Current Cycle</button>
+            </div>
+            <div class="btn-group">
+              ${YEARS.map(y => `
+                <button type="button" data-action="year" data-year="${y}" class="mono ${state.activeYear === y ? 'btn-active' : ''}">${y}</button>
+              `).join('')}
+            </div>
+          </div>
+          <div class="toolbar">
+            <div class="btn-group">
+              <select id="staffSelect" aria-label="Select staff">
+                ${state.staff.map(s => `<option value="${s.id}" ${s.id === staff.id ? 'selected' : ''}>${s.name}</option>`).join('')}
+              </select>
+              <button type="button" id="addStaffBtn">Add Name</button>
+              <button type="button" id="renameStaffBtn" class="btn-quiet">Rename</button>
+              <button type="button" id="resetBtn" class="btn-quiet">Reset</button>
+            </div>
+            <div class="btn-group">
+              <button type="button" id="exportJsonBtn" class="btn-quiet">Export JSON</button>
+              <button type="button" id="exportCsvBtn" class="btn-quiet">Export CSV</button>
+              <button type="button" id="importJsonBtn" class="btn-quiet">Import JSON</button>
+            </div>
+          </div>
         `;
       }
 
-      // Quick Actions & Event Listeners
-      function bindEvents() {
-        document.getElementById('themeToggleBtn').addEventListener('click', () => {
-          const isDark = document.documentElement.classList.contains('dark');
-          applyTheme(isDark ? 'light' : 'dark');
+      function bindToolbarEvents() {
+        document.querySelectorAll('[data-action="view"]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.viewMode = btn.dataset.view;
+            saveState();
+            render();
+          });
         });
-
-        document.querySelectorAll('.year-btn').forEach((btn) => {
+        document.querySelectorAll('[data-action="year"]').forEach(btn => {
           btn.addEventListener('click', () => {
             state.activeYear = Number(btn.dataset.year);
             saveState();
-            renderAll();
+            render();
           });
         });
-
-        document.getElementById('viewIndividualBtn').addEventListener('click', () => {
-          state.viewMode = 'individual';
-          saveState();
-          renderAll();
-        });
-        document.getElementById('viewOverviewBtn').addEventListener('click', () => {
-          state.viewMode = 'overview';
-          saveState();
-          renderAll();
-        });
-
-        document.getElementById('jumpCurrentCycleBtn').addEventListener('click', () => {
-          const now = new Date();
-          const allowedYears = [2027, 2028, 2029];
-          let matchedYear = 2027;
-          let matchedIndex = 0;
-
-          for (const yr of allowedYears) {
-            const cs = getCyclesForYear(yr);
-            const found = cs.find((c) => now >= c.startDate && now <= c.endDate);
-            if (found) {
-              matchedYear = yr;
-              matchedIndex = found.index;
-              break;
+        const curBtn = document.querySelector('[data-action="current-cycle"]');
+        if (curBtn) {
+          curBtn.addEventListener('click', () => {
+            const now = new Date();
+            const d = now.getDate();
+            let y = now.getFullYear();
+            let m = now.getMonth();
+            if (d >= 26) {
+              m = (m + 1) % 12;
+              if (m === 0) y += 1;
             }
-          }
-
-          state.activeYear = matchedYear;
-          state.activeCycleIndex = matchedIndex;
-          if (state.staff.length > 0) {
-            state.viewMode = 'individual';
-          }
-          saveState();
-          renderAll();
-          showToast(`Jumped to ${getCyclesForYear(matchedYear)[matchedIndex].label} (${matchedYear})`, 'info');
-        });
-
-        document.getElementById('onboardingForm').addEventListener('submit', (e) => {
-          e.preventDefault();
-          const nameVal = document.getElementById('onboardingNameInput').value.trim();
-          const dutyVal = Math.max(0, Number(document.getElementById('onboardingDutyRate').value) || 0);
-          const otVal = Math.max(0, Number(document.getElementById('onboardingOtRate').value) || 0);
-          if (!nameVal) return;
-
-          const newPerson = {
-            id: `staff_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-            name: nameVal,
-            dutyRate: dutyVal,
-            otRate: otVal,
-            otThreshold: 1,
-            entries: {},
-          };
-
-          state.staff = [newPerson];
-          state.activeStaffId = newPerson.id;
-          state.viewMode = 'individual';
-          saveState();
-          e.target.reset();
-          renderAll();
-          showToast(`Welcome, ${nameVal}! Your blank sheet is ready.`, 'success');
-        });
-
-        const addPanel = document.getElementById('addStaffPanel');
-        const renamePanel = document.getElementById('renameStaffPanel');
-
-        document.getElementById('renameActiveStaffBtn').addEventListener('click', () => {
-          const staff = getActiveStaff();
-          if (!staff) return;
-          addPanel.classList.add('hidden');
-          renamePanel.classList.remove('hidden');
-          const input = document.getElementById('renameStaffInput');
-          input.value = staff.name;
-          input.focus();
-        });
-
-        document.getElementById('cancelRenameStaffBtn').addEventListener('click', () => {
-          renamePanel.classList.add('hidden');
-        });
-
-        document.getElementById('renameStaffForm').addEventListener('submit', (e) => {
-          e.preventDefault();
-          const staff = getActiveStaff();
-          if (!staff) return;
-          const updated = document.getElementById('renameStaffInput').value.trim();
-          if (!updated) return;
-          staff.name = updated;
-          saveState();
-          renamePanel.classList.add('hidden');
-          renderAll();
-          showToast(`Name updated to ${updated}`, 'success');
-        });
-
-        document.getElementById('resetActiveStaffBtn').addEventListener('click', () => {
-          const staff = getActiveStaff();
-          if (!staff) return;
-          staff.entries = {};
-          saveState();
-          renderAll();
-          showToast(`Cleared all attendance entries for ${staff.name}`, 'info');
-        });
-
-        document.getElementById('openAddStaffBtn').addEventListener('click', () => {
-          renamePanel.classList.add('hidden');
-          addPanel.classList.toggle('hidden');
-          if (!addPanel.classList.contains('hidden')) {
-            document.getElementById('newStaffName').focus();
-          }
-        });
-        document.getElementById('cancelAddStaffBtn').addEventListener('click', () => {
-          addPanel.classList.add('hidden');
-          document.getElementById('addStaffForm').reset();
-        });
-
-        document.getElementById('addStaffForm').addEventListener('submit', (e) => {
-          e.preventDefault();
-          const nameInput = document.getElementById('newStaffName');
-          const dutyInput = document.getElementById('newStaffDutyRate');
-          const otInput = document.getElementById('newStaffOtRate');
-
-          const name = nameInput.value.trim();
-          if (!name) return;
-
-          const newPerson = {
-            id: `staff_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-            name,
-            dutyRate: Math.max(0, Number(dutyInput.value) || 0),
-            otRate: Math.max(0, Number(otInput.value) || 0),
-            otThreshold: 1,
-            entries: {},
-          };
-
-          state.staff.push(newPerson);
-          state.activeStaffId = newPerson.id;
-          state.viewMode = 'individual';
-          saveState();
-
-          addPanel.classList.add('hidden');
-          e.target.reset();
-          renderAll();
-          showToast(`Added ${name} to attendance register`, 'success');
-        });
-
-        document.getElementById('dutyRateInput').addEventListener('change', (e) => {
-          const staff = getActiveStaff();
-          if (!staff) return;
-          staff.dutyRate = Math.max(0, Number(e.target.value) || 0);
-          saveState();
-          renderIndividualView();
-        });
-
-        document.getElementById('otRateInput').addEventListener('change', (e) => {
-          const staff = getActiveStaff();
-          if (!staff) return;
-          staff.otRate = Math.max(0, Number(e.target.value) || 0);
-          saveState();
-          renderIndividualView();
-        });
-
-        document.getElementById('otThresholdInput').addEventListener('change', (e) => {
-          const staff = getActiveStaff();
-          if (!staff) return;
-          staff.otThreshold = Number(e.target.value);
-          saveState();
-          renderIndividualView();
-        });
-
-        document.getElementById('defaultShiftSelect').addEventListener('change', (e) => {
-          state.defaultShift = e.target.value;
-          saveState();
-        });
-
-        document.getElementById('markStandardShiftBtn').addEventListener('click', () => {
-          const staff = getActiveStaff();
-          if (!staff) return;
-          const cycle = getCyclesForYear(state.activeYear)[state.activeCycleIndex];
-          const shiftKey = state.defaultShift || 'A';
-
-          cycle.dates.forEach((d) => {
-            const current = getDayEntry(staff, d.iso);
-            staff.entries[d.iso] = {
-              ...current,
-              [shiftKey]: true,
-              dutyOverride: null,
-            };
+            if (YEARS.includes(y)) state.activeYear = y;
+            state.activeCycle = m;
+            state.viewMode = 'sheet';
+            saveState();
+            render();
+            showToast('Jumped to current cycle');
           });
+        }
+        const sel = document.getElementById('staffSelect');
+        if (sel) {
+          sel.addEventListener('change', () => {
+            state.activeStaffId = sel.value;
+            saveState();
+            render();
+          });
+        }
+        document.getElementById('addStaffBtn')?.addEventListener('click', () => openModal('add'));
+        document.getElementById('renameStaffBtn')?.addEventListener('click', () => openModal('rename'));
+        document.getElementById('exportJsonBtn')?.addEventListener('click', exportJSON);
+        document.getElementById('exportCsvBtn')?.addEventListener('click', exportCSV);
+        document.getElementById('importJsonBtn')?.addEventListener('click', () => document.getElementById('importFileInput').click());
+        document.getElementById('resetBtn')?.addEventListener('click', () => {
+          if (confirm('Clear all saved attendance records on this device?')) {
+            localStorage.removeItem(STORAGE_KEY);
+            state = defaultState();
+            render();
+            showToast('All records reset');
+          }
+        });
+      }
 
+      function renderSheet(root, staff) {
+        const totals = calcCycleTotals(staff, state.activeYear, state.activeCycle);
+        root.innerHTML = `
+          ${renderToolbar(staff)}
+
+          <section class="kpi-strip" aria-label="Cycle Summary">
+            <div class="kpi-hero">
+              <div class="kpi-label">Estimated Salary (${CYCLES[state.activeCycle].label} ${state.activeYear})</div>
+              <div class="kpi-hero-val" id="kpiSalary">${formatINR(totals.salary)}</div>
+            </div>
+            <div class="kpi-item">
+              <div class="kpi-label">Total Duty</div>
+              <div class="kpi-val" id="kpiDuty">${totals.totalDuty}</div>
+            </div>
+            <div class="kpi-item">
+              <div class="kpi-label">Total OT</div>
+              <div class="kpi-val" id="kpiOt">${totals.totalOt}</div>
+            </div>
+            <div class="kpi-item">
+              <div class="kpi-label">Active Days</div>
+              <div class="kpi-val" id="kpiActive">${totals.activeDays}</div>
+            </div>
+          </section>
+
+          <div class="meta-bar">
+            <div class="btn-group">
+              <select id="cycleSelect" aria-label="Select cycle">
+                ${CYCLES.map(c => `<option value="${c.index}" ${c.index === state.activeCycle ? 'selected' : ''}>${c.label} ${state.activeYear}</option>`).join('')}
+              </select>
+              <label class="rate-field">Duty ₹ <input id="dutyRateInput" type="number" min="0" value="${staff.dutyRate}" /></label>
+              <label class="rate-field">OT ₹ <input id="otRateInput" type="number" min="0" value="${staff.otRate}" /></label>
+            </div>
+            <div class="btn-group">
+              <button type="button" id="markShiftABtn" class="btn-primary">Mark Standard Shift A</button>
+              <button type="button" id="copyPrevBtn">Copy Prev Cycle</button>
+              <button type="button" id="clearCycleBtn" class="btn-quiet">Clear Cycle</button>
+            </div>
+          </div>
+
+          <div class="ledger-wrap">
+            <table class="ledger">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Day</th>
+                  <th class="center">A</th>
+                  <th class="center">B</th>
+                  <th class="center">C</th>
+                  <th class="right">Duty</th>
+                  <th class="right">OT</th>
+                  <th>Note</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${totals.dates.map(d => {
+                  const en = getEntry(staff, d.key);
+                  const { duty, ot } = calcRow(en);
+                  const cls = [d.isToday ? 'is-today' : '', duty > 0 ? 'is-marked' : ''].filter(Boolean).join(' ');
+                  return `
+                    <tr class="${cls}" data-key="${d.key}">
+                      <td class="mono date-cell">${d.dayNum} ${d.monthShort}${d.isToday ? '<span class="today-badge">Today</span>' : ''}</td>
+                      <td>${d.dayName}</td>
+                      <td class="center"><label class="shift-label"><input type="checkbox" class="shift-cb" data-shift="a" ${en.a ? 'checked' : ''} aria-label="Shift A ${d.dayNum} ${d.monthShort}" /></label></td>
+                      <td class="center"><label class="shift-label"><input type="checkbox" class="shift-cb" data-shift="b" ${en.b ? 'checked' : ''} aria-label="Shift B ${d.dayNum} ${d.monthShort}" /></label></td>
+                      <td class="center"><label class="shift-label"><input type="checkbox" class="shift-cb" data-shift="c" ${en.c ? 'checked' : ''} aria-label="Shift C ${d.dayNum} ${d.monthShort}" /></label></td>
+                      <td class="right mono duty-cell">${duty}</td>
+                      <td class="right mono ot-cell">${ot}</td>
+                      <td><input type="text" class="note-input" data-note="1" value="${(en.note || '').replace(/"/g, '&quot;')}" placeholder="—" /></td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="5">Total (${CYCLES[state.activeCycle].label})</td>
+                  <td class="right mono" id="footDuty">${totals.totalDuty}</td>
+                  <td class="right mono" id="footOt">${totals.totalOt}</td>
+                  <td class="mono" id="footSalary">${formatINR(totals.salary)}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        `;
+
+        bindToolbarEvents();
+
+        document.getElementById('cycleSelect').addEventListener('change', e => {
+          state.activeCycle = Number(e.target.value);
           saveState();
-          renderIndividualView();
-          showToast(`Marked Shift ${shiftKey} across ${cycle.label}`, 'success');
+          render();
         });
 
+        document.getElementById('dutyRateInput').addEventListener('input', e => {
+          staff.dutyRate = Number(e.target.value) || 0;
+          saveState();
+          updateLiveTotals(staff);
+        });
+        document.getElementById('otRateInput').addEventListener('input', e => {
+          staff.otRate = Number(e.target.value) || 0;
+          saveState();
+          updateLiveTotals(staff);
+        });
+
+        document.getElementById('markShiftABtn').addEventListener('click', () => {
+          totals.dates.forEach(d => setEntry(staff, d.key, { a: true }));
+          render();
+          showToast('Marked Shift A for cycle');
+        });
         document.getElementById('clearCycleBtn').addEventListener('click', () => {
-          const staff = getActiveStaff();
-          if (!staff) return;
-          const cycle = getCyclesForYear(state.activeYear)[state.activeCycleIndex];
-
-          cycle.dates.forEach((d) => {
-            if (staff.entries[d.iso]) {
-              delete staff.entries[d.iso];
+          totals.dates.forEach(d => setEntry(staff, d.key, { a: false, b: false, c: false }));
+          render();
+          showToast('Cleared cycle shifts');
+        });
+        document.getElementById('copyPrevBtn').addEventListener('click', () => {
+          const prevCycle = state.activeCycle === 0 ? 11 : state.activeCycle - 1;
+          const prevYear = state.activeCycle === 0 ? state.activeYear - 1 : state.activeYear;
+          const prevDates = getCycleDates(prevYear, prevCycle);
+          totals.dates.forEach((d, idx) => {
+            if (prevDates[idx]) {
+              const pe = getEntry(staff, prevDates[idx].key);
+              setEntry(staff, d.key, { a: pe.a, b: pe.b, c: pe.c });
             }
           });
-
-          saveState();
-          renderIndividualView();
-          showToast(`Cleared entries for ${cycle.label}`, 'info');
+          render();
+          showToast('Copied previous cycle');
         });
 
-        document.getElementById('copyPrevCycleBtn').addEventListener('click', () => {
-          const staff = getActiveStaff();
-          if (!staff) return;
-          const cycles = getCyclesForYear(state.activeYear);
-          const targetCycle = cycles[state.activeCycleIndex];
-
-          let sourceCycle = null;
-          if (state.activeCycleIndex > 0) {
-            sourceCycle = cycles[state.activeCycleIndex - 1];
-          } else {
-            const yearList = [2027, 2028, 2029];
-            const prevYearIdx = yearList.indexOf(state.activeYear) - 1;
-            if (prevYearIdx >= 0) {
-              const prevYearCycles = getCyclesForYear(yearList[prevYearIdx]);
-              sourceCycle = prevYearCycles[prevYearCycles.length - 1];
-            }
-          }
-
-          if (!sourceCycle) {
-            showToast('No previous cycle available to copy from', 'error');
-            return;
-          }
-
-          const len = Math.min(sourceCycle.dates.length, targetCycle.dates.length);
-          for (let i = 0; i < len; i++) {
-            const srcEntry = getDayEntry(staff, sourceCycle.dates[i].iso);
-            const tgtIso = targetCycle.dates[i].iso;
-            const tgtEntry = getDayEntry(staff, tgtIso);
-            staff.entries[tgtIso] = {
-              ...tgtEntry,
-              A: srcEntry.A,
-              B: srcEntry.B,
-              C: srcEntry.C,
-              dutyOverride: null,
-            };
-          }
-
-          saveState();
-          renderIndividualView();
-          showToast(`Copied shifts from ${sourceCycle.label} to ${targetCycle.label}`, 'success');
+        root.querySelectorAll('input.shift-cb').forEach(cb => {
+          cb.addEventListener('change', () => {
+            const tr = cb.closest('tr');
+            const key = tr.dataset.key;
+            const shift = cb.dataset.shift;
+            setEntry(staff, key, { [shift]: cb.checked });
+            const en = getEntry(staff, key);
+            const { duty, ot } = calcRow(en);
+            tr.classList.toggle('is-marked', duty > 0);
+            tr.querySelector('.duty-cell').textContent = duty;
+            tr.querySelector('.ot-cell').textContent = ot;
+            updateLiveTotals(staff);
+          });
         });
 
-        document.getElementById('overviewCycleSelect').addEventListener('change', () => {
-          renderOverview();
-        });
-
-        document.getElementById('exportJsonBtn').addEventListener('click', () => {
-          try {
-            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `attendance_26_25_backup_${state.activeYear}.json`;
-            a.click();
-            URL.revokeObjectURL(url);
-            showToast('Exported JSON backup', 'success');
-          } catch (err) {
-            showToast('Could not export JSON', 'error');
-          }
-        });
-
-        document.getElementById('exportCsvBtn').addEventListener('click', () => {
-          try {
-            const staff = getActiveStaff();
-            if (!staff) return;
-            const cycle = getCyclesForYear(state.activeYear)[state.activeCycleIndex];
-            const threshold = Number.isFinite(Number(staff.otThreshold)) ? Number(staff.otThreshold) : 1;
-
-            const rows = [
-              ['Staff', 'Cycle', 'Date', 'Day', 'Shift A', 'Shift B', 'Shift C', 'Duty', 'OT', 'Note'],
-            ];
-
-            cycle.dates.forEach((d) => {
-              const e = getDayEntry(staff, d.iso);
-              const m = computeDayMetrics(e, threshold);
-              rows.push([
-                staff.name,
-                cycle.label,
-                d.displayDate,
-                d.dayName,
-                e.A ? 'TRUE' : 'FALSE',
-                e.B ? 'TRUE' : 'FALSE',
-                e.C ? 'TRUE' : 'FALSE',
-                m.duty,
-                m.ot,
-                e.note || '',
-              ]);
-            });
-
-            const totals = computeCycleTotals(staff, cycle);
-            rows.push([
-              staff.name,
-              cycle.label,
-              'TOTAL',
-              '',
-              '',
-              '',
-              '',
-              totals.totalDuty,
-              totals.totalOt,
-              `Salary: ${totals.totalSalary}`,
-            ]);
-
-            const csvContent = rows
-              .map((r) => r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(','))
-              .join('\n');
-
-            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `${staff.name.toLowerCase().replace(/\s+/g, '_')}_${cycle.label}_${state.activeYear}.csv`;
-            a.click();
-            URL.revokeObjectURL(url);
-            showToast(`Exported ${cycle.label} CSV for ${staff.name}`, 'success');
-          } catch (err) {
-            showToast('Could not export CSV', 'error');
-          }
-        });
-
-        document.getElementById('importJsonInput').addEventListener('change', (e) => {
-          const file = e.target.files && e.target.files[0];
-          if (!file) return;
-          const reader = new FileReader();
-          reader.onload = (ev) => {
-            try {
-              const incoming = JSON.parse(String(ev.target.result || ''));
-              if (!incoming || !Array.isArray(incoming.staff) || incoming.staff.length === 0) {
-                showToast('Invalid backup file format', 'error');
-                return;
-              }
-              localStorage.setItem(STORAGE_KEY, JSON.stringify(incoming));
-              state = loadState();
-              renderAll();
-              showToast('Imported attendance backup successfully', 'success');
-            } catch (_) {
-              showToast('Failed to parse JSON file', 'error');
-            }
-          };
-          reader.readAsText(file);
-          e.target.value = '';
+        root.querySelectorAll('input.note-input').forEach(inp => {
+          inp.addEventListener('change', () => {
+            const key = inp.closest('tr').dataset.key;
+            setEntry(staff, key, { note: inp.value.trim() });
+          });
         });
       }
 
-      function escapeHtml(str) {
-        return String(str)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#39;');
+      function updateLiveTotals(staff) {
+        const totals = calcCycleTotals(staff, state.activeYear, state.activeCycle);
+        document.getElementById('kpiSalary').textContent = formatINR(totals.salary);
+        document.getElementById('kpiDuty').textContent = totals.totalDuty;
+        document.getElementById('kpiOt').textContent = totals.totalOt;
+        document.getElementById('kpiActive').textContent = totals.activeDays;
+        document.getElementById('footDuty').textContent = totals.totalDuty;
+        document.getElementById('footOt').textContent = totals.totalOt;
+        document.getElementById('footSalary').textContent = formatINR(totals.salary);
       }
 
-      window.addEventListener('DOMContentLoaded', () => {
-        initTheme();
-        bindEvents();
-        renderAll();
-      });
+      function renderOverview(root, activeStaff) {
+        const rows = state.staff.map(s => {
+          const t = calcCycleTotals(s, state.activeYear, state.activeCycle);
+          return { staff: s, ...t };
+        });
+        const grandSalary = rows.reduce((a, r) => a + r.salary, 0);
+        const grandDuty = rows.reduce((a, r) => a + r.totalDuty, 0);
+        const grandOt = rows.reduce((a, r) => a + r.totalOt, 0);
+
+        root.innerHTML = `
+          ${renderToolbar(activeStaff)}
+          <section class="kpi-strip">
+            <div class="kpi-hero">
+              <div class="kpi-label">Total Estimated Payroll (${CYCLES[state.activeCycle].label} ${state.activeYear})</div>
+              <div class="kpi-hero-val">${formatINR(grandSalary)}</div>
+            </div>
+            <div class="kpi-item">
+              <div class="kpi-label">Total Duty</div>
+              <div class="kpi-val">${grandDuty}</div>
+            </div>
+            <div class="kpi-item">
+              <div class="kpi-label">Total OT</div>
+              <div class="kpi-val">${grandOt}</div>
+            </div>
+            <div class="kpi-item">
+              <div class="kpi-label">Staff Count</div>
+              <div class="kpi-val">${rows.length}</div>
+            </div>
+          </section>
+
+          <div class="ledger-wrap">
+            <table class="ledger">
+              <thead>
+                <tr>
+                  <th>Staff Name</th>
+                  <th class="right">Duty Rate</th>
+                  <th class="right">OT Rate</th>
+                  <th class="right">Active Days</th>
+                  <th class="right">Total Duty</th>
+                  <th class="right">Total OT</th>
+                  <th class="right">Estimated Salary</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows.map(r => `
+                  <tr>
+                    <td><button type="button" class="btn-quiet open-staff-btn" data-id="${r.staff.id}" style="padding-left:0;color:var(--ink);font-weight:600;">${r.staff.name}</button></td>
+                    <td class="right mono">${formatINR(r.staff.dutyRate)}</td>
+                    <td class="right mono">${formatINR(r.staff.otRate)}</td>
+                    <td class="right mono">${r.activeDays}</td>
+                    <td class="right mono">${r.totalDuty}</td>
+                    <td class="right mono">${r.totalOt}</td>
+                    <td class="right mono" style="font-weight:600;">${formatINR(r.salary)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+
+        bindToolbarEvents();
+        root.querySelectorAll('.open-staff-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.activeStaffId = btn.dataset.id;
+            state.viewMode = 'sheet';
+            saveState();
+            render();
+          });
+        });
+      }
+
+      function render() {
+        const root = document.getElementById('appRoot');
+        const staff = getActiveStaff();
+        if (!staff) {
+          renderOnboarding(root);
+          return;
+        }
+        if (state.viewMode === 'overview') {
+          renderOverview(root, staff);
+        } else {
+          renderSheet(root, staff);
+        }
+      }
+
+      render();
     })();
   </script>
 </body>
