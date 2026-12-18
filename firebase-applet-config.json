@@ -7,5 +7,6 @@
   "messagingSenderId": "333032116127",
   "measurementId": "",
   "oAuthClientId": "333032116127-0bkig48irb1fo0clpmjlc9si1o1b05m2.apps.googleusercontent.com",
-  "recaptchaSiteKey": ""
+  "recaptchaSiteKey": "",
+  "firestoreDatabaseId": "ai-studio-attendencerecord-4d39a62a-678d-429c-be79-9c7ce0b34f4b"
 }

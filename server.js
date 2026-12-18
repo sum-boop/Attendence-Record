@@ -14,6 +14,7 @@ app.get('/health', (_req, res) => {
 });
 
 app.get('/firebase-applet-config.json', (_req, res) => {
+  res.setHeader('Cache-Control', 'no-cache');
   res.sendFile(path.join(__dirname, 'firebase-applet-config.json'));
 });
 
