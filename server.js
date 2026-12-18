@@ -9,6 +9,8 @@ const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = '0.0.0.0';
 
+app.use(express.static(path.join(__dirname, 'public')));
+
 app.get('/health', (_req, res) => {
   res.json({ ok: true });
 });
