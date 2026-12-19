@@ -4,6 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#121214" id="themeColorMeta" />
+  <meta name="description" content="Local browser register for 26th-25th cycle shift and attendance tracking with duty and OT salary calculation." />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Hajri" />
+  <meta name="color-scheme" content="dark light" />
   <title>26th–25th Shift &amp; Attendance Tracker / हाज़िरी और शिफ्ट रजिस्टर</title>
   <link rel="manifest" href="/manifest.json?v=3" />
   <link rel="icon" href="/favicon.ico?v=3" sizes="any" />
@@ -19,7 +24,7 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" crossorigin="anonymous" />
   <style>
     :root {
       color-scheme: light;
@@ -323,10 +328,10 @@
       flex: 1;
     }
     body.has-action-bar .container {
-      padding-bottom: calc(var(--bottom-nav-h) + var(--safe-bottom) + 132px);
+      padding-bottom: calc(var(--bottom-nav-h) + var(--safe-bottom) + 138px);
     }
     body.has-action-bar.is-select-mode .container {
-      padding-bottom: calc(var(--bottom-nav-h) + var(--safe-bottom) + 172px);
+      padding-bottom: calc(var(--bottom-nav-h) + var(--safe-bottom) + 178px);
     }
 
     /* Buttons & Interactive Feedback */
@@ -1259,12 +1264,15 @@
       align-items: flex-end;
       justify-content: center;
       opacity: 0;
+      visibility: hidden;
       pointer-events: none;
-      transition: opacity var(--dur-med) var(--ease-out);
+      transition: opacity var(--dur-med) var(--ease-out), visibility 0s linear var(--dur-med);
     }
     .sheet-backdrop.open {
       opacity: 1;
+      visibility: visible;
       pointer-events: auto;
+      transition: opacity var(--dur-med) var(--ease-out), visibility 0s linear 0s;
     }
     .sheet {
       width: 100%;
@@ -1412,7 +1420,7 @@
       transform: translate(-50%, 0);
     }
     body.has-action-bar:not(.is-select-mode) .toast {
-      bottom: calc(var(--bottom-nav-h) + var(--safe-bottom) + 74px);
+      bottom: calc(var(--bottom-nav-h) + var(--safe-bottom) + 80px);
     }
     body:has(.sheet-backdrop.open) .toast,
     body.is-select-mode .toast {
@@ -2036,7 +2044,7 @@
     /* Sticky Action Bar Above Bottom Nav */
     .sticky-action-bar {
       position: fixed;
-      bottom: calc(var(--bottom-nav-h) + var(--safe-bottom) + 10px);
+      bottom: calc(var(--bottom-nav-h) + var(--safe-bottom) + 16px);
       left: max(12px, calc(var(--safe-left) + 12px));
       right: max(12px, calc(var(--safe-right) + 12px));
       max-width: 540px;
@@ -2255,7 +2263,7 @@
       display: flex;
       align-items: center;
       gap: 5px;
-      font-size: 0.6875rem;
+      font-size: 0.75rem;
       font-weight: 600;
       color: var(--muted);
       line-height: 1.2;
@@ -2275,7 +2283,7 @@
       white-space: nowrap;
     }
     .insight-sub {
-      font-size: 0.6875rem;
+      font-size: 0.75rem;
       color: var(--muted);
       white-space: nowrap;
     }
@@ -2480,7 +2488,7 @@
       background: var(--purple-soft);
       border: 1px solid var(--purple-300);
       color: var(--ink);
-      font-size: 0.6875rem;
+      font-size: 0.75rem;
       font-weight: 700;
     }
     .profile-email {
@@ -3010,7 +3018,7 @@
   </nav>
 
   <!-- Add / Rename Staff Bottom Sheet -->
-  <div id="profileModal" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div id="profileModal" class="sheet-backdrop" inert role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="sheet" id="profileSheet">
       <div class="sheet-drag-zone" data-drag-close="profileModal"><span class="sheet-handle"></span></div>
       <div class="sheet-header">
@@ -3061,7 +3069,7 @@
   </div>
 
   <!-- Day Entry Bottom Sheet -->
-  <div id="daySheetBackdrop" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="daySheetTitle">
+  <div id="daySheetBackdrop" class="sheet-backdrop" inert role="dialog" aria-modal="true" aria-labelledby="daySheetTitle">
     <div class="sheet" id="daySheet">
       <div class="sheet-drag-zone" data-drag-close="daySheetBackdrop"><span class="sheet-handle"></span></div>
       <div class="sheet-header">
@@ -3137,7 +3145,7 @@
   </div>
 
   <!-- Tools & Data Bottom Sheet -->
-  <div id="toolsSheetBackdrop" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="toolsSheetTitle">
+  <div id="toolsSheetBackdrop" class="sheet-backdrop" inert role="dialog" aria-modal="true" aria-labelledby="toolsSheetTitle">
     <div class="sheet" id="toolsSheet">
       <div class="sheet-drag-zone" data-drag-close="toolsSheetBackdrop"><span class="sheet-handle"></span></div>
       <div class="sheet-header">
@@ -3166,6 +3174,13 @@
           <span data-i18n="gsheetReady">Connected Google Sheet ready</span>
           <a id="toolsOpenGSheetLink" class="gsheet-open-link" href="#" target="_blank" rel="noopener noreferrer" data-i18n="openSheet">Open Sheet ↗</a>
         </div>
+        <div id="toolsInstallRow" class="gsheet-link-row" style="display:none;align-items:center;justify-content:space-between;gap:10px;">
+          <div>
+            <div style="font-size:0.875rem;font-weight:600;color:var(--ink);">Install App</div>
+            <div id="toolsInstallSub" style="font-size:0.75rem;color:var(--muted);">Add Hajri to your home screen</div>
+          </div>
+          <button type="button" id="toolsInstallBtn" class="btn-primary" style="min-height:40px;padding:6px 14px;flex-shrink:0;">Install</button>
+        </div>
         <div class="tools-section-label" data-i18n="dangerZone">Danger Zone</div>
         <button type="button" id="sheetResetBtn" class="btn-danger" data-i18n="resetAllBtn">Reset All Records</button>
       </div>
@@ -3176,7 +3191,7 @@
   </div>
 
   <!-- Pick Cycle Bottom Sheet -->
-  <div id="cyclePickerBackdrop" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="cyclePickerTitle">
+  <div id="cyclePickerBackdrop" class="sheet-backdrop" inert role="dialog" aria-modal="true" aria-labelledby="cyclePickerTitle">
     <div class="sheet" id="cyclePickerSheet">
       <div class="sheet-drag-zone" data-drag-close="cyclePickerBackdrop"><span class="sheet-handle"></span></div>
       <div class="sheet-header">
@@ -3198,7 +3213,7 @@
   </div>
 
   <!-- Cycle Actions Bottom Sheet -->
-  <div id="cycleActionsBackdrop" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="cycleActionsTitle">
+  <div id="cycleActionsBackdrop" class="sheet-backdrop" inert role="dialog" aria-modal="true" aria-labelledby="cycleActionsTitle">
     <div class="sheet" id="cycleActionsSheet">
       <div class="sheet-drag-zone" data-drag-close="cycleActionsBackdrop"><span class="sheet-handle"></span></div>
       <div class="sheet-header">
@@ -3215,7 +3230,7 @@
   </div>
 
   <!-- Batch Custom Shifts Bottom Sheet -->
-  <div id="customShiftsBackdrop" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="customShiftsTitle">
+  <div id="customShiftsBackdrop" class="sheet-backdrop" inert role="dialog" aria-modal="true" aria-labelledby="customShiftsTitle">
     <div class="sheet" id="customShiftsSheet">
       <div class="sheet-drag-zone" data-drag-close="customShiftsBackdrop"><span class="sheet-handle"></span></div>
       <div class="sheet-header">
@@ -3246,7 +3261,7 @@
   </div>
 
   <!-- Destructive Action Confirmation Bottom Sheet -->
-  <div id="confirmSheetBackdrop" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+  <div id="confirmSheetBackdrop" class="sheet-backdrop" inert role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
     <div class="sheet" id="confirmSheet">
       <div class="sheet-drag-zone" data-drag-close="confirmSheetBackdrop"><span class="sheet-handle"></span></div>
       <div class="sheet-header">
@@ -3255,6 +3270,10 @@
       </div>
       <div class="sheet-body">
         <p id="confirmMessage" style="margin:0;color:var(--muted);"></p>
+        <div id="confirmTypeWrap" style="display:none;margin-top:12px;">
+          <label id="confirmTypeLabel" for="confirmTypeInput" style="display:block;font-size:0.8125rem;color:var(--muted);margin-bottom:6px;"></label>
+          <input id="confirmTypeInput" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" style="width:100%;" />
+        </div>
       </div>
       <div class="sheet-footer">
         <button id="confirmCancelBtn" type="button" data-i18n="cancel">Cancel</button>
@@ -3264,7 +3283,7 @@
   </div>
 
   <!-- Profile Bottom Sheet -->
-  <div id="profileSheetBackdrop" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="profileSheetName">
+  <div id="profileSheetBackdrop" class="sheet-backdrop" inert role="dialog" aria-modal="true" aria-labelledby="profileSheetName">
     <div class="sheet" id="profileUserSheet">
       <div class="profile-sheet-scroll">
         <div class="profile-banner">
@@ -3325,20 +3344,20 @@
                   <span class="lang-sub">Default</span>
                 </button>
                 <button type="button" class="lang-pill-btn" data-lang-choice="hi" role="radio" aria-checked="false">
-                  <span class="lang-main">हिन्दी</span>
+                  <span class="lang-main" lang="hi">हिन्दी</span>
                   <span class="lang-sub">Hindi</span>
                 </button>
                 <button type="button" class="lang-pill-btn" data-lang-choice="hr" role="radio" aria-checked="false">
-                  <span class="lang-main">हरियाणवी</span>
-                  <span class="lang-sub">हिन्दी लिपि</span>
+                  <span class="lang-main" lang="hi">हरियाणवी</span>
+                  <span class="lang-sub" lang="hi">हिन्दी लिपि</span>
                 </button>
                 <button type="button" class="lang-pill-btn" data-lang-choice="pa" role="radio" aria-checked="false">
-                  <span class="lang-main">पंजाबी</span>
-                  <span class="lang-sub">हिन्दी लिपि</span>
+                  <span class="lang-main" lang="hi">पंजाबी</span>
+                  <span class="lang-sub" lang="hi">हिन्दी लिपि</span>
                 </button>
                 <button type="button" class="lang-pill-btn" data-lang-choice="raj" role="radio" aria-checked="false">
-                  <span class="lang-main">राजस्थानी</span>
-                  <span class="lang-sub">हिन्दी लिपि</span>
+                  <span class="lang-main" lang="hi">राजस्थानी</span>
+                  <span class="lang-sub" lang="hi">हिन्दी लिपि</span>
                 </button>
               </div>
             </div>
@@ -3383,7 +3402,7 @@
   </div>
 
   <!-- Photo Action Bottom Sheet -->
-  <div id="photoActionBackdrop" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="photoActionTitle">
+  <div id="photoActionBackdrop" class="sheet-backdrop" inert role="dialog" aria-modal="true" aria-labelledby="photoActionTitle">
     <div class="sheet" id="photoActionSheet">
       <div class="sheet-drag-zone" data-drag-close="photoActionBackdrop"><span class="sheet-handle"></span></div>
       <div class="sheet-header">
@@ -3403,7 +3422,7 @@
   </div>
 
   <!-- Adjust Photo Cropper Bottom Sheet -->
-  <div id="photoCropBackdrop" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="photoCropTitle">
+  <div id="photoCropBackdrop" class="sheet-backdrop" inert role="dialog" aria-modal="true" aria-labelledby="photoCropTitle">
     <div class="sheet" id="photoCropSheet">
       <div class="sheet-drag-zone" data-drag-close="photoCropBackdrop"><span class="sheet-handle"></span></div>
       <div class="sheet-header">
@@ -3429,7 +3448,7 @@
   </div>
 
   <!-- Monthly Goal Bottom Sheet -->
-  <div id="goalSheetBackdrop" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="goalSheetTitle">
+  <div id="goalSheetBackdrop" class="sheet-backdrop" inert role="dialog" aria-modal="true" aria-labelledby="goalSheetTitle">
     <div class="sheet" id="goalSheet">
       <div class="sheet-drag-zone" data-drag-close="goalSheetBackdrop"><span class="sheet-handle"></span></div>
       <div class="sheet-header">
@@ -3459,7 +3478,7 @@
   </div>
 
   <!-- Owner Photo Viewer Modal -->
-  <div id="photoViewerBackdrop" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="photoViewerTitle">
+  <div id="photoViewerBackdrop" class="sheet-backdrop" inert role="dialog" aria-modal="true" aria-labelledby="photoViewerTitle">
     <div class="sheet" id="photoViewerSheet">
       <div class="sheet-drag-zone" data-drag-close="photoViewerBackdrop"><span class="sheet-handle"></span></div>
       <div class="sheet-header">
@@ -3658,6 +3677,7 @@
           streakRun: '🔥 {n} day{s} in a row',
           streakBest: 'Best: {n} day{s}',
           vsLastCycle: 'vs last cycle',
+          vsSameDaysLastCycle: 'vs same days last cycle',
           noPriorCycle: 'No prior cycle',
           sameAsLast: 'Same as last',
           avgPerDuty: 'Avg per duty',
@@ -3850,6 +3870,7 @@
           streakRun: '🔥 लगातार {n} दिन',
           streakBest: 'सबसे बढ़िया: {n} दिन',
           vsLastCycle: 'पिछले महीने से',
+          vsSameDaysLastCycle: 'पिछले महीने के इतने ही दिन',
           noPriorCycle: 'पिछला डेटा नहीं',
           sameAsLast: 'पिछले जैसा ही',
           avgPerDuty: 'औसत प्रति ड्यूटी',
@@ -4042,6 +4063,7 @@
           streakRun: '🔥 लगातार {n} दिन',
           streakBest: 'सब तै बढ़िया: {n} दिन',
           vsLastCycle: 'पाछले महीने तै',
+          vsSameDaysLastCycle: 'पाछले महीने के इतणे ए दिन',
           noPriorCycle: 'पाछला डेटा कोन्या',
           sameAsLast: 'पाछले बरगा',
           avgPerDuty: 'औसत ड्यूटी',
@@ -4234,6 +4256,7 @@
           streakRun: '🔥 लगातार {n} दिन',
           streakBest: 'सब तों वधिया: {n} दिन',
           vsLastCycle: 'पिछले महीने तों',
+          vsSameDaysLastCycle: 'पिछले महीने दे इंने ही दिन',
           noPriorCycle: 'पिछला डेटा नहीं',
           sameAsLast: 'पिछले वरगा',
           avgPerDuty: 'औसत ड्यूटी',
@@ -4426,6 +4449,7 @@
           streakRun: '🔥 लगातार {n} दिन',
           streakBest: 'सब सूं चोखो: {n} दिन',
           vsLastCycle: 'पाछला महीना सूं',
+          vsSameDaysLastCycle: 'पाछला महीना रा इतणा ही दिन',
           noPriorCycle: 'पाछलो डेटा कोनी',
           sameAsLast: 'पाछला जिणो',
           avgPerDuty: 'औसत ड्यूटी',
@@ -5161,18 +5185,63 @@
         if (typeof syncProfileSheetUI === 'function') syncProfileSheetUI();
       }
 
+      let lastKnownDateKey = '';
+
+      function triggerOnlineResync() {
+        if (!isAuthenticatedUser()) {
+          uiSyncState = 'idle';
+          syncAuthUI();
+          return;
+        }
+        if (!cloudSyncReady) return;
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          uiSyncState = 'offline';
+          syncAuthUI();
+          return;
+        }
+        uiSyncState = 'syncing';
+        syncAuthUI();
+        syncAllLocalStaffToCloud(false).catch(() => {
+          uiSyncState = (typeof navigator !== 'undefined' && navigator.onLine === false) ? 'offline' : 'failed';
+          syncAuthUI();
+        });
+      }
+
+      function checkDayRollover() {
+        if (typeof getTodayKeyAndCycle !== 'function') return;
+        const currentKey = getTodayKeyAndCycle().key;
+        if (!lastKnownDateKey) {
+          lastKnownDateKey = currentKey;
+          return;
+        }
+        if (currentKey === lastKnownDateKey) return;
+        const activeEl = document.activeElement;
+        const activeTag = activeEl && activeEl.tagName ? activeEl.tagName.toUpperCase() : '';
+        const isInputFocused = activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT' || !!(activeEl && activeEl.isContentEditable);
+        if (openSheetStack.length > 0 || selectMode || isInputFocused) return;
+        lastKnownDateKey = currentKey;
+        render();
+      }
+
       if (typeof window !== 'undefined') {
         window.addEventListener('online', () => {
-          uiSyncState = isAuthenticatedUser() ? 'syncing' : 'idle';
-          syncAuthUI();
-          if (isAuthenticatedUser() && cloudSyncReady) {
-            syncAllLocalStaffToCloud(false).catch(() => {});
-          }
+          triggerOnlineResync();
         });
         window.addEventListener('offline', () => {
           uiSyncState = 'offline';
           syncAuthUI();
         });
+        window.addEventListener('focus', () => {
+          checkDayRollover();
+        });
+        if (typeof document !== 'undefined') {
+          document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') {
+              triggerOnlineResync();
+              checkDayRollover();
+            }
+          });
+        }
         window.addEventListener('beforeunload', e => {
           if (hasPendingCloudChanges && isAuthenticatedUser() && (typeof navigator === 'undefined' || navigator.onLine !== false)) {
             e.preventDefault();
@@ -6147,16 +6216,43 @@
         });
       }
 
-      /* Bottom Sheet Controls: Tap Outside, Swipe Down, Android Back History, Keyboard Viewport */
+      /* Bottom Sheet Controls: Tap Outside, Swipe Down, Android Back History, Keyboard Viewport, Focus Management */
+      const sheetOpenerMap = new Map();
+
+      function findFirstFocusableInSheet(backdrop) {
+        const sheet = backdrop.querySelector('.sheet') || backdrop;
+        const isUsable = el => {
+          if (!el || el.disabled || el.hidden || el.getAttribute('aria-hidden') === 'true') return false;
+          if (el.closest('[hidden]') || el.closest('[style*="display:none"]') || el.closest('[style*="display: none"]')) return false;
+          const style = window.getComputedStyle(el);
+          if (style.display === 'none' || style.visibility === 'hidden') return false;
+          return el.getClientRects().length > 0;
+        };
+        const fields = Array.from(sheet.querySelectorAll('input:not([type="hidden"]), select, textarea'));
+        const firstField = fields.find(isUsable);
+        if (firstField) return firstField;
+        const controls = Array.from(sheet.querySelectorAll('button, a[href], [tabindex]:not([tabindex="-1"])'));
+        const firstPrimary = controls.find(el => el.classList.contains('btn-primary') && isUsable(el));
+        if (firstPrimary) return firstPrimary;
+        const firstControl = controls.find(isUsable);
+        return firstControl || null;
+      }
+
       function closeSheet(backdropId, fromHistoryPop) {
         const backdrop = document.getElementById(backdropId);
         if (!backdrop || !backdrop.classList.contains('open')) return;
         const sheet = backdrop.querySelector('.sheet');
         if (sheet) sheet.style.transform = '';
         backdrop.classList.remove('open');
+        backdrop.inert = true;
         openSheetStack = openSheetStack.filter(id => id !== backdropId);
         if (!fromHistoryPop) {
           popUiHistoryIfMatched(st => st.hajriSheet === backdropId);
+        }
+        const opener = sheetOpenerMap.get(backdropId);
+        sheetOpenerMap.delete(backdropId);
+        if (opener && opener.isConnected && typeof opener.focus === 'function' && !opener.closest('[inert]')) {
+          try { opener.focus({ preventScroll: true }); } catch { try { opener.focus(); } catch {} }
         }
       }
 
@@ -6164,15 +6260,30 @@
         const backdrop = document.getElementById(backdropId);
         if (!backdrop) return;
         const wasOpen = backdrop.classList.contains('open');
+        if (!wasOpen) {
+          const active = document.activeElement;
+          sheetOpenerMap.set(backdropId, (active && active !== document.body && !backdrop.contains(active)) ? active : null);
+        }
         const sheet = backdrop.querySelector('.sheet');
         if (sheet) sheet.style.transform = '';
         const scroller = backdrop.querySelector('.profile-sheet-scroll');
         if (scroller) scroller.scrollTop = 0;
+        backdrop.inert = false;
         backdrop.classList.add('open');
+        if (backdropId === 'toolsSheetBackdrop' && typeof syncInstallAppUI === 'function') {
+          syncInstallAppUI();
+        }
         if (!wasOpen) {
           openSheetStack = openSheetStack.filter(id => id !== backdropId);
           openSheetStack.push(backdropId);
           pushUiHistory({ hajriSheet: backdropId });
+          requestAnimationFrame(() => {
+            if (!backdrop.classList.contains('open') || backdrop.contains(document.activeElement)) return;
+            const target = findFirstFocusableInSheet(backdrop);
+            if (target && typeof target.focus === 'function') {
+              try { target.focus({ preventScroll: true }); } catch { try { target.focus(); } catch {} }
+            }
+          });
         }
       }
 
@@ -6311,21 +6422,54 @@
 
       /* Destructive / Mutation Confirmation Bottom Sheet */
       let confirmHandler = null;
-      function openConfirmSheet({ title, message, confirmLabel, isDanger = true, onConfirm }) {
+      let activeConfirmRequireText = '';
+      function openConfirmSheet({ title, message, confirmLabel, isDanger = true, requireText = '', onConfirm }) {
         document.getElementById('confirmTitle').textContent = title || 'Confirm Action';
         document.getElementById('confirmMessage').textContent = message || '';
         const proceedBtn = document.getElementById('confirmProceedBtn');
         proceedBtn.textContent = confirmLabel || 'Confirm';
         proceedBtn.className = isDanger ? 'btn-danger' : 'btn-primary';
+        activeConfirmRequireText = typeof requireText === 'string' ? requireText : '';
+        const typeWrap = document.getElementById('confirmTypeWrap');
+        const typeLabel = document.getElementById('confirmTypeLabel');
+        const typeInput = document.getElementById('confirmTypeInput');
+        if (typeWrap && typeLabel && typeInput) {
+          typeInput.value = '';
+          if (activeConfirmRequireText) {
+            typeWrap.style.display = '';
+            typeLabel.textContent = `Type ${activeConfirmRequireText} to confirm`;
+            typeInput.placeholder = activeConfirmRequireText;
+            proceedBtn.disabled = true;
+          } else {
+            typeWrap.style.display = 'none';
+            typeLabel.textContent = '';
+            typeInput.placeholder = '';
+            proceedBtn.disabled = false;
+          }
+        } else {
+          proceedBtn.disabled = false;
+        }
         confirmHandler = onConfirm;
         openSheet('confirmSheetBackdrop');
       }
 
+      document.getElementById('confirmTypeInput')?.addEventListener('input', e => {
+        if (!activeConfirmRequireText) return;
+        const proceedBtn = document.getElementById('confirmProceedBtn');
+        if (proceedBtn) {
+          proceedBtn.disabled = e.target.value.trim() !== activeConfirmRequireText;
+        }
+      });
       document.getElementById('confirmCancelBtn').addEventListener('click', () => closeSheet('confirmSheetBackdrop'));
       document.getElementById('confirmCloseX').addEventListener('click', () => closeSheet('confirmSheetBackdrop'));
       document.getElementById('confirmProceedBtn').addEventListener('click', () => {
+        if (activeConfirmRequireText) {
+          const typeInput = document.getElementById('confirmTypeInput');
+          if (!typeInput || typeInput.value.trim() !== activeConfirmRequireText) return;
+        }
         const fn = confirmHandler;
         confirmHandler = null;
+        activeConfirmRequireText = '';
         closeSheet('confirmSheetBackdrop');
         if (typeof fn === 'function') fn();
       });
@@ -6602,7 +6746,7 @@
         closeSheet('profileModal');
         openConfirmSheet({
           title: 'Delete Staff Profile',
-          message: `Remove "${staff.name}" and their saved shifts? A recovery copy is kept until Undo expires.`,
+          message: `Remove "${staff.name}" and their saved shifts? If signed in, the synced cloud copy will also be deleted after the undo window expires.`,
           confirmLabel: 'Delete Staff',
           onConfirm: () => {
             saveRecoverySnapshot('delete_staff');
@@ -6615,6 +6759,8 @@
             saveState();
             const pendingDeleteTimer = setTimeout(() => {
               uiStoreRemove(getStaffPhotoKey(removedStaff.id));
+              uiStoreRemove(getLegacyStaffPhotoKey(removedStaff.id));
+              uiStoreRemove(getStaffPhotoTsKey(removedStaff.id));
               deleteCloudSheet(removedStaff.id).catch(() => {});
             }, 4200);
             haptic(20);
@@ -7044,13 +7190,17 @@
           showToast('No attendance sheet to export');
           return;
         }
-        const csv = data.rows.map(r => r.map(csvEscape).join(',')).join('\n');
+        const csv = '\uFEFF' + data.rows.map(r => r.map(v => csvEscape(sheetTextCell(v))).join(',')).join('\n');
         const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
+        a.href = url;
         a.download = `${data.fileBase}.csv`;
+        a.style.display = 'none';
+        document.body.appendChild(a);
         a.click();
-        URL.revokeObjectURL(a.href);
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
         showToast('Exported CSV');
       }
 
@@ -7601,8 +7751,9 @@
       function confirmResetAll() {
         openConfirmSheet({
           title: 'Reset All Records',
-          message: 'Clear all saved attendance records? Tip: Download a Full Backup (.json) first so nothing is lost.',
+          message: 'Clear all saved attendance records? If signed in, synced cloud copies will also be deleted after the undo window expires. Tip: Download a Full Backup (.json) first so nothing is lost.',
           confirmLabel: 'Reset',
+          requireText: 'RESET',
           onConfirm: () => {
             saveRecoverySnapshot('reset_all');
             const prevSnapshot = JSON.stringify(state);
@@ -7612,6 +7763,8 @@
             const pendingDeleteTimer = setTimeout(() => {
               oldStaffIds.forEach(sid => {
                 uiStoreRemove(getStaffPhotoKey(sid));
+                uiStoreRemove(getLegacyStaffPhotoKey(sid));
+                uiStoreRemove(getStaffPhotoTsKey(sid));
                 deleteCloudSheet(sid).catch(() => {});
               });
             }, 4200);
@@ -7757,6 +7910,9 @@
       document.getElementById('profileFunToggle').addEventListener('click', () => {
         const next = isFunEnabled() ? '0' : '1';
         uiStoreSet(UI_FUN_KEY, next);
+        if (next === '1') {
+          uiStoreRemove(UI_INSIGHTS_DISMISS_KEY);
+        }
         haptic(8);
         syncProfileSheetUI();
         render();
@@ -8162,6 +8318,60 @@
 
       document.getElementById('toolsSheetCloseX').addEventListener('click', () => closeSheet('toolsSheetBackdrop'));
       document.getElementById('toolsSheetCloseBtn').addEventListener('click', () => closeSheet('toolsSheetBackdrop'));
+
+      /* Install App (Android/Chrome beforeinstallprompt + iOS hint) */
+      let deferredInstallPrompt = null;
+      function isStandaloneMode() {
+        return (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
+          || (typeof window !== 'undefined' && window.navigator && window.navigator.standalone === true);
+      }
+      function isIosDevice() {
+        if (typeof navigator === 'undefined') return false;
+        return /iphone|ipad|ipod/i.test(navigator.userAgent || '')
+          || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      }
+      function syncInstallAppUI() {
+        const row = document.getElementById('toolsInstallRow');
+        const sub = document.getElementById('toolsInstallSub');
+        const btn = document.getElementById('toolsInstallBtn');
+        if (!row || !sub || !btn) return;
+        if (isStandaloneMode()) {
+          row.style.display = 'none';
+          return;
+        }
+        if (deferredInstallPrompt) {
+          row.style.display = 'flex';
+          sub.textContent = 'Add Hajri to your home screen';
+          btn.style.display = '';
+        } else if (isIosDevice()) {
+          row.style.display = 'flex';
+          sub.textContent = 'Share → Add to Home Screen';
+          btn.style.display = 'none';
+        } else {
+          row.style.display = 'none';
+        }
+      }
+      if (typeof window !== 'undefined') {
+        window.addEventListener('beforeinstallprompt', e => {
+          e.preventDefault();
+          deferredInstallPrompt = e;
+          syncInstallAppUI();
+        });
+        window.addEventListener('appinstalled', () => {
+          deferredInstallPrompt = null;
+          syncInstallAppUI();
+        });
+      }
+      document.getElementById('toolsInstallBtn')?.addEventListener('click', async () => {
+        if (!deferredInstallPrompt) return;
+        const promptEv = deferredInstallPrompt;
+        deferredInstallPrompt = null;
+        try {
+          await promptEv.prompt();
+          await promptEv.userChoice;
+        } catch {}
+        syncInstallAppUI();
+      });
       /* Full JSON Backup & Safe Restore */
       function exportFullJsonBackup() {
         const payload = {
@@ -8467,6 +8677,23 @@
         return { text: t('upcoming', { t: total }), pct: 0 };
       }
 
+      function calcSliceSalary(staff, datesSlice) {
+        let activeDays = 0;
+        let totalDuty = 0;
+        let totalOt = 0;
+        if (!staff || !Array.isArray(datesSlice)) {
+          return { activeDays: 0, totalDuty: 0, totalOt: 0, salary: 0 };
+        }
+        datesSlice.forEach(d => {
+          const { duty, ot } = calcRow(getEntry(staff, d.key));
+          if (duty > 0) activeDays += 1;
+          totalDuty += duty;
+          totalOt += ot;
+        });
+        const salary = totalDuty * (Number(staff.dutyRate) || 0) + totalOt * (Number(staff.otRate) || 0);
+        return { activeDays, totalDuty, totalOt, salary };
+      }
+
       function calcStreakInfo(staff, todayKeyOverride) {
         if (!staff || !staff.records) return { current: 0, best: 0 };
         const markedSet = new Set();
@@ -8476,12 +8703,23 @@
         if (markedSet.size === 0) return { current: 0, best: 0 };
 
         const todayKey = todayKeyOverride || getTodayKeyAndCycle().key;
-        const startKey = markedSet.has(todayKey) ? todayKey : stepDateKey(todayKey, -1);
+        const yesterdayKey = stepDateKey(todayKey, -1);
         let current = 0;
-        let cursor = startKey;
-        while (markedSet.has(cursor) && current < 4000) {
-          current += 1;
-          cursor = stepDateKey(cursor, -1);
+        if (markedSet.has(todayKey) || markedSet.has(yesterdayKey)) {
+          let cursor = markedSet.has(todayKey) ? todayKey : yesterdayKey;
+          let guard = 0;
+          while (guard < 4000 && markedSet.has(cursor)) {
+            guard += 1;
+            current += 1;
+            const prev1 = stepDateKey(cursor, -1);
+            if (markedSet.has(prev1)) {
+              cursor = prev1;
+            } else if (markedSet.has(stepDateKey(cursor, -2))) {
+              cursor = stepDateKey(cursor, -2);
+            } else {
+              break;
+            }
+          }
         }
 
         const sortedKeys = Array.from(markedSet).sort();
@@ -8495,7 +8733,7 @@
             const pParts = prev.split('-').map(Number);
             const kParts = k.split('-').map(Number);
             const diffDays = Math.round((Date.UTC(kParts[0], kParts[1] - 1, kParts[2]) - Date.UTC(pParts[0], pParts[1] - 1, pParts[2])) / 86400000);
-            run = diffDays === 1 ? run + 1 : 1;
+            run = diffDays <= 2 ? run + 1 : 1;
           }
           if (run > best) best = run;
           prev = k;
@@ -8507,9 +8745,26 @@
       function calcInsightsData(staff, year, cycleIndex, totals) {
         const prevCycle = cycleIndex === 0 ? 11 : cycleIndex - 1;
         const prevYear = cycleIndex === 0 ? year - 1 : year;
-        const prevTotals = calcCycleTotals(staff, prevYear, prevCycle);
-        const hasPrev = prevTotals.salary > 0 || prevTotals.activeDays > 0;
-        const prevDiff = totals.salary - prevTotals.salary;
+        const todayInfo = getTodayKeyAndCycle();
+        const isCurrentCycle = (year === todayInfo.year && cycleIndex === todayInfo.cycle);
+        const prevDates = getCycleDates(prevYear, prevCycle);
+        let compareCurrentSalary = totals.salary;
+        let comparePrev;
+        let compareLabelKey = 'vsLastCycle';
+
+        if (isCurrentCycle) {
+          const curDates = Array.isArray(totals.dates) ? totals.dates : getCycleDates(year, cycleIndex);
+          const todayIdx = curDates.findIndex(d => d.key === todayInfo.key);
+          const elapsedCount = todayIdx >= 0 ? (todayIdx + 1) : curDates.length;
+          compareCurrentSalary = calcSliceSalary(staff, curDates.slice(0, elapsedCount)).salary;
+          comparePrev = calcSliceSalary(staff, prevDates.slice(0, Math.min(elapsedCount, prevDates.length)));
+          compareLabelKey = 'vsSameDaysLastCycle';
+        } else {
+          comparePrev = calcSliceSalary(staff, prevDates);
+        }
+
+        const hasPrev = comparePrev.salary > 0 || comparePrev.activeDays > 0;
+        const prevDiff = compareCurrentSalary - comparePrev.salary;
         const avgPerDuty = totals.totalDuty > 0 ? Math.round(totals.salary / totals.totalDuty) : 0;
 
         let bestCycle = null;
@@ -8536,7 +8791,7 @@
           }
         }
         const maxSpark = Math.max(1, ...spark.map(s => s.salary));
-        return { hasPrev, prevDiff, avgPerDuty, bestCycle, spark, maxSpark };
+        return { hasPrev, prevDiff, compareLabelKey, avgPerDuty, bestCycle, spark, maxSpark };
       }
 
       function renderStreakMarkup(streak) {
@@ -8570,7 +8825,7 @@
       function renderInsightsMarkup(insights, totals, staff) {
         if (!insights || uiStoreGet(UI_INSIGHTS_DISMISS_KEY, '') === '1') return '';
         const diffHtml = !insights.hasPrev
-          ? `<span class="neg-amt">${escapeHTML(t('noPriorCycle'))}</span>`
+          ? `<span class="insight-val neg-amt">—</span>`
           : insights.prevDiff > 0
             ? `<span class="insight-val pos-amt">+${formatINR(insights.prevDiff)}</span>`
             : insights.prevDiff < 0
@@ -8586,7 +8841,7 @@
               <div class="insight-card">
                 <div class="insight-head">
                   <span class="insight-icon" aria-hidden="true">↗</span>
-                  <span>${escapeHTML(t('vsLastCycle'))}</span>
+                  <span>${escapeHTML(t(insights.compareLabelKey || 'vsLastCycle'))}</span>
                 </div>
                 ${diffHtml}
               </div>
@@ -8726,17 +8981,11 @@
           }
         }
 
-        if (!newlyReached.length) return;
+        if (!newlyReached.length) return null;
         saveEarnedMilestones(earned);
         launchConfetti();
         haptic(18);
-        const msg = newlyReached[newlyReached.length - 1];
-        clearTimeout(evaluateAndCelebrateMilestones._t);
-        evaluateAndCelebrateMilestones._t = setTimeout(() => {
-          if (!activeUndoCancelled) {
-            showToast(msg);
-          }
-        }, 1250);
+        return newlyReached[newlyReached.length - 1];
       }
 
       function handlePostMutationFeedback(staff, prevTotals, nextTotals, baseLabel, undoFn) {
@@ -8745,10 +8994,11 @@
         if (delta > 0) {
           spawnFloatingGain(delta);
         }
-        showToast(baseLabel, undoFn, deltaText);
-        if (delta > 0 || (nextTotals && prevTotals && nextTotals.activeDays > prevTotals.activeDays)) {
-          evaluateAndCelebrateMilestones(staff, prevTotals, nextTotals);
-        }
+        const milestoneMsg = (delta > 0 || (nextTotals && prevTotals && nextTotals.activeDays > prevTotals.activeDays))
+          ? evaluateAndCelebrateMilestones(staff, prevTotals, nextTotals)
+          : null;
+        const toastMsg = milestoneMsg ? `${baseLabel} · ${milestoneMsg}` : baseLabel;
+        showToast(toastMsg, undoFn, deltaText);
       }
 
       function drawRoundedRect(ctx, x, y, w, h, r) {
@@ -9066,7 +9316,12 @@
         const insightsData = funOn ? calcInsightsData(staff, state.activeYear, state.activeCycle, totals) : null;
 
         const missedDays = isReadOnlyRemote ? [] : getMissedPastDays(staff, totals.dates);
-        const missedSig = `${staff.id}_${state.activeYear}_${state.activeCycle}_${missedDays.map(d => d.key).join(',')}`;
+        let lastMarkedKey = 'none';
+        if (staff && staff.records) {
+          const markedKeys = Object.keys(staff.records).filter(k => calcRow(getEntry(staff, k)).duty > 0).sort();
+          if (markedKeys.length) lastMarkedKey = markedKeys[markedKeys.length - 1];
+        }
+        const missedSig = `${staff.id}_${state.activeYear}_${state.activeCycle}_${lastMarkedKey}`;
         const showMissed = !selectMode && missedDays.length > 0 && uiStoreGet(UI_MISSED_DISMISS_KEY, '') !== missedSig;
         const breakdownText = `${totals.totalDuty} ${t('dutyWord')} × ${formatINR(staff.dutyRate)} + ${totals.totalOt} ${t('otWord')} × ${formatINR(staff.otRate)}`;
 
@@ -10036,6 +10291,8 @@
         renderSheet(root, staff, false);
       }
 
+      lastKnownDateKey = getTodayKeyAndCycle().key;
+      syncInstallAppUI();
       syncAuthUI();
       applyLanguageUI();
       render();

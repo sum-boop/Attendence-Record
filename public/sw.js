@@ -34,42 +34,57 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
 
-  // Never intercept non-GET or cross-origin API hosts (Firestore, googleapis, identitytoolkit, securetoken)
+  // Never intercept non-GET or cross-origin API hosts (Firestore, identitytoolkit, securetoken)
   if (e.request.method !== 'GET') return;
-  if (url.origin !== location.origin && !url.hostname.includes('gstatic.com') && !url.hostname.includes('googleapis.com') && !url.hostname.includes('fonts.gstatic.com') && !url.hostname.includes('fonts.googleapis.com')) {
-    return;
-  }
   if (url.hostname.includes('firestore.googleapis.com') || url.hostname.includes('identitytoolkit.googleapis.com') || url.hostname.includes('securetoken.googleapis.com')) {
     return;
   }
 
+  const isSameOrigin = url.origin === location.origin;
+  const isAllowedCrossOrigin =
+    url.hostname === 'fonts.googleapis.com' ||
+    url.hostname === 'fonts.gstatic.com' ||
+    (url.hostname === 'www.gstatic.com' && url.pathname.startsWith('/firebasejs/'));
+
+  if (!isSameOrigin && !isAllowedCrossOrigin) {
+    return;
+  }
+
   // Same-origin GET navigations: network-first, falling back to cached "/"
-  if (url.origin === location.origin && e.request.mode === 'navigate') {
+  if (isSameOrigin && e.request.mode === 'navigate') {
+    let cacheWrite = Promise.resolve();
+    const navFetch = fetch(e.request).then((res) => {
+      if (res.ok) {
+        const clone = res.clone();
+        cacheWrite = caches.open(CACHE_NAME).then((cache) => cache.put('/', clone)).catch(() => {});
+      }
+      return res;
+    });
+    e.waitUntil(navFetch.then(() => cacheWrite).catch(() => {}));
     e.respondWith(
-      fetch(e.request)
-        .then((res) => {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put('/', clone));
-          return res;
-        })
-        .catch(() => caches.match('/').then((cached) => cached || caches.match(e.request)))
+      navFetch.catch(() => caches.match('/').then((cached) => cached || caches.match(e.request)))
     );
     return;
   }
 
   // Runtime cache for static assets, Google Fonts, and Firebase JS SDK hosts (stale-while-revalidate)
-  if (url.hostname.includes('gstatic.com') || url.hostname.includes('googleapis.com') || url.hostname.includes('fonts.gstatic.com') || url.hostname.includes('fonts.googleapis.com') || url.origin === location.origin) {
-    e.respondWith(
-      caches.match(e.request).then((cachedResponse) => {
-        const fetchPromise = fetch(e.request).then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
-            const clone = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(e.request, clone));
-          }
-          return networkResponse;
-        }).catch(() => cachedResponse);
+  if (isSameOrigin || isAllowedCrossOrigin) {
+    const cachedPromise = caches.match(e.request);
+    const networkAndCachePromise = fetch(e.request).then((networkResponse) => {
+      if (networkResponse && networkResponse.status === 200) {
+        const clone = networkResponse.clone();
+        return caches.open(CACHE_NAME)
+          .then((cache) => cache.put(e.request, clone))
+          .catch(() => {})
+          .then(() => networkResponse);
+      }
+      return networkResponse;
+    });
 
-        return cachedResponse || fetchPromise;
+    e.waitUntil(networkAndCachePromise.catch(() => {}));
+    e.respondWith(
+      cachedPromise.then((cachedResponse) => {
+        return cachedResponse || networkAndCachePromise.catch(() => Response.error());
       })
     );
   }
