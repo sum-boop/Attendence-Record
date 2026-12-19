@@ -37,10 +37,10 @@
       /* Deliberate purple roles (Light theme uses richer/darker tones) */
       --purple-900: #2B1670;
       --purple-700: #4A25B8;
-      --purple-500: #5B2ED0;
-      --purple-300: #7B52E8;
-      --purple-soft: rgba(91, 46, 208, 0.14);
-      --purple-border: rgba(91, 46, 208, 0.34);
+      --purple-500: #6235DA;
+      --purple-300: #5B2ED0;
+      --purple-soft: rgba(98, 53, 218, 0.16);
+      --purple-border: rgba(98, 53, 218, 0.45);
 
       /* Single restrained accent (focus ring offset + small icons + top glow) */
       --accent: var(--purple-300);
@@ -129,10 +129,10 @@
 
       --purple-900: #2B1670;
       --purple-700: #4A25B8;
-      --purple-500: #6C3FE0;
-      --purple-300: #B9A6FF;
-      --purple-soft: rgba(108, 63, 224, 0.18);
-      --purple-border: rgba(185, 166, 255, 0.30);
+      --purple-500: #7347EC;
+      --purple-300: #C4B3FF;
+      --purple-soft: rgba(115, 71, 236, 0.30);
+      --purple-border: rgba(155, 123, 255, 0.56);
 
       --accent: var(--purple-300);
       --accent-soft: var(--purple-soft);
@@ -2625,7 +2625,7 @@
     .hero-goal-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
     .hero-goal-title { font-size: 0.75rem; font-weight: 600; color: rgba(255, 255, 255, 0.92); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .hero-goal-bar { height: 5px; width: 100%; border-radius: 99px; background: rgba(255, 255, 255, 0.18); overflow: hidden; margin-top: 3px; }
-    .hero-goal-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #3DDC84, #B9A6FF); transition: width 320ms var(--ease-out); }
+    .hero-goal-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #B9A6FF, #FFFFFF); transition: width 320ms var(--ease-out); }
     .hero-goal-pct { font-family: var(--font-mono); font-size: 0.75rem; font-weight: 700; color: #FFFFFF; flex-shrink: 0; }
 
     /* Interactive Today Quick-Check Bar */
@@ -2660,9 +2660,9 @@
       transition: all var(--dur-fast) var(--ease-out);
     }
     .today-pill-btn.is-on {
-      background: var(--ok-soft);
-      border-color: var(--ok-border);
-      color: var(--ok);
+      background: var(--purple-soft);
+      border-color: var(--purple-border);
+      color: var(--purple-300);
     }
     .today-pill-btn:active { transform: scale(0.94); }
 
@@ -7653,7 +7653,7 @@
               const pctDuty = g.duty > 0 ? Math.min(100, Math.round((totals.totalDuty / g.duty) * 100)) : -1;
               const mainPct = pctSalary >= 0 ? pctSalary : (pctDuty >= 0 ? pctDuty : 0);
               const goalTitle = !hasGoal
-                ? 'Set a monthly duty or salary target'
+                ? 'Set monthly goal'
                 : (g.salary > 0 && g.duty > 0
                   ? `Goal: ${totals.totalDuty}/${g.duty} duty · ${formatINR(totals.salary)} / ${formatINR(g.salary)}`
                   : (g.salary > 0
@@ -8174,7 +8174,7 @@
           const goalPctEl = document.getElementById('heroGoalPct');
           if (goalTitleEl) {
             goalTitleEl.textContent = !hasGoal
-              ? 'Set a monthly duty or salary target'
+              ? 'Set monthly goal'
               : (g.salary > 0 && g.duty > 0
                 ? `Goal: ${totals.totalDuty}/${g.duty} duty · ${formatINR(totals.salary)} / ${formatINR(g.salary)}`
                 : (g.salary > 0
