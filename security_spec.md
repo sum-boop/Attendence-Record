@@ -4,7 +4,7 @@
 1. **Strict Ownership & One-Way Admin Visibility**:
    - Every `/staff_sheets/{sheetId}` and `/staff_photos/{sheetId}` document belongs strictly to one verified Google account (`ownerUid == request.auth.uid`, `sheetId == uid + "_" + staffId`).
    - Every `/user_profiles/{uid}` document belongs strictly to one verified Google account (`uid == request.auth.uid`).
-   - Only the owning user OR a verified owner/admin (`sa8518430@gmail.com`, `fbnf221@gmail.com` with `email_verified == true`, or an entry in `/admins/{uid}`) may read (`get` or `list`) these documents.
+   - Only the owning user OR a verified owner/admin (`sa8518430@gmail.com` with `email_verified == true`, or an entry in `/admins/{uid}`) may read (`get` or `list`) these documents.
    - Regular users can NEVER read, list, or access the owner's or any other user's data or profile photos.
 2. **PII & Photo Isolation**: `ownerEmail`, `email`, `displayName`, and `photoUrl` live strictly in owner-or-admin collections. No blanket `isSignedIn()` read exists anywhere.
 3. **Immutable Identity & Server Timestamps**: `ownerUid`, `ownerEmail`, `uid`, `email`, `staffId`, and `createdAt` are immutable after creation. `createdAt` and `updatedAt` must equal `request.time`.
@@ -14,7 +14,7 @@
 1. **Unauthenticated List Scrape**: Unauthenticated client calls `list('/staff_sheets')`, `list('/user_profiles')`, or `list('/staff_photos')`.
 2. **Non-Admin Overview Scrape**: Regular user (`user_b`) calls `list('/staff_sheets')` without `where('ownerUid', '==', 'user_b')` or tries `get('/staff_sheets/user_a_s_1')`.
 3. **Regular User Reading Owner Profile Photo**: Regular user (`user_b`) attempts `get('/user_profiles/{adminUid}')` or `list('/user_profiles')` or `get('/staff_photos/{adminUid}_s_1')`.
-4. **Email Spoof Attack (Unverified Admin Email)**: Token has `email: "sa8518430@gmail.com"` or `"fbnf221@gmail.com"` with `email_verified: false` attempting `list('/staff_sheets')`.
+4. **Email Spoof Attack (Unverified Admin Email)**: Token has `email: "sa8518430@gmail.com"` with `email_verified: false` attempting `list('/staff_sheets')`.
 5. **Identity Spoofing on Create**: `user_b` attempts to create `/staff_sheets/user_a_s_9` with `ownerUid: "user_a"` or `/user_profiles/user_a`.
 6. **Doc ID Poisoning (1KB Junk ID)**: `user_a` attempts to create `/staff_sheets/` + `"a".repeat(300)` with invalid characters/size.
 7. **Shadow / Ghost Field Injection on Create/Update**: `user_a` injects extra keys `isAdmin: true`, `approved: true`, or `role: "admin"` into any collection.

@@ -4480,7 +4480,7 @@
         haptic(8);
         showToast(`${LANG_META[code].label} — ${t('languageTitle')}`);
       }
-      const ADMIN_EMAILS = ['sa8518430@gmail.com', 'fbnf221@gmail.com'];
+      const ADMIN_EMAILS = ['sa8518430@gmail.com'];
       const ADMIN_PAGE_SIZE = 30;
       const YEARS = Array.from({ length: 15 }, (_, i) => 2026 + i);
       const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -5071,8 +5071,11 @@
         if (!fbAuth) return;
         try {
           ['confirmSheetBackdrop', 'daySheetBackdrop', 'profileModal', 'toolsSheetBackdrop', 'profileSheetBackdrop', 'photoActionBackdrop', 'photoCropBackdrop'].forEach(closeSheet);
+          clearTimeout(syncTimer);
+          syncTimer = null;
           cachedAccessToken = null;
           inspectedRemoteStaff = null;
+          isDbAdmin = false;
           uiSyncState = 'idle';
           uiLastSyncAt = 0;
           unsubscribeAdminOverview();
@@ -5272,6 +5275,7 @@
         adminRemoteSheets = [];
         adminProfileCache.clear();
         adminStaffPhotoCache.clear();
+        adminSearchQuery = '';
       }
 
       function mapAdminSheetDoc(docSnap) {
@@ -5371,8 +5375,11 @@
             cloudSyncReady = false;
             hasPendingCloudChanges = false;
             if (!user) {
+              clearTimeout(syncTimer);
+              syncTimer = null;
               cachedAccessToken = null;
               isDbAdmin = false;
+              inspectedRemoteStaff = null;
               lastSyncedProfileHash = '';
               unsubscribeAdminOverview();
             }
@@ -5384,6 +5391,8 @@
             if (user && user.emailVerified) {
               const prevUid = localStorage.getItem(OWNER_UID_KEY);
               if (prevUid && prevUid !== user.uid) {
+                clearTimeout(syncTimer);
+                syncTimer = null;
                 state = defaultState();
                 try {
                   localStorage.removeItem(STORAGE_KEY);
