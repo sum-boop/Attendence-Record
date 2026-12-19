@@ -5,8 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#121214" id="themeColorMeta" />
   <title>26th–25th Shift &amp; Attendance Tracker / हाज़िरी और शिफ्ट रजिस्टर</title>
-  <link rel="manifest" href="/manifest.json" />
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.json?v=3" />
+  <link rel="icon" href="/favicon.ico?v=3" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=3" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=3" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=3" />
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
@@ -4609,6 +4612,8 @@
       let inspectedRemoteStaff = null;
       let adminRemoteSheets = [];
       let adminOverviewUnsub = null;
+      let adminProfilesUnsub = null;
+      let adminStaffPhotosUnsub = null;
       let adminOverviewListening = false;
       let syncTimer = null;
       const knownCloudDocs = new Set();
@@ -4814,17 +4819,30 @@
       function getAccountPhotoKey() {
         return `hajri_ui_photo_acct_${authUser?.uid || 'guest'}`;
       }
+      function getAccountPhotoTsKey() {
+        return `hajri_ui_photo_acct_ts_${authUser?.uid || 'guest'}`;
+      }
       function getStaffPhotoKey(staffId) {
         const uid = authUser?.uid || 'guest';
         return `hajri_ui_photo_staff_${uid}_${sanitizeStaffId(staffId)}`;
       }
+      function getStaffPhotoTsKey(staffId) {
+        const uid = authUser?.uid || 'guest';
+        return `hajri_ui_photo_staff_ts_${uid}_${sanitizeStaffId(staffId)}`;
+      }
       function getLegacyStaffPhotoKey(staffId) {
         return `hajri_ui_photo_staff_${sanitizeStaffId(staffId)}`;
+      }
+      function setLocalPhotoTs(key, ts) {
+        try { localStorage.setItem(key, String(Number(ts) || Date.now())); } catch {}
+      }
+      function getLocalPhotoTs(key) {
+        try { return Number(localStorage.getItem(key) || 0) || 0; } catch { return 0; }
       }
       function getAccountPhotoSrc() {
         const stored = uiStoreGet(getAccountPhotoKey(), '');
         if (stored === '__removed__') return null;
-        if (stored && stored.startsWith('data:image/')) return stored;
+        if (stored && (stored.startsWith('data:image/') || /^https:\/\/[^\s]{1,500}$/.test(stored))) return stored;
         return authUser?.photoURL || null;
       }
       function getStaffPhotoSrc(staff) {
@@ -4855,11 +4873,11 @@
       }
       async function syncUserProfileToCloud(userOverride) {
         const user = userOverride || authUser;
-        if (!fbDb || !user || !user.emailVerified) return;
+        if (!fbDb || !user || !user.emailVerified) return false;
         const photoUrl = safePhotoForCloud(getAccountPhotoSrc());
         const displayName = getEffectiveDisplayName(user).slice(0, 100);
         const hash = JSON.stringify({ displayName, photoUrl });
-        if (lastSyncedProfileHash === hash) return;
+        if (lastSyncedProfileHash === hash) return true;
         const ref = doc(fbDb, 'user_profiles', user.uid);
         try {
           const existingSnap = await getDoc(ref);
@@ -4880,16 +4898,22 @@
             });
           }
           lastSyncedProfileHash = hash;
+          setLocalPhotoTs(getAccountPhotoTsKey(), Date.now());
+          return true;
         } catch (err) {
           console.warn('Profile photo sync skipped:', err && err.message ? err.message : err);
+          if (err && err.code === 'permission-denied') {
+            showToast('Profile photo sync blocked by Firestore rules');
+          }
+          return false;
         }
       }
       async function syncStaffPhotoToCloud(staffId, photoSrc) {
-        if (!fbDb || !authUser || !authUser.emailVerified) return;
+        if (!fbDb || !authUser || !authUser.emailVerified) return false;
         const cleanId = sanitizeStaffId(staffId);
         const docId = getCloudDocId(authUser.uid, cleanId);
         const photoUrl = safePhotoForCloud(photoSrc);
-        if (lastSyncedPhotoHash.get(docId) === photoUrl) return;
+        if (lastSyncedPhotoHash.get(docId) === photoUrl) return true;
         const ref = doc(fbDb, 'staff_photos', docId);
         try {
           if (knownPhotoDocs.has(docId)) {
@@ -4911,8 +4935,14 @@
             }
           }
           lastSyncedPhotoHash.set(docId, photoUrl);
+          setLocalPhotoTs(getStaffPhotoTsKey(cleanId), Date.now());
+          return true;
         } catch (err) {
           console.warn('Staff photo sync skipped:', err && err.message ? err.message : err);
+          if (err && err.code === 'permission-denied') {
+            showToast('Staff photo sync blocked by Firestore rules');
+          }
+          return false;
         }
       }
       async function loadOwnCloudPhotos(user) {
@@ -4921,14 +4951,37 @@
           const profSnap = await getDoc(doc(fbDb, 'user_profiles', user.uid));
           if (profSnap.exists()) {
             const p = profSnap.data();
-            if (isValidRequiredName(p.displayName) && !uiStoreGet(getAccountNameKey(), '')) {
+            const cloudMs = p.updatedAt && typeof p.updatedAt.toMillis === 'function' ? p.updatedAt.toMillis() : 0;
+            const localPhotoTs = getLocalPhotoTs(getAccountPhotoTsKey());
+            const curLocal = uiStoreGet(getAccountPhotoKey(), '');
+            const cloudPhoto = typeof p.photoUrl === 'string' ? p.photoUrl : '';
+            const cloudWins = !curLocal || (cloudMs > 0 && (localPhotoTs === 0 || cloudMs > localPhotoTs + 1000));
+
+            if (isValidRequiredName(p.displayName) && (!uiStoreGet(getAccountNameKey(), '') || (cloudMs > 0 && cloudMs > localPhotoTs + 1000))) {
               uiStoreSet(getAccountNameKey(), p.displayName.trim());
             }
-            if (p.photoUrl && typeof p.photoUrl === 'string' && p.photoUrl.startsWith('data:image/')) {
-              const curLocal = uiStoreGet(getAccountPhotoKey(), '');
-              if (!curLocal) {
-                uiStoreSet(getAccountPhotoKey(), p.photoUrl);
+            if (cloudWins) {
+              if (cloudPhoto === '') {
+                if (user.photoURL) {
+                  uiStoreSet(getAccountPhotoKey(), '__removed__');
+                } else {
+                  uiStoreRemove(getAccountPhotoKey());
+                }
+              } else if (cloudPhoto.startsWith('data:image/')) {
+                uiStoreSet(getAccountPhotoKey(), cloudPhoto);
+              } else if (/^https:\/\/[^\s]{1,500}$/.test(cloudPhoto)) {
+                if (user.photoURL && cloudPhoto === user.photoURL) {
+                  uiStoreRemove(getAccountPhotoKey());
+                } else {
+                  uiStoreSet(getAccountPhotoKey(), cloudPhoto);
+                }
               }
+              if (cloudMs > 0) setLocalPhotoTs(getAccountPhotoTsKey(), cloudMs);
+              const syncedDisp = getEffectiveDisplayName(user).slice(0, 100);
+              lastSyncedProfileHash = JSON.stringify({
+                displayName: syncedDisp,
+                photoUrl: safePhotoForCloud(getAccountPhotoSrc())
+              });
             }
           }
         } catch (err) {
@@ -4940,12 +4993,23 @@
           snap.forEach(docSnap => {
             const d = docSnap.data();
             knownPhotoDocs.add(docSnap.id);
-            lastSyncedPhotoHash.set(docSnap.id, d.photoUrl || '');
-            if (d.photoUrl && d.photoUrl.startsWith('data:image/') && d.staffId) {
+            const cloudPhoto = typeof d.photoUrl === 'string' ? d.photoUrl : '';
+            const cloudMs = d.updatedAt && typeof d.updatedAt.toMillis === 'function' ? d.updatedAt.toMillis() : 0;
+            if (d.staffId) {
               const cur = uiStoreGet(getStaffPhotoKey(d.staffId), '');
-              if (!cur) {
-                uiStoreSet(getStaffPhotoKey(d.staffId), d.photoUrl);
+              const localTs = getLocalPhotoTs(getStaffPhotoTsKey(d.staffId));
+              const cloudWins = !cur || (cloudMs > 0 && (localTs === 0 || cloudMs > localTs + 1000));
+              if (cloudWins) {
+                if (cloudPhoto === '') {
+                  uiStoreSet(getStaffPhotoKey(d.staffId), '__removed__');
+                } else if (cloudPhoto.startsWith('data:image/') || /^https:\/\/[^\s]{1,500}$/.test(cloudPhoto)) {
+                  uiStoreSet(getStaffPhotoKey(d.staffId), cloudPhoto);
+                }
+                if (cloudMs > 0) setLocalPhotoTs(getStaffPhotoTsKey(d.staffId), cloudMs);
+                lastSyncedPhotoHash.set(docSnap.id, safePhotoForCloud(cloudPhoto));
               }
+            } else {
+              lastSyncedPhotoHash.set(docSnap.id, safePhotoForCloud(cloudPhoto));
             }
           });
         } catch (err) {
@@ -5266,13 +5330,18 @@
         uiSyncState = (typeof navigator !== 'undefined' && navigator.onLine === false) ? 'offline' : 'syncing';
         syncAuthUI();
         try {
+          await loadOwnCloudPhotos(authUser);
+          await syncUserProfileToCloud(authUser);
           for (const staff of state.staff) {
             await syncSingleStaffToCloud(staff);
+            const p = getStaffPhotoSrc(staff);
+            if (p) await syncStaffPhotoToCloud(staff.id, p);
           }
           uiSyncState = 'synced';
           hasPendingCloudChanges = false;
           uiLastSyncAt = Date.now();
           syncAuthUI();
+          render();
           if (showNotice) showToast('Cloud sync complete');
         } catch (err) {
           uiSyncState = (typeof navigator !== 'undefined' && navigator.onLine === false) ? 'offline' : 'failed';
@@ -5393,6 +5462,14 @@
           adminOverviewUnsub();
           adminOverviewUnsub = null;
         }
+        if (adminProfilesUnsub) {
+          adminProfilesUnsub();
+          adminProfilesUnsub = null;
+        }
+        if (adminStaffPhotosUnsub) {
+          adminStaffPhotosUnsub();
+          adminStaffPhotosUnsub = null;
+        }
         adminOverviewListening = false;
         adminOverviewLastDoc = null;
         adminOverviewHasMore = false;
@@ -5450,6 +5527,65 @@
             handleFirestoreError(error, OperationType.LIST, path);
           }
         );
+        if (!adminProfilesUnsub) {
+          adminProfilesUnsub = onSnapshot(
+            query(collection(fbDb, 'user_profiles'), limit(100)),
+            snap => {
+              let changed = false;
+              snap.docChanges().forEach(ch => {
+                const d = ch.doc.data() || {};
+                const uid = ch.doc.id;
+                if (ch.type === 'removed') {
+                  if (adminProfileCache.delete(uid)) changed = true;
+                } else {
+                  const prev = adminProfileCache.get(uid);
+                  const next = { photoUrl: d.photoUrl || '', displayName: d.displayName || '' };
+                  if (!prev || prev.photoUrl !== next.photoUrl || prev.displayName !== next.displayName) {
+                    adminProfileCache.set(uid, next);
+                    adminPhotoRetryAfter.delete(`u:${uid}`);
+                    changed = true;
+                  }
+                }
+              });
+              if (changed && (state.viewMode === 'overview' || inspectedRemoteStaff)) {
+                render();
+              }
+            },
+            err => {
+              console.warn('Admin user_profiles live listener skipped:', err && err.message ? err.message : err);
+              adminProfilesUnsub = null;
+            }
+          );
+        }
+        if (!adminStaffPhotosUnsub) {
+          adminStaffPhotosUnsub = onSnapshot(
+            query(collection(fbDb, 'staff_photos'), limit(100)),
+            snap => {
+              let changed = false;
+              snap.docChanges().forEach(ch => {
+                const d = ch.doc.data() || {};
+                const docId = ch.doc.id;
+                if (ch.type === 'removed') {
+                  if (adminStaffPhotoCache.delete(docId)) changed = true;
+                } else {
+                  const nextUrl = d.photoUrl || '';
+                  if (adminStaffPhotoCache.get(docId) !== nextUrl) {
+                    adminStaffPhotoCache.set(docId, nextUrl);
+                    adminPhotoRetryAfter.delete(`p:${docId}`);
+                    changed = true;
+                  }
+                }
+              });
+              if (changed && (state.viewMode === 'overview' || inspectedRemoteStaff)) {
+                render();
+              }
+            },
+            err => {
+              console.warn('Admin staff_photos live listener skipped:', err && err.message ? err.message : err);
+              adminStaffPhotosUnsub = null;
+            }
+          );
+        }
       }
 
       async function loadMoreAdminOverview() {
@@ -6547,6 +6683,7 @@
           state.viewMode = 'sheet';
           if (typeof pendingStaffPhoto === 'string') {
             uiStoreSet(getStaffPhotoKey(id), pendingStaffPhoto);
+            setLocalPhotoTs(getStaffPhotoTsKey(id), Date.now());
             syncStaffPhotoToCloud(id, pendingStaffPhoto);
           }
           pendingStaffPhoto = undefined;
@@ -6570,9 +6707,11 @@
             staff.otRate = otRate;
             if (pendingStaffPhoto === null) {
               uiStoreSet(getStaffPhotoKey(staff.id), '__removed__');
+              setLocalPhotoTs(getStaffPhotoTsKey(staff.id), Date.now());
               syncStaffPhotoToCloud(staff.id, '');
             } else if (typeof pendingStaffPhoto === 'string') {
               uiStoreSet(getStaffPhotoKey(staff.id), pendingStaffPhoto);
+              setLocalPhotoTs(getStaffPhotoTsKey(staff.id), Date.now());
               syncStaffPhotoToCloud(staff.id, pendingStaffPhoto);
             }
             pendingStaffPhoto = undefined;
@@ -7824,26 +7963,28 @@
           if (f) handlePhotoFileChosen(f);
         });
       });
-      document.getElementById('photoUseGoogleBtn').addEventListener('click', () => {
+      document.getElementById('photoUseGoogleBtn').addEventListener('click', async () => {
         uiStoreRemove(getAccountPhotoKey());
-        syncUserProfileToCloud();
+        setLocalPhotoTs(getAccountPhotoTsKey(), Date.now());
         closeSheet('photoActionBackdrop');
         syncAuthUI();
         render();
-        showToast('Using Google photo');
+        const synced = await syncUserProfileToCloud();
+        showToast(synced ? 'Using Google photo (synced)' : 'Using Google photo (local only)');
       });
-      document.getElementById('photoRemoveBtn').addEventListener('click', () => {
+      document.getElementById('photoRemoveBtn').addEventListener('click', async () => {
         if (photoTarget.kind === 'account') {
           if (authUser && authUser.photoURL) {
             uiStoreSet(getAccountPhotoKey(), '__removed__');
           } else {
             uiStoreRemove(getAccountPhotoKey());
           }
-          syncUserProfileToCloud();
+          setLocalPhotoTs(getAccountPhotoTsKey(), Date.now());
           closeSheet('photoActionBackdrop');
           syncAuthUI();
           render();
-          showToast('Photo removed');
+          const synced = await syncUserProfileToCloud();
+          showToast(synced ? 'Photo removed & synced' : 'Photo removed locally');
         } else {
           pendingStaffPhoto = null;
           syncModalAvatarUI(document.getElementById('modalName').value, null);
@@ -7923,7 +8064,7 @@
       }
       document.getElementById('photoCropCloseX').addEventListener('click', cancelPhotoCrop);
       document.getElementById('photoCropCancelBtn').addEventListener('click', cancelPhotoCrop);
-      document.getElementById('photoCropSaveBtn').addEventListener('click', () => {
+      document.getElementById('photoCropSaveBtn').addEventListener('click', async () => {
         if (!cropState.img) return;
         const size = 160;
         const out = document.createElement('canvas');
@@ -7945,15 +8086,27 @@
           small.getContext('2d').drawImage(out, 0, 0, 140, 140);
           dataUrl = small.toDataURL('image/jpeg', 0.55);
         }
+        if (dataUrl.length > 62000) {
+          const tiny = document.createElement('canvas');
+          tiny.width = 120;
+          tiny.height = 120;
+          tiny.getContext('2d').drawImage(out, 0, 0, 120, 120);
+          dataUrl = tiny.toDataURL('image/jpeg', 0.45);
+        }
         cancelPhotoCrop();
 
         if (photoTarget.kind === 'account') {
           if (uiStoreSet(getAccountPhotoKey(), dataUrl)) {
-            syncUserProfileToCloud();
+            setLocalPhotoTs(getAccountPhotoTsKey(), Date.now());
             haptic(12);
             syncAuthUI();
             render();
-            showToast('Profile photo updated & synced');
+            if (authUser && authUser.emailVerified) {
+              const synced = await syncUserProfileToCloud();
+              showToast(synced ? 'Profile photo updated & synced' : 'Saved on device — cloud sync failed, tap Retry');
+            } else {
+              showToast('Profile photo saved on device');
+            }
           }
         } else {
           pendingStaffPhoto = dataUrl;
