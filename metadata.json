@@ -1,5 +1,8 @@
 {
   "name": "26th-25th Shift & Attendance Tracker",
   "description": "Local browser register for 26th-25th cycle shift and attendance tracking with duty and OT salary calculation.",
-  "requestFramePermissions": []
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }
