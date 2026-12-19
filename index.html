@@ -2429,6 +2429,48 @@
       font-weight: 700;
       color: var(--ink);
     }
+    .profile-name-edit-btn {
+      width: 28px;
+      height: 28px;
+      min-height: 28px;
+      padding: 0;
+      border-radius: 50%;
+      border: 1px solid var(--rule);
+      background: var(--surface-elevated);
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .profile-name-edit-btn:hover {
+      color: var(--ink);
+      border-color: var(--purple-border);
+    }
+    .profile-name-editor {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      width: 100%;
+      max-width: 280px;
+      margin: 8px auto 2px;
+      text-align: left;
+    }
+    .profile-name-editor.is-open {
+      display: flex;
+    }
+    .profile-name-editor-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .profile-name-editor-row input {
+      flex: 1;
+      min-width: 0;
+      min-height: 38px;
+      padding: 6px 12px;
+      font-size: 0.875rem;
+    }
     .owner-badge {
       padding: 2px 8px;
       border-radius: var(--radius-pill);
@@ -2987,8 +3029,8 @@
             <p class="device-photo-note" data-i18n="photoPrivacyNote">Synced securely · Visible only to you and the owner</p>
           </div>
           <div class="field">
-            <label for="modalName" data-i18n="nameLabel">Name</label>
-            <input id="modalName" type="text" required placeholder="Enter staff name" autocomplete="name" />
+            <label for="modalName"><span data-i18n="nameLabel">Name</span> <span aria-hidden="true" style="color:var(--danger);">*</span></label>
+            <input id="modalName" type="text" required minlength="2" maxlength="100" placeholder="Enter staff name" autocomplete="name" />
             <div id="modalNameError" class="field-error" role="alert"></div>
           </div>
           <div class="form-row">
@@ -3239,7 +3281,20 @@
             </button>
             <div class="profile-name-row">
               <h3 id="profileSheetName" class="profile-name">Guest</h3>
+              <button type="button" id="profileEditNameBtn" class="profile-name-edit-btn" aria-label="Edit your name" title="Edit name" style="display:none;">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 20h9"></path>
+                  <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+                </svg>
+              </button>
               <span id="profileOwnerBadge" class="owner-badge" style="display:none;">Owner</span>
+            </div>
+            <div id="profileNameEditor" class="profile-name-editor" role="region" aria-label="Edit your name">
+              <div class="profile-name-editor-row">
+                <input id="profileNameInput" type="text" maxlength="100" placeholder="Your full name *" autocomplete="name" />
+                <button type="button" id="profileNameSaveBtn" class="btn-primary" style="min-height:38px;padding:6px 12px;font-size:0.8125rem;" data-i18n="save">Save</button>
+              </div>
+              <div id="profileNameError" class="field-error" role="alert"></div>
             </div>
             <div id="profileSheetEmail" class="profile-email">Not signed in</div>
             <p class="device-photo-note" style="margin-top:4px;" data-i18n="photoPrivacyNote">Synced securely · Visible only to you and the owner</p>
@@ -3648,6 +3703,9 @@
           onboardTitle: 'Start your attendance register',
           onboardSub: 'Enter your name to create your personal 2026–2040 attendance sheet, synced safely with your Google account.',
           yourName: 'Your Name',
+          nameRequiredErr: 'Please enter your name (at least 2 characters).',
+          nameSavedToast: 'Name saved',
+          addPhotoHint: 'Tap to add your profile photo',
           createMySheet: 'Create My Sheet',
           openAllStaff: 'Open All Staff Overview',
           ownerBadge: 'Owner',
@@ -3837,6 +3895,9 @@
           onboardTitle: 'अपना हाज़िरी रजिस्टर शुरू करें',
           onboardSub: 'अपना नाम डालकर अपनी 2026–2040 की शीट बनाएं, जो Google अकाउंट के साथ सुरक्षित सेव होगी।',
           yourName: 'आपका नाम',
+          nameRequiredErr: 'कृपया अपना नाम लिखें (कम से कम 2 अक्षर)।',
+          nameSavedToast: 'नाम सेव हो गया',
+          addPhotoHint: 'अपनी प्रोफ़ाइल फोटो जोड़ने के लिए टैप करें',
           createMySheet: 'मेरी शीट बनाएं',
           openAllStaff: 'सभी स्टाफ देखें',
           ownerBadge: 'मालिक',
@@ -4026,6 +4087,9 @@
           onboardTitle: 'अपणा हाजरी रजिस्टर चालू करो',
           onboardSub: 'अपणा नाम डाल कै 2026–2040 की शीट बनाओ, एकदम पक्की सेव।',
           yourName: 'थारा नाम',
+          nameRequiredErr: 'अपणा नाम ज़रूर लिखो (कम तै कम 2 अक्षर)।',
+          nameSavedToast: 'नाम सेव होग्या',
+          addPhotoHint: 'अपणी फोटो लावण खातर टैप करो',
           createMySheet: 'म्हारी शीट बनाओ',
           openAllStaff: 'सारा स्टाफ देखो',
           ownerBadge: 'मालिक',
@@ -4215,6 +4279,9 @@
           onboardTitle: 'आपणा हाज़री रजिस्टर शुरू करो',
           onboardSub: 'आपणा नां पा के 2026–2040 दी शीट बणाओ, Google नाल महफ़ूज़ सेव।',
           yourName: 'तुहाडा नां',
+          nameRequiredErr: 'किरपा करके आपणा नां लिखो (घट्टो-घट्ट 2 अक्खर)।',
+          nameSavedToast: 'नां सेव हो गया',
+          addPhotoHint: 'आपणी फोटो लावण लई टैप करो',
           createMySheet: 'मेरी शीट बणाओ',
           openAllStaff: 'सारा स्टाफ देखो',
           ownerBadge: 'मालिक',
@@ -4404,6 +4471,9 @@
           onboardTitle: 'आपणो हाजरी रजिस्टर शुरू करो',
           onboardSub: 'आपणो नाम डाल कै 2026–2040 री शीट बणाओ, Google सूं सुरक्षित सेव।',
           yourName: 'थांरो नाम',
+          nameRequiredErr: 'किरपा करकै आपणो नाम लिखो (कम सूं कम 2 अक्षर)।',
+          nameSavedToast: 'नाम सेव हो ग्यो',
+          addPhotoHint: 'आपणी फोटो लगावण सारू टैप करो',
           createMySheet: 'म्हारी शीट बणाओ',
           openAllStaff: 'सगळो स्टाफ देखो',
           ownerBadge: 'मालिक',
@@ -4587,6 +4657,8 @@
       let adminSortMode = 'salary'; // 'salary' | 'duty' | 'ot' | 'name'
       const adminProfileCache = new Map();
       const adminStaffPhotoCache = new Map();
+      const adminPhotoRetryAfter = new Map();
+      let adminPhotoPermWarned = false;
       const knownPhotoDocs = new Set();
       let lastSyncedProfileHash = '';
       const lastSyncedPhotoHash = new Map();
@@ -4723,6 +4795,22 @@
         }
       }
 
+      function getAccountNameKey() {
+        return `hajri_ui_name_acct_${authUser?.uid || 'guest'}`;
+      }
+      function isValidRequiredName(raw) {
+        const s = String(raw || '').trim();
+        return s.length >= 2 && s.length <= 100;
+      }
+      function getEffectiveDisplayName(userOverride) {
+        const user = userOverride || authUser;
+        const custom = String(uiStoreGet(getAccountNameKey(), '') || '').trim();
+        if (isValidRequiredName(custom)) return custom;
+        const active = getActiveStaff();
+        if (active && isValidRequiredName(active.name)) return active.name.trim();
+        if (user && isValidRequiredName(user.displayName)) return user.displayName.trim();
+        return '';
+      }
       function getAccountPhotoKey() {
         return `hajri_ui_photo_acct_${authUser?.uid || 'guest'}`;
       }
@@ -4769,7 +4857,7 @@
         const user = userOverride || authUser;
         if (!fbDb || !user || !user.emailVerified) return;
         const photoUrl = safePhotoForCloud(getAccountPhotoSrc());
-        const displayName = String(user.displayName || getActiveStaff()?.name || '').trim().slice(0, 100);
+        const displayName = getEffectiveDisplayName(user).slice(0, 100);
         const hash = JSON.stringify({ displayName, photoUrl });
         if (lastSyncedProfileHash === hash) return;
         const ref = doc(fbDb, 'user_profiles', user.uid);
@@ -4833,6 +4921,9 @@
           const profSnap = await getDoc(doc(fbDb, 'user_profiles', user.uid));
           if (profSnap.exists()) {
             const p = profSnap.data();
+            if (isValidRequiredName(p.displayName) && !uiStoreGet(getAccountNameKey(), '')) {
+              uiStoreSet(getAccountNameKey(), p.displayName.trim());
+            }
             if (p.photoUrl && typeof p.photoUrl === 'string' && p.photoUrl.startsWith('data:image/')) {
               const curLocal = uiStoreGet(getAccountPhotoKey(), '');
               if (!curLocal) {
@@ -4840,7 +4931,9 @@
               }
             }
           }
-        } catch {}
+        } catch (err) {
+          console.warn('Own profile load skipped:', err && err.message ? err.message : err);
+        }
         try {
           const q = query(collection(fbDb, 'staff_photos'), where('ownerUid', '==', user.uid), limit(50));
           const snap = await getDocs(q);
@@ -4855,37 +4948,68 @@
               }
             }
           });
-        } catch {}
+        } catch (err) {
+          console.warn('Own staff photos load skipped:', err && err.message ? err.message : err);
+        }
       }
-      async function hydrateAdminRemotePhotos(sheets) {
+      async function hydrateAdminRemotePhotos(sheets, forceRetry) {
         if (!fbDb || !isCurrentUserAdmin() || !Array.isArray(sheets) || !sheets.length) return;
+        const now = Date.now();
         let updated = false;
-        const missingUids = Array.from(new Set(sheets.map(s => s.ownerUid).filter(uid => uid && !adminProfileCache.has(uid))));
-        const missingDocs = sheets.filter(s => s.docId && !adminStaffPhotoCache.has(s.docId)).map(s => s.docId);
+        let permError = false;
+        const canFetch = key => forceRetry || ((adminPhotoRetryAfter.get(key) || 0) <= now);
+        const missingUids = Array.from(new Set(
+          sheets.map(s => s.ownerUid).filter(uid => uid && !adminProfileCache.has(uid) && canFetch(`u:${uid}`))
+        ));
+        const missingDocs = Array.from(new Set(
+          sheets.filter(s => s.docId && !adminStaffPhotoCache.has(s.docId) && canFetch(`p:${s.docId}`)).map(s => s.docId)
+        ));
+        if (!missingUids.length && !missingDocs.length) return;
         await Promise.all([
           ...missingUids.slice(0, 30).map(async uid => {
-            adminProfileCache.set(uid, { photoUrl: '', displayName: '' });
+            const key = `u:${uid}`;
             try {
+              adminPhotoRetryAfter.set(key, now + 15000);
               const snap = await getDoc(doc(fbDb, 'user_profiles', uid));
               if (snap.exists()) {
                 const d = snap.data();
-                adminProfileCache.set(uid, { photoUrl: d.photoUrl || '', displayName: d.displayName || '' });
-                if (d.photoUrl) updated = true;
+                const entry = { photoUrl: d.photoUrl || '', displayName: d.displayName || '' };
+                adminProfileCache.set(uid, entry);
+                adminPhotoRetryAfter.delete(key);
+                if (entry.photoUrl || entry.displayName) updated = true;
+              } else {
+                adminProfileCache.set(uid, { photoUrl: '', displayName: '' });
+                adminPhotoRetryAfter.delete(key);
               }
-            } catch {}
+            } catch (err) {
+              if (err && err.code === 'permission-denied') permError = true;
+              console.warn('Remote profile photo fetch failed:', uid, err && err.message ? err.message : err);
+            }
           }),
           ...missingDocs.slice(0, 30).map(async docId => {
-            adminStaffPhotoCache.set(docId, '');
+            const key = `p:${docId}`;
             try {
+              adminPhotoRetryAfter.set(key, now + 15000);
               const snap = await getDoc(doc(fbDb, 'staff_photos', docId));
               if (snap.exists()) {
                 const d = snap.data();
                 adminStaffPhotoCache.set(docId, d.photoUrl || '');
+                adminPhotoRetryAfter.delete(key);
                 if (d.photoUrl) updated = true;
+              } else {
+                adminStaffPhotoCache.set(docId, '');
+                adminPhotoRetryAfter.delete(key);
               }
-            } catch {}
+            } catch (err) {
+              if (err && err.code === 'permission-denied') permError = true;
+              console.warn('Remote staff photo fetch failed:', docId, err && err.message ? err.message : err);
+            }
           })
         ]);
+        if (permError && !adminPhotoPermWarned) {
+          adminPhotoPermWarned = true;
+          showToast('Publish firestore.rules in Firebase Console to load staff photos');
+        }
         if (updated && state.viewMode === 'overview') {
           render();
         }
@@ -4922,7 +5046,7 @@
         const toolsSyncNow = document.getElementById('toolsSyncNowBtn');
         const toolsSignOut = document.getElementById('toolsSignOutBtn');
         const activeStaff = getActiveStaff();
-        const displayName = authUser?.displayName || activeStaff?.name || authUser?.email || 'Guest';
+        const displayName = getEffectiveDisplayName() || authUser?.email || 'Guest';
         const initials = getInitials(displayName);
         const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
 
@@ -5275,6 +5399,8 @@
         adminRemoteSheets = [];
         adminProfileCache.clear();
         adminStaffPhotoCache.clear();
+        adminPhotoRetryAfter.clear();
+        adminPhotoPermWarned = false;
         adminSearchQuery = '';
       }
 
@@ -6161,20 +6287,29 @@
         document.body.dataset.view = 'onboarding';
         setupHeroObserver();
         syncChrome();
+        const prefillName = getEffectiveDisplayName();
+        const avatarSrc = getAccountPhotoSrc();
+        const avatarInit = getInitials(prefillName || authUser?.email || '?');
         root.innerHTML = `
           <section class="onboarding view-stage">
-            <div class="onboarding-illustration" aria-hidden="true">
-              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="4" y="3" width="16" height="18" rx="2"></rect>
-                <path d="M8 7h8M8 11h8M8 15h5"></path>
-              </svg>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:8px;">
+              <button type="button" id="obAvatarBtn" class="profile-avatar-btn is-sm" aria-label="${escapeHTML(t('addPhotoHint'))}">
+                <span class="profile-avatar-circle" id="obAvatarCircle">${renderAvatarMarkup(avatarSrc, avatarInit)}</span>
+                <span class="camera-badge" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                    <circle cx="12" cy="13" r="4"></circle>
+                  </svg>
+                </span>
+              </button>
+              <span class="device-photo-note">${escapeHTML(t('addPhotoHint'))}</span>
             </div>
             <h2>${escapeHTML(t('onboardTitle'))}</h2>
             <p>${escapeHTML(t('onboardSub'))}</p>
             <form id="onboardForm" class="form-stack" novalidate>
               <div class="field">
-                <label for="obName">${escapeHTML(t('yourName'))}</label>
-                <input id="obName" type="text" required placeholder="${escapeHTML(t('namePlaceholder'))}" autocomplete="name" />
+                <label for="obName">${escapeHTML(t('yourName'))} <span aria-hidden="true" style="color:var(--danger);">*</span></label>
+                <input id="obName" type="text" required minlength="2" maxlength="100" value="${escapeHTML(prefillName)}" placeholder="${escapeHTML(t('namePlaceholder'))}" autocomplete="name" />
                 <div id="obNameError" class="field-error" role="alert"></div>
               </div>
               <div class="form-row">
@@ -6199,6 +6334,9 @@
             </form>
           </section>
         `;
+        document.getElementById('obAvatarBtn')?.addEventListener('click', () => {
+          openPhotoActionSheet({ kind: 'account' });
+        });
         document.getElementById('obAdminOverviewBtn')?.addEventListener('click', () => {
           if (!isCurrentUserAdmin()) return;
           state.viewMode = 'overview';
@@ -6221,14 +6359,11 @@
           const otRate = Number(otRaw) || 0;
 
           let valid = true;
-          if (!name) {
+          if (!isValidRequiredName(name)) {
             nameInput.classList.add('is-invalid');
-            nameErr.textContent = 'Please enter your name.';
-            nameErr.classList.add('visible');
-            valid = false;
-          } else if (name.length > 100) {
-            nameInput.classList.add('is-invalid');
-            nameErr.textContent = 'Name must be 100 characters or fewer.';
+            nameErr.textContent = name.length > 100
+              ? 'Name must be 100 characters or fewer.'
+              : t('nameRequiredErr');
             nameErr.classList.add('visible');
             valid = false;
           } else {
@@ -6260,8 +6395,11 @@
           const id = 's_' + Date.now();
           state.staff.push({ id, name, dutyRate, otRate, records: {} });
           state.activeStaffId = id;
+          uiStoreSet(getAccountNameKey(), name);
           saveState();
+          syncUserProfileToCloud();
           haptic(15);
+          syncAuthUI();
           render();
           showToast('Profile created');
         });
@@ -6372,9 +6510,9 @@
         const otRate = Number(otRaw) || 0;
 
         let valid = true;
-        if (!name || name.length > 100) {
+        if (!isValidRequiredName(name)) {
           nameEl.classList.add('is-invalid');
-          nameErr.textContent = !name ? 'Please enter a staff name.' : 'Keep name under 100 characters.';
+          nameErr.textContent = name.length > 100 ? 'Keep name under 100 characters.' : t('nameRequiredErr');
           nameErr.classList.add('visible');
           valid = false;
         } else {
@@ -6439,7 +6577,9 @@
             }
             pendingStaffPhoto = undefined;
             closeSheet('profileModal');
+            if (!uiStoreGet(getAccountNameKey(), '')) uiStoreSet(getAccountNameKey(), name);
             saveState();
+            syncUserProfileToCloud();
             haptic(12);
             render();
             showToast('Updated profile', () => {
@@ -7364,10 +7504,12 @@
 
         const activeStaff = getActiveStaff();
         const signedIn = !!(authUser && authUser.emailVerified);
-        const displayName = authUser?.displayName || activeStaff?.name || 'Guest';
+        const displayName = getEffectiveDisplayName() || 'Guest';
         const initials = getInitials(displayName);
         if (avatarEl) avatarEl.innerHTML = renderAvatarMarkup(getAccountPhotoSrc(), initials);
         if (nameEl) nameEl.textContent = displayName === 'Guest' ? t('guestName') : displayName;
+        const editNameBtn = document.getElementById('profileEditNameBtn');
+        if (editNameBtn) editNameBtn.style.display = signedIn ? 'inline-flex' : 'none';
         if (ownerBadge) {
           ownerBadge.style.display = isCurrentUserAdmin() ? 'inline-flex' : 'none';
           ownerBadge.textContent = t('ownerBadge');
@@ -7504,6 +7646,44 @@
       });
       document.getElementById('profileAvatarBtn').addEventListener('click', () => {
         openPhotoActionSheet({ kind: 'account' });
+      });
+      document.getElementById('profileEditNameBtn')?.addEventListener('click', () => {
+        const editor = document.getElementById('profileNameEditor');
+        const inp = document.getElementById('profileNameInput');
+        const errEl = document.getElementById('profileNameError');
+        if (!editor || !inp) return;
+        const opening = !editor.classList.contains('is-open');
+        editor.classList.toggle('is-open', opening);
+        if (errEl) { errEl.textContent = ''; errEl.classList.remove('visible'); }
+        inp.classList.remove('is-invalid');
+        if (opening) {
+          inp.value = getEffectiveDisplayName();
+          inp.focus();
+        }
+      });
+      document.getElementById('profileNameSaveBtn')?.addEventListener('click', () => {
+        const editor = document.getElementById('profileNameEditor');
+        const inp = document.getElementById('profileNameInput');
+        const errEl = document.getElementById('profileNameError');
+        if (!inp) return;
+        const val = inp.value.trim();
+        if (!isValidRequiredName(val)) {
+          inp.classList.add('is-invalid');
+          if (errEl) {
+            errEl.textContent = val.length > 100 ? 'Keep name under 100 characters.' : t('nameRequiredErr');
+            errEl.classList.add('visible');
+          }
+          return;
+        }
+        inp.classList.remove('is-invalid');
+        if (errEl) { errEl.textContent = ''; errEl.classList.remove('visible'); }
+        uiStoreSet(getAccountNameKey(), val);
+        if (editor) editor.classList.remove('is-open');
+        syncUserProfileToCloud();
+        haptic(10);
+        syncAuthUI();
+        render();
+        showToast(t('nameSavedToast'));
       });
 
       /* Device-only Photo Action Sheet & Circular Cropper */
@@ -7757,7 +7937,14 @@
         const dx = (size - dw) / 2 + cropState.offX * ratio;
         const dy = (size - dh) / 2 + cropState.offY * ratio;
         ctx.drawImage(cropState.img, dx, dy, dw, dh);
-        const dataUrl = out.toDataURL('image/jpeg', 0.78);
+        let dataUrl = out.toDataURL('image/jpeg', 0.78);
+        if (dataUrl.length > 62000) {
+          const small = document.createElement('canvas');
+          small.width = 140;
+          small.height = 140;
+          small.getContext('2d').drawImage(out, 0, 0, 140, 140);
+          dataUrl = small.toDataURL('image/jpeg', 0.55);
+        }
         cancelPhotoCrop();
 
         if (photoTarget.kind === 'account') {
@@ -9343,11 +9530,18 @@
           const isOwnLocal = authUser && rs.ownerUid === authUser.uid
             ? state.staff.find(s => sanitizeStaffId(s.id) === rs.staffId)
             : null;
+          const prof = adminProfileCache.get(rs.ownerUid);
+          const ownerDisp = prof && prof.displayName ? prof.displayName.trim() : '';
+          const ownerLabel = isOwnLocal
+            ? 'Your Sheet (Synced)'
+            : (ownerDisp && ownerDisp.toLowerCase() !== String(rs.name || '').trim().toLowerCase()
+              ? `${ownerDisp} · ${rs.ownerEmail || 'Synced Staff'}`
+              : (rs.ownerEmail || 'Synced Staff'));
           merged.push({
             staff: isOwnLocal || rs,
             localId: isOwnLocal ? isOwnLocal.id : null,
             remoteStaff: isOwnLocal ? null : rs,
-            ownerLabel: isOwnLocal ? 'Your Sheet (Synced)' : (rs.ownerEmail || 'Synced Staff'),
+            ownerLabel,
             keyId: rs.docId
           });
         });
@@ -9387,11 +9581,17 @@
         const prevSelEnd = wasSearchFocused ? prevSearch.selectionEnd : null;
 
         const combined = buildAdminOverviewList();
+        const remoteToHydrate = combined.filter(item => item.remoteStaff).map(item => item.remoteStaff);
+        if (remoteToHydrate.length) {
+          hydrateAdminRemotePhotos(remoteToHydrate, false);
+        }
         const allRows = combined.map(item => {
           const t = calcCycleTotals(item.staff, state.activeYear, state.activeCycle);
           const todayRec = item.staff.records && item.staff.records[todayKey];
           const markedToday = !!(todayRec && (todayRec.a || todayRec.b || todayRec.c));
-          const photoSrc = item.localId ? getStaffPhotoSrc(item.staff) : getRemoteStaffPhotoSrc(item.remoteStaff);
+          const photoSrc = item.localId
+            ? (getStaffPhotoSrc(item.staff) || getAccountPhotoSrc())
+            : getRemoteStaffPhotoSrc(item.remoteStaff);
           return { ...item, ...t, markedToday, photoSrc };
         });
 
@@ -9666,6 +9866,18 @@
         }
         if (!staff) {
           renderOnboarding(root);
+          return;
+        }
+        if (!isValidRequiredName(staff.name)) {
+          renderSheet(root, staff, false);
+          openModal('rename');
+          const nameEl = document.getElementById('modalName');
+          const nameErr = document.getElementById('modalNameError');
+          if (nameEl && nameErr) {
+            nameEl.classList.add('is-invalid');
+            nameErr.textContent = t('nameRequiredErr');
+            nameErr.classList.add('visible');
+          }
           return;
         }
         renderSheet(root, staff, false);
