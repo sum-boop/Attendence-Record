@@ -2330,12 +2330,14 @@
       padding: 0 18px calc(20px + var(--safe-bottom));
     }
     .profile-banner {
-      height: 82px;
+      height: 88px;
       background:
         radial-gradient(80% 80% at 100% 0%, rgba(185, 166, 255, 0.35), transparent 64%),
         linear-gradient(160deg, #2B1670 0%, #4A25B8 55%, #6C3FE0 100%);
       position: relative;
       flex-shrink: 0;
+      border-top-left-radius: inherit;
+      border-top-right-radius: inherit;
     }
     .profile-banner-close {
       position: absolute;
@@ -2482,6 +2484,67 @@
       font-size: 0.75rem;
       color: var(--muted);
       margin-top: 1px;
+      white-space: normal;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+    #profileBackupBtn {
+      white-space: normal;
+    }
+    #profileBackupBtn .profile-row-chev {
+      flex-shrink: 0;
+      margin-left: 8px;
+      color: var(--muted);
+      font-size: 1.25rem;
+      line-height: 1;
+    }
+    .lang-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .lang-pill-btn {
+      min-height: 40px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--rule-strong);
+      background: var(--surface);
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 1px;
+      text-align: left;
+      cursor: pointer;
+      transition: all var(--dur-fast) var(--ease-out);
+      white-space: normal;
+      line-height: 1.2;
+    }
+    .lang-pill-btn .lang-main {
+      font-size: 0.8125rem;
+      font-weight: 700;
+    }
+    .lang-pill-btn .lang-sub {
+      font-size: 0.65rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .lang-pill-btn.is-active {
+      background: var(--purple-soft);
+      border-color: var(--purple-border);
+      color: var(--purple-300);
+    }
+    .lang-pill-btn.is-active .lang-sub {
+      color: var(--purple-300);
+      opacity: 0.85;
+    }
+    .lang-pill-btn:first-child {
+      grid-column: span 2;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
     }
     .toggle-pill {
       position: relative;
@@ -2816,8 +2879,8 @@
     <header class="topbar">
       <div class="topbar-inner">
         <div class="brand-lockup">
-          <h1 class="masthead-title">Hajri Register</h1>
-          <p class="masthead-sub hindi-text">हाज़िरी और शिफ्ट रजिस्टर</p>
+          <h1 class="masthead-title" data-i18n="appName">Hajri Register</h1>
+          <p class="masthead-sub" data-i18n="appTagline">26th–25th Shift &amp; Attendance Tracker</p>
         </div>
         <div class="topbar-actions">
           <button id="themeToggle" class="theme-switch" type="button" role="switch" aria-checked="true" aria-label="Toggle theme (Dark / Light)">
@@ -2838,14 +2901,14 @@
       </div>
       <div class="topbar-select-bar" id="topbarSelectBar">
         <span class="select-bar-title" id="selectModeTitle">0 days selected</span>
-        <button type="button" id="exitSelectModeBtn" class="btn-quiet" style="min-height:38px;">✕ Cancel</button>
+        <button type="button" id="exitSelectModeBtn" class="btn-quiet" style="min-height:38px;" data-i18n="cancelX">✕ Cancel</button>
       </div>
       <button type="button" id="stickySummaryBar" class="sticky-summary-bar" aria-label="Scroll back to cycle summary">
         <strong id="stickySalary">₹0</strong>
         <span aria-hidden="true">&middot;</span>
-        <span>Duty <span id="stickyDuty">0</span></span>
+        <span><span data-i18n="dutyWord">Duty</span> <span id="stickyDuty">0</span></span>
         <span aria-hidden="true">&middot;</span>
-        <span>OT <span id="stickyOt">0</span></span>
+        <span><span data-i18n="otWord">OT</span> <span id="stickyOt">0</span></span>
       </button>
     </header>
 
@@ -2857,19 +2920,19 @@
     <div id="normalActionRow" style="display:flex;align-items:center;gap:6px;width:100%;">
       <button type="button" id="markTodayBtn" class="btn-primary action-main-btn">
         <span class="action-btn-title" id="markTodayLabel">Mark Today</span>
-        <span class="action-btn-sub hindi-text" id="markTodaySub">आज की हाज़िरी</span>
+        <span class="action-btn-sub" id="markTodaySub">Log today's shift</span>
       </button>
       <button type="button" id="enterSelectModeBtn" class="action-sec-btn">
-        <span class="action-btn-title">Select Days</span>
-        <span class="action-btn-sub hindi-text">कई दिन चुनें</span>
+        <span class="action-btn-title" data-i18n="selectDays">Select Days</span>
+        <span class="action-btn-sub" data-i18n="selectDaysSub">Edit multiple days</span>
       </button>
     </div>
     <div id="batchActionRow" class="batch-bar-grid" style="display:none;">
-      <button type="button" class="batch-btn" data-batch-preset="0">Off</button>
-      <button type="button" class="batch-btn btn-primary" data-batch-preset="1">Duty</button>
-      <button type="button" class="batch-btn" data-batch-preset="2">Duty + 1 OT</button>
-      <button type="button" class="batch-btn" data-batch-preset="3">Duty + 2 OT</button>
-      <button type="button" class="batch-btn" id="batchCustomBtn">Custom shifts</button>
+      <button type="button" class="batch-btn" data-batch-preset="0" data-i18n="off">Off</button>
+      <button type="button" class="batch-btn btn-primary" data-batch-preset="1" data-i18n="dutyWord">Duty</button>
+      <button type="button" class="batch-btn" data-batch-preset="2" data-i18n="dutyPlus1Ot">Duty + 1 OT</button>
+      <button type="button" class="batch-btn" data-batch-preset="3" data-i18n="dutyPlus2Ot">Duty + 2 OT</button>
+      <button type="button" class="batch-btn" id="batchCustomBtn" data-i18n="customShifts">Custom shifts</button>
     </div>
   </div>
 
@@ -2881,7 +2944,7 @@
           <rect x="3" y="4" width="18" height="18" rx="3"></rect>
           <path d="M16 2v4M8 2v4M3 10h18M9 15l2 2 4-4"></path>
         </svg>
-        <span>Staff Sheet</span>
+        <span data-i18n="navSheet">Staff Sheet</span>
       </button>
       <button type="button" class="nav-tab" id="navOverviewTab" data-nav="overview" aria-label="All Staff Overview" style="display:none;">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -2889,14 +2952,14 @@
           <circle cx="9" cy="7" r="4"></circle>
           <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path>
         </svg>
-        <span>Overview</span>
+        <span data-i18n="navOverview">Overview</span>
       </button>
       <button type="button" class="nav-tab" data-nav="tools" aria-label="Backup and Tools">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 3v12m0 0-4-4m4 4 4-4"></path>
           <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path>
         </svg>
-        <span>Backup</span>
+        <span data-i18n="navBackup">Backup</span>
       </button>
     </div>
   </nav>
@@ -2921,32 +2984,32 @@
                 </svg>
               </span>
             </button>
-            <p class="device-photo-note">Synced securely · Visible only to you and the owner</p>
+            <p class="device-photo-note" data-i18n="photoPrivacyNote">Synced securely · Visible only to you and the owner</p>
           </div>
           <div class="field">
-            <label for="modalName">Name</label>
+            <label for="modalName" data-i18n="nameLabel">Name</label>
             <input id="modalName" type="text" required placeholder="Enter staff name" autocomplete="name" />
             <div id="modalNameError" class="field-error" role="alert"></div>
           </div>
           <div class="form-row">
             <div class="field">
-              <label for="modalDutyRate">Duty Rate (₹)</label>
+              <label for="modalDutyRate" data-i18n="dutyRateLabel">Duty Rate (₹)</label>
               <input id="modalDutyRate" type="number" inputmode="numeric" min="0" step="1" value="690" required />
               <div id="modalDutyError" class="field-error" role="alert"></div>
             </div>
             <div class="field">
-              <label for="modalOtRate">OT Rate (₹)</label>
+              <label for="modalOtRate" data-i18n="otRateLabel">OT Rate (₹)</label>
               <input id="modalOtRate" type="number" inputmode="numeric" min="0" step="1" value="690" required />
               <div id="modalOtError" class="field-error" role="alert"></div>
             </div>
           </div>
           <div id="modalDeleteZone" style="display:none;margin-top:var(--sp-2);padding-top:var(--sp-2);border-top:1px solid var(--rule);">
-            <button id="modalDeleteBtn" type="button" class="btn-danger" style="width:100%;">Delete Staff Profile</button>
+            <button id="modalDeleteBtn" type="button" class="btn-danger" style="width:100%;" data-i18n="deleteStaffBtn">Delete Staff Profile</button>
           </div>
         </div>
         <div class="sheet-footer" id="profileSheetFooter">
-          <button id="modalCancel" type="button">Cancel</button>
-          <button type="submit" class="btn-primary">Save</button>
+          <button id="modalCancel" type="button" data-i18n="cancel">Cancel</button>
+          <button type="submit" class="btn-primary" data-i18n="save">Save</button>
         </div>
       </form>
     </div>
@@ -2962,68 +3025,68 @@
           <div id="daySheetSub" class="day-name-sub">Day</div>
         </div>
         <div class="day-sheet-nav">
-          <button id="dsPrevDayBtn" type="button" class="day-nav-btn" aria-label="Previous day">&lsaquo; Prev</button>
-          <button id="dsNextDayBtn" type="button" class="day-nav-btn" aria-label="Next day">Next &rsaquo;</button>
+          <button id="dsPrevDayBtn" type="button" class="day-nav-btn" aria-label="Previous day" data-i18n="prevDay">&lsaquo; Prev</button>
+          <button id="dsNextDayBtn" type="button" class="day-nav-btn" aria-label="Next day" data-i18n="nextDay">Next &rsaquo;</button>
           <button id="daySheetCloseX" type="button" class="btn-quiet" aria-label="Close">✕</button>
         </div>
       </div>
       <div class="sheet-body form-stack">
         <div>
-          <div class="field" style="margin-bottom:6px;"><label>Shifts (A / B / C)</label></div>
+          <div class="field" style="margin-bottom:6px;"><label data-i18n="shiftsLabel">Shifts (A / B / C)</label></div>
           <div class="seg-grid-3">
             <button type="button" class="seg-btn" id="dsShiftA" data-ds-shift="a">
-              <span class="mono">Shift A</span>
-              <span class="seg-sub">Morning</span>
+              <span class="mono" data-i18n="shiftA">Shift A</span>
+              <span class="seg-sub" data-i18n="morning">Morning</span>
             </button>
             <button type="button" class="seg-btn" id="dsShiftB" data-ds-shift="b">
-              <span class="mono">Shift B</span>
-              <span class="seg-sub">Evening</span>
+              <span class="mono" data-i18n="shiftB">Shift B</span>
+              <span class="seg-sub" data-i18n="evening">Evening</span>
             </button>
             <button type="button" class="seg-btn" id="dsShiftC" data-ds-shift="c">
-              <span class="mono">Shift C</span>
-              <span class="seg-sub">Night</span>
+              <span class="mono" data-i18n="shiftC">Shift C</span>
+              <span class="seg-sub" data-i18n="night">Night</span>
             </button>
           </div>
         </div>
         <div>
-          <div class="field" style="margin-bottom:6px;"><label>Quick Duty &amp; OT Presets</label></div>
+          <div class="field" style="margin-bottom:6px;"><label data-i18n="quickPresets">Quick Duty &amp; OT Presets</label></div>
           <div class="seg-grid-2">
             <button type="button" class="seg-btn is-accent" data-ds-preset="0">
-              <span>Off (0)</span>
-              <span class="seg-sub">0 Duty · 0 OT</span>
+              <span data-i18n="offPreset">Off (0)</span>
+              <span class="seg-sub" data-i18n="offPresetSub">0 Duty · 0 OT</span>
             </button>
             <button type="button" class="seg-btn" data-ds-preset="1">
-              <span>1 Duty (A)</span>
-              <span class="seg-sub">1 Duty · 0 OT</span>
+              <span data-i18n="oneDutyPreset">1 Duty (A)</span>
+              <span class="seg-sub" data-i18n="oneDutyPresetSub">1 Duty · 0 OT</span>
             </button>
             <button type="button" class="seg-btn" data-ds-preset="2">
-              <span>Duty + 1 OT</span>
-              <span class="seg-sub">Shifts A + B</span>
+              <span data-i18n="dutyPlus1Ot">Duty + 1 OT</span>
+              <span class="seg-sub" data-i18n="shiftsAB">Shifts A + B</span>
             </button>
             <button type="button" class="seg-btn" data-ds-preset="3">
-              <span>Duty + 2 OT</span>
-              <span class="seg-sub">Shifts A + B + C</span>
+              <span data-i18n="dutyPlus2Ot">Duty + 2 OT</span>
+              <span class="seg-sub" data-i18n="shiftsABC">Shifts A + B + C</span>
             </button>
           </div>
         </div>
         <div class="hero-metrics" style="background:var(--surface);padding:12px;border-radius:var(--radius-md);border:1px solid var(--rule);grid-template-columns:1fr 1fr;">
           <div class="hero-metric">
-            <span class="hero-metric-label">Duty</span>
+            <span class="hero-metric-label" data-i18n="dutyWord">Duty</span>
             <span class="hero-metric-val" id="dsDutyVal">0</span>
           </div>
           <div class="hero-metric">
-            <span class="hero-metric-label">OT</span>
+            <span class="hero-metric-label" data-i18n="otWord">OT</span>
             <span class="hero-metric-val" id="dsOtVal">0</span>
           </div>
         </div>
         <div class="field">
-          <label for="dsNoteInput">Note</label>
+          <label for="dsNoteInput" data-i18n="noteLabel">Note</label>
           <input id="dsNoteInput" type="text" placeholder="Add shift remark or note..." />
         </div>
       </div>
       <div class="sheet-footer" id="daySheetFooter">
-        <button id="dsClearBtn" type="button" class="btn-quiet">Clear Day</button>
-        <button id="dsDoneBtn" type="button" class="btn-primary">Done</button>
+        <button id="dsClearBtn" type="button" class="btn-quiet" data-i18n="clearDay">Clear Day</button>
+        <button id="dsDoneBtn" type="button" class="btn-primary" data-i18n="done">Done</button>
       </div>
     </div>
   </div>
@@ -3033,36 +3096,36 @@
     <div class="sheet" id="toolsSheet">
       <div class="sheet-drag-zone" data-drag-close="toolsSheetBackdrop"><span class="sheet-handle"></span></div>
       <div class="sheet-header">
-        <h3 id="toolsSheetTitle" class="sheet-title">Backup &amp; Register Tools</h3>
+        <h3 id="toolsSheetTitle" class="sheet-title" data-i18n="toolsTitle">Backup &amp; Register Tools</h3>
         <button id="toolsSheetCloseX" type="button" class="btn-quiet" aria-label="Close">✕</button>
       </div>
       <div class="sheet-body form-stack">
         <div class="tools-account-box" id="toolsAccountBox">
-          <div class="tools-account-label">Cloud Sync / Google Account</div>
+          <div class="tools-account-label" data-i18n="toolsCloudLabel">Cloud Sync / Google Account</div>
           <div class="tools-account-email" id="toolsAccountEmail">Local only (Sign in to sync your attendance)</div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" id="toolsSignInBtn" class="btn-primary" style="flex:1;">Sign In with Google</button>
-            <button type="button" id="toolsSyncNowBtn" style="flex:1;display:none;">Sync Now</button>
-            <button type="button" id="toolsSignOutBtn" class="btn-quiet" style="display:none;">Sign Out</button>
+            <button type="button" id="toolsSignInBtn" class="btn-primary" style="flex:1;" data-i18n="signInGoogle">Sign In with Google</button>
+            <button type="button" id="toolsSyncNowBtn" style="flex:1;display:none;" data-i18n="syncNow">Sync Now</button>
+            <button type="button" id="toolsSignOutBtn" class="btn-quiet" style="display:none;" data-i18n="signOut">Sign Out</button>
           </div>
         </div>
-        <div class="tools-section-label">Export &amp; Backup</div>
+        <div class="tools-section-label" data-i18n="exportBackupSection">Export &amp; Backup</div>
         <div class="tools-grid-2">
-          <button type="button" id="sheetExportCsvBtn">Export CSV</button>
-          <button type="button" id="sheetExportJsonBtn">Full Backup (.json)</button>
+          <button type="button" id="sheetExportCsvBtn" data-i18n="exportCsv">Export CSV</button>
+          <button type="button" id="sheetExportJsonBtn" data-i18n="exportJson">Full Backup (.json)</button>
         </div>
-        <button type="button" id="sheetRestoreJsonBtn">Restore from Backup (.json)</button>
+        <button type="button" id="sheetRestoreJsonBtn" data-i18n="restoreJson">Restore from Backup (.json)</button>
         <input type="file" id="restoreJsonInput" accept="application/json,.json" hidden />
-        <button type="button" id="sheetExportGSheetBtn" class="btn-primary">Backup to Google Sheets</button>
+        <button type="button" id="sheetExportGSheetBtn" class="btn-primary" data-i18n="backupGSheet">Backup to Google Sheets</button>
         <div id="toolsGSheetLinkRow" class="gsheet-link-row">
-          <span>Connected Google Sheet ready</span>
-          <a id="toolsOpenGSheetLink" class="gsheet-open-link" href="#" target="_blank" rel="noopener noreferrer">Open Sheet ↗</a>
+          <span data-i18n="gsheetReady">Connected Google Sheet ready</span>
+          <a id="toolsOpenGSheetLink" class="gsheet-open-link" href="#" target="_blank" rel="noopener noreferrer" data-i18n="openSheet">Open Sheet ↗</a>
         </div>
-        <div class="tools-section-label">Danger Zone</div>
-        <button type="button" id="sheetResetBtn" class="btn-danger">Reset All Records</button>
+        <div class="tools-section-label" data-i18n="dangerZone">Danger Zone</div>
+        <button type="button" id="sheetResetBtn" class="btn-danger" data-i18n="resetAllBtn">Reset All Records</button>
       </div>
       <div class="sheet-footer">
-        <button id="toolsSheetCloseBtn" type="button">Close</button>
+        <button id="toolsSheetCloseBtn" type="button" data-i18n="close">Close</button>
       </div>
     </div>
   </div>
@@ -3072,7 +3135,7 @@
     <div class="sheet" id="cyclePickerSheet">
       <div class="sheet-drag-zone" data-drag-close="cyclePickerBackdrop"><span class="sheet-handle"></span></div>
       <div class="sheet-header">
-        <h3 id="cyclePickerTitle" class="sheet-title">Pick Cycle</h3>
+        <h3 id="cyclePickerTitle" class="sheet-title" data-i18n="pickCycleTitle">Pick Cycle</h3>
         <button id="cyclePickerCloseX" type="button" class="btn-quiet" aria-label="Close">✕</button>
       </div>
       <div class="sheet-body">
@@ -3082,7 +3145,7 @@
             <span id="cpYearLabel" class="picker-year-val">2026</span>
             <button type="button" id="cpNextYearBtn" class="cycle-step-btn" aria-label="Next year">&rsaquo;</button>
           </div>
-          <button type="button" id="cpTodayBtn" class="cycle-today-chip">Today</button>
+          <button type="button" id="cpTodayBtn" class="cycle-today-chip" data-i18n="todayWord">Today</button>
         </div>
         <div id="cyclePickerGrid" class="cycle-picker-grid"></div>
       </div>
@@ -3094,14 +3157,14 @@
     <div class="sheet" id="cycleActionsSheet">
       <div class="sheet-drag-zone" data-drag-close="cycleActionsBackdrop"><span class="sheet-handle"></span></div>
       <div class="sheet-header">
-        <h3 id="cycleActionsTitle" class="sheet-title">Cycle Actions</h3>
+        <h3 id="cycleActionsTitle" class="sheet-title" data-i18n="cycleActionsTitle">Cycle Actions</h3>
         <button id="cycleActionsCloseX" type="button" class="btn-quiet" aria-label="Close">✕</button>
       </div>
       <div class="sheet-body form-stack">
-        <button type="button" id="markShiftABtn" class="btn-primary">Mark Standard Shift A</button>
-        <button type="button" id="copyPrevBtn">Copy Prev Cycle</button>
-        <button type="button" id="shareCycleSummaryBtn">Share cycle summary</button>
-        <button type="button" id="clearCycleBtn" class="btn-danger">Clear Cycle</button>
+        <button type="button" id="markShiftABtn" class="btn-primary" data-i18n="markStdShiftA">Mark Standard Shift A</button>
+        <button type="button" id="copyPrevBtn" data-i18n="copyPrevCycle">Copy Prev Cycle</button>
+        <button type="button" id="shareCycleSummaryBtn" data-i18n="shareSummary">Share cycle summary</button>
+        <button type="button" id="clearCycleBtn" class="btn-danger" data-i18n="clearCycle">Clear Cycle</button>
       </div>
     </div>
   </div>
@@ -3111,28 +3174,28 @@
     <div class="sheet" id="customShiftsSheet">
       <div class="sheet-drag-zone" data-drag-close="customShiftsBackdrop"><span class="sheet-handle"></span></div>
       <div class="sheet-header">
-        <h3 id="customShiftsTitle" class="sheet-title">Custom Shifts</h3>
+        <h3 id="customShiftsTitle" class="sheet-title" data-i18n="customShiftsTitle">Custom Shifts</h3>
         <button id="customShiftsCloseX" type="button" class="btn-quiet" aria-label="Close">✕</button>
       </div>
       <div class="sheet-body form-stack">
         <div class="seg-grid-3">
           <button type="button" class="seg-btn" id="csShiftA" data-cs-shift="a">
-            <span class="mono">Shift A</span>
-            <span class="seg-sub">Morning</span>
+            <span class="mono" data-i18n="shiftA">Shift A</span>
+            <span class="seg-sub" data-i18n="morning">Morning</span>
           </button>
           <button type="button" class="seg-btn" id="csShiftB" data-cs-shift="b">
-            <span class="mono">Shift B</span>
-            <span class="seg-sub">Evening</span>
+            <span class="mono" data-i18n="shiftB">Shift B</span>
+            <span class="seg-sub" data-i18n="evening">Evening</span>
           </button>
           <button type="button" class="seg-btn" id="csShiftC" data-cs-shift="c">
-            <span class="mono">Shift C</span>
-            <span class="seg-sub">Night</span>
+            <span class="mono" data-i18n="shiftC">Shift C</span>
+            <span class="seg-sub" data-i18n="night">Night</span>
           </button>
         </div>
       </div>
       <div class="sheet-footer">
-        <button id="csCancelBtn" type="button">Cancel</button>
-        <button id="csApplyBtn" type="button" class="btn-primary">Apply</button>
+        <button id="csCancelBtn" type="button" data-i18n="cancel">Cancel</button>
+        <button id="csApplyBtn" type="button" class="btn-primary" data-i18n="apply">Apply</button>
       </div>
     </div>
   </div>
@@ -3142,15 +3205,15 @@
     <div class="sheet" id="confirmSheet">
       <div class="sheet-drag-zone" data-drag-close="confirmSheetBackdrop"><span class="sheet-handle"></span></div>
       <div class="sheet-header">
-        <h3 id="confirmTitle" class="sheet-title">Confirm Action</h3>
+        <h3 id="confirmTitle" class="sheet-title" data-i18n="confirmTitle">Confirm Action</h3>
         <button id="confirmCloseX" type="button" class="btn-quiet" aria-label="Close">✕</button>
       </div>
       <div class="sheet-body">
         <p id="confirmMessage" style="margin:0;color:var(--muted);"></p>
       </div>
       <div class="sheet-footer">
-        <button id="confirmCancelBtn" type="button">Cancel</button>
-        <button id="confirmProceedBtn" type="button" class="btn-danger">Confirm</button>
+        <button id="confirmCancelBtn" type="button" data-i18n="cancel">Cancel</button>
+        <button id="confirmProceedBtn" type="button" class="btn-danger" data-i18n="confirm">Confirm</button>
       </div>
     </div>
   </div>
@@ -3179,34 +3242,62 @@
               <span id="profileOwnerBadge" class="owner-badge" style="display:none;">Owner</span>
             </div>
             <div id="profileSheetEmail" class="profile-email">Not signed in</div>
-            <p class="device-photo-note" style="margin-top:4px;">Synced securely · Visible only to you and the owner</p>
+            <p class="device-photo-note" style="margin-top:4px;" data-i18n="photoPrivacyNote">Synced securely · Visible only to you and the owner</p>
           </div>
 
           <div class="profile-rows">
             <div id="profileSignInWrap" style="display:none;">
-              <button type="button" id="profileSignInBtn" class="btn-primary" style="width:100%;">Sign In with Google</button>
+              <button type="button" id="profileSignInBtn" class="btn-primary" style="width:100%;" data-i18n="signInGoogle">Sign In with Google</button>
             </div>
             <div class="profile-row" id="profileSyncRow">
               <div class="profile-row-info">
-                <div class="profile-row-title">Cloud Sync</div>
+                <div class="profile-row-title" data-i18n="cloudSync">Cloud Sync</div>
                 <div class="profile-row-sub" id="profileSyncSub">Local only</div>
               </div>
-              <button type="button" id="profileSyncRetryBtn" style="min-height:36px;padding:6px 12px;font-size:0.75rem;display:none;">Retry</button>
+              <button type="button" id="profileSyncRetryBtn" style="min-height:36px;padding:6px 12px;font-size:0.75rem;display:none;" data-i18n="retry">Retry</button>
+            </div>
+            <div class="profile-row is-stacked" id="profileLangRow">
+              <div class="profile-row-info">
+                <div class="profile-row-title" data-i18n="languageTitle">Language</div>
+                <div class="profile-row-sub" id="profileLangSub">English (Default)</div>
+              </div>
+              <div class="lang-picker-grid" id="profileLangGrid" role="radiogroup" aria-label="Choose app language">
+                <button type="button" class="lang-pill-btn is-active" data-lang-choice="en" role="radio" aria-checked="true">
+                  <span class="lang-main">English</span>
+                  <span class="lang-sub">Default</span>
+                </button>
+                <button type="button" class="lang-pill-btn" data-lang-choice="hi" role="radio" aria-checked="false">
+                  <span class="lang-main">हिन्दी</span>
+                  <span class="lang-sub">Hindi</span>
+                </button>
+                <button type="button" class="lang-pill-btn" data-lang-choice="hr" role="radio" aria-checked="false">
+                  <span class="lang-main">हरियाणवी</span>
+                  <span class="lang-sub">हिन्दी लिपि</span>
+                </button>
+                <button type="button" class="lang-pill-btn" data-lang-choice="pa" role="radio" aria-checked="false">
+                  <span class="lang-main">पंजाबी</span>
+                  <span class="lang-sub">हिन्दी लिपि</span>
+                </button>
+                <button type="button" class="lang-pill-btn" data-lang-choice="raj" role="radio" aria-checked="false">
+                  <span class="lang-main">राजस्थानी</span>
+                  <span class="lang-sub">हिन्दी लिपि</span>
+                </button>
+              </div>
             </div>
             <div class="profile-row is-stacked">
               <div class="profile-row-info">
-                <div class="profile-row-title">Daily reminder</div>
-                <div class="profile-row-sub">Daily phone calendar alert</div>
+                <div class="profile-row-title" data-i18n="dailyReminder">Daily reminder</div>
+                <div class="profile-row-sub" data-i18n="dailyReminderSub">Daily phone calendar alert</div>
               </div>
               <div class="profile-reminder-actions">
                 <input type="time" id="profileReminderTime" value="20:00" aria-label="Daily reminder time" />
-                <button type="button" id="profileReminderIcsBtn" style="min-height:36px;padding:6px 12px;font-size:0.75rem;">Add to calendar</button>
+                <button type="button" id="profileReminderIcsBtn" style="min-height:36px;padding:6px 12px;font-size:0.75rem;" data-i18n="addToCalendar">Add to calendar</button>
               </div>
             </div>
             <div class="profile-row">
               <div class="profile-row-info">
-                <div class="profile-row-title">Celebrations &amp; insights</div>
-                <div class="profile-row-sub">Streaks, milestones &amp; cycle pace</div>
+                <div class="profile-row-title" data-i18n="celebrationsTitle">Celebrations &amp; insights</div>
+                <div class="profile-row-sub" data-i18n="celebrationsSub">Streaks, milestones &amp; cycle pace</div>
               </div>
               <button type="button" id="profileFunToggle" class="toggle-pill is-on" role="switch" aria-checked="true" aria-label="Celebrations and insights">
                 <span class="toggle-knob"></span>
@@ -3214,19 +3305,19 @@
             </div>
             <div class="profile-row">
               <div class="profile-row-info">
-                <div class="profile-row-title">Theme</div>
+                <div class="profile-row-title" data-i18n="themeTitle">Theme</div>
                 <div class="profile-row-sub" id="profileThemeSub">Dark</div>
               </div>
-              <button type="button" id="profileThemeBtn" style="min-height:36px;padding:6px 12px;font-size:0.75rem;">Switch</button>
+              <button type="button" id="profileThemeBtn" style="min-height:36px;padding:6px 12px;font-size:0.75rem;" data-i18n="switchBtn">Switch</button>
             </div>
             <button type="button" id="profileBackupBtn" class="profile-row" style="width:100%;border-radius:var(--radius-md);justify-content:space-between;text-align:left;">
               <span class="profile-row-info">
-                <span class="profile-row-title" style="display:block;">Backup &amp; Export</span>
-                <span class="profile-row-sub" style="display:block;">CSV, JSON backup/restore, Google Sheets &amp; reset</span>
+                <span class="profile-row-title" style="display:block;" data-i18n="backupExport">Backup &amp; Export</span>
+                <span class="profile-row-sub" style="display:block;" data-i18n="backupExportSub">CSV, JSON backup/restore, Google Sheets &amp; reset</span>
               </span>
-              <span aria-hidden="true" style="color:var(--muted);font-size:1.1rem;">&rsaquo;</span>
+              <span class="profile-row-chev" aria-hidden="true">&rsaquo;</span>
             </button>
-            <button type="button" id="profileSignOutBtn" class="btn-danger" style="width:100%;display:none;">Sign Out</button>
+            <button type="button" id="profileSignOutBtn" class="btn-danger" style="width:100%;display:none;" data-i18n="signOut">Sign Out</button>
           </div>
         </div>
       </div>
@@ -3238,15 +3329,15 @@
     <div class="sheet" id="photoActionSheet">
       <div class="sheet-drag-zone" data-drag-close="photoActionBackdrop"><span class="sheet-handle"></span></div>
       <div class="sheet-header">
-        <h3 id="photoActionTitle" class="sheet-title">Profile Photo</h3>
+        <h3 id="photoActionTitle" class="sheet-title" data-i18n="photoTitle">Profile Photo</h3>
         <button id="photoActionCloseX" type="button" class="btn-quiet" aria-label="Close">✕</button>
       </div>
       <div class="sheet-body form-stack">
-        <button type="button" id="photoTakeBtn" class="btn-primary">Take photo</button>
-        <button type="button" id="photoGalleryBtn">Choose from gallery</button>
-        <button type="button" id="photoUseGoogleBtn" style="display:none;">Use Google photo</button>
-        <button type="button" id="photoRemoveBtn" class="btn-danger" style="display:none;">Remove photo</button>
-        <p class="device-photo-note">Synced securely · Visible only to you and the owner</p>
+        <button type="button" id="photoTakeBtn" class="btn-primary" data-i18n="takePhoto">Take photo</button>
+        <button type="button" id="photoGalleryBtn" data-i18n="chooseGallery">Choose from gallery</button>
+        <button type="button" id="photoUseGoogleBtn" style="display:none;" data-i18n="useGooglePhoto">Use Google photo</button>
+        <button type="button" id="photoRemoveBtn" class="btn-danger" style="display:none;" data-i18n="removePhoto">Remove photo</button>
+        <p class="device-photo-note" data-i18n="photoPrivacyNote">Synced securely · Visible only to you and the owner</p>
         <input type="file" id="photoCameraInput" accept="image/*" capture="user" hidden />
         <input type="file" id="photoGalleryInput" accept="image/*" hidden />
       </div>
@@ -3258,7 +3349,7 @@
     <div class="sheet" id="photoCropSheet">
       <div class="sheet-drag-zone" data-drag-close="photoCropBackdrop"><span class="sheet-handle"></span></div>
       <div class="sheet-header">
-        <h3 id="photoCropTitle" class="sheet-title">Adjust photo</h3>
+        <h3 id="photoCropTitle" class="sheet-title" data-i18n="adjustPhoto">Adjust photo</h3>
         <button id="photoCropCloseX" type="button" class="btn-quiet" aria-label="Close">✕</button>
       </div>
       <div class="sheet-body crop-stage-wrap">
@@ -3270,11 +3361,11 @@
           <input type="range" id="cropZoomSlider" min="1" max="3.5" step="0.02" value="1" aria-label="Zoom photo" />
           <span>3.5×</span>
         </div>
-        <p class="device-photo-note">Drag to move · Pinch or slide to zoom · Visible only to you and the owner</p>
+        <p class="device-photo-note" data-i18n="cropHelp">Drag to move · Pinch or slide to zoom · Visible only to you and the owner</p>
       </div>
       <div class="sheet-footer">
-        <button type="button" id="photoCropCancelBtn">Cancel</button>
-        <button type="button" id="photoCropSaveBtn" class="btn-primary">Save</button>
+        <button type="button" id="photoCropCancelBtn" data-i18n="cancel">Cancel</button>
+        <button type="button" id="photoCropSaveBtn" class="btn-primary" data-i18n="save">Save</button>
       </div>
     </div>
   </div>
@@ -3284,26 +3375,26 @@
     <div class="sheet" id="goalSheet">
       <div class="sheet-drag-zone" data-drag-close="goalSheetBackdrop"><span class="sheet-handle"></span></div>
       <div class="sheet-header">
-        <h3 id="goalSheetTitle" class="sheet-title">Monthly Target</h3>
+        <h3 id="goalSheetTitle" class="sheet-title" data-i18n="goalSheetTitle">Monthly Target</h3>
         <button id="goalSheetCloseX" type="button" class="btn-quiet" aria-label="Close">✕</button>
       </div>
       <form id="goalForm" novalidate style="display:flex;flex-direction:column;flex:1;min-height:0;">
         <div class="sheet-body form-stack">
           <div class="form-row">
             <div class="field">
-              <label for="goalDutyInput">Target Duty Days</label>
+              <label for="goalDutyInput" data-i18n="targetDutyDays">Target Duty Days</label>
               <input id="goalDutyInput" type="number" inputmode="numeric" min="0" max="31" step="1" placeholder="e.g. 26" />
             </div>
             <div class="field">
-              <label for="goalSalaryInput">Target Salary (₹)</label>
+              <label for="goalSalaryInput" data-i18n="targetSalary">Target Salary (₹)</label>
               <input id="goalSalaryInput" type="number" inputmode="numeric" min="0" max="1000000" step="100" placeholder="e.g. 20000" />
             </div>
           </div>
-          <p class="device-photo-note">Set a personal cycle goal to track your daily progress inside the summary card.</p>
+          <p class="device-photo-note" data-i18n="goalHelp">Set a personal cycle goal to track your daily progress inside the summary card.</p>
         </div>
         <div class="sheet-footer">
-          <button type="button" id="goalClearBtn" class="btn-quiet">Clear Goal</button>
-          <button type="submit" class="btn-primary">Save Goal</button>
+          <button type="button" id="goalClearBtn" class="btn-quiet" data-i18n="clearGoal">Clear Goal</button>
+          <button type="submit" class="btn-primary" data-i18n="saveGoal">Save Goal</button>
         </div>
       </form>
     </div>
@@ -3328,7 +3419,7 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite">
     <span id="toastMsg"></span>
-    <button id="toastUndoBtn" type="button" class="toast-undo" style="display:none;">Undo</button>
+    <button id="toastUndoBtn" type="button" class="toast-undo" style="display:none;" data-i18n="undo">Undo</button>
   </div>
 
   <script type="module">
@@ -3372,6 +3463,1023 @@
       const UI_REMINDER_TIME_KEY = 'hajri_ui_reminder_time';
       const RECOVERY_KEY = 'hajri_ledger_recovery_v1';
       const UI_GOALS_KEY = 'hajri_ui_goals';
+      const UI_LANG_KEY = 'hajri_ui_lang_v1';
+      const LANG_META = {
+        en: { code: 'en', label: 'English', sub: 'English (Default)', htmlLang: 'en' },
+        hi: { code: 'hi', label: 'हिन्दी', sub: 'हिन्दी (Hindi)', htmlLang: 'hi' },
+        hr: { code: 'hr', label: 'हरियाणवी', sub: 'हरियाणवी (हिन्दी लिपि)', htmlLang: 'hi' },
+        pa: { code: 'pa', label: 'पंजाबी', sub: 'पंजाबी (हिन्दी लिपि)', htmlLang: 'hi' },
+        raj: { code: 'raj', label: 'राजस्थानी', sub: 'राजस्थानी (हिन्दी लिपि)', htmlLang: 'hi' }
+      };
+      const I18N = {
+        en: {
+          appName: 'Hajri Register',
+          appTagline: '26th–25th Shift & Attendance Tracker',
+          navSheet: 'Staff Sheet',
+          navOverview: 'Overview',
+          navBackup: 'Backup',
+          cancel: 'Cancel',
+          cancelX: '✕ Cancel',
+          save: 'Save',
+          close: 'Close',
+          done: 'Done',
+          apply: 'Apply',
+          confirm: 'Confirm',
+          undo: 'Undo',
+          retry: 'Retry',
+          edit: 'Edit',
+          deleteStaffBtn: 'Delete Staff Profile',
+          addName: '+ Add Name',
+          dutyWord: 'Duty',
+          otWord: 'OT',
+          off: 'Off',
+          todayWord: 'Today',
+          calendar: 'Calendar',
+          list: 'List',
+          markToday: 'Mark Today',
+          markTodaySub: "Log today's shift",
+          markedToday: '✓ Marked Today',
+          markedTodaySub: 'Tap to edit today',
+          selectDays: 'Select Days',
+          selectDaysSub: 'Edit multiple days',
+          dutyPlus1Ot: 'Duty + 1 OT',
+          dutyPlus2Ot: 'Duty + 2 OT',
+          customShifts: 'Custom shifts',
+          photoPrivacyNote: 'Synced securely · Visible only to you and the owner',
+          signInGoogle: 'Sign In with Google',
+          signOut: 'Sign Out',
+          cloudSync: 'Cloud Sync',
+          languageTitle: 'Language',
+          dailyReminder: 'Daily reminder',
+          dailyReminderSub: 'Daily phone calendar alert',
+          addToCalendar: 'Add to calendar',
+          celebrationsTitle: 'Celebrations & insights',
+          celebrationsSub: 'Streaks, milestones & cycle pace',
+          themeTitle: 'Theme',
+          themeDark: 'Dark',
+          themeLight: 'Light',
+          switchBtn: 'Switch',
+          backupExport: 'Backup & Export',
+          backupExportSub: 'CSV, JSON backup/restore, Google Sheets & reset',
+          syncNow: 'Sync Now',
+          toolsTitle: 'Backup & Register Tools',
+          toolsCloudLabel: 'Cloud Sync / Google Account',
+          exportBackupSection: 'Export & Backup',
+          exportCsv: 'Export CSV',
+          exportJson: 'Full Backup (.json)',
+          restoreJson: 'Restore from Backup (.json)',
+          backupGSheet: 'Backup to Google Sheets',
+          gsheetReady: 'Connected Google Sheet ready',
+          openSheet: 'Open Sheet ↗',
+          dangerZone: 'Danger Zone',
+          resetAllBtn: 'Reset All Records',
+          pickCycleTitle: 'Pick Cycle',
+          cycleActionsTitle: 'Cycle Actions',
+          markStdShiftA: 'Mark Standard Shift A',
+          copyPrevCycle: 'Copy Prev Cycle',
+          shareSummary: 'Share cycle summary',
+          clearCycle: 'Clear Cycle',
+          customShiftsTitle: 'Custom Shifts',
+          confirmTitle: 'Confirm Action',
+          shiftsLabel: 'Shifts (A / B / C)',
+          shiftA: 'Shift A',
+          shiftB: 'Shift B',
+          shiftC: 'Shift C',
+          morning: 'Morning',
+          evening: 'Evening',
+          night: 'Night',
+          quickPresets: 'Quick Duty & OT Presets',
+          offPreset: 'Off (0)',
+          offPresetSub: '0 Duty · 0 OT',
+          oneDutyPreset: '1 Duty (A)',
+          oneDutyPresetSub: '1 Duty · 0 OT',
+          shiftsAB: 'Shifts A + B',
+          shiftsABC: 'Shifts A + B + C',
+          noteLabel: 'Note',
+          notePlaceholder: 'Add shift remark or note...',
+          clearDay: 'Clear Day',
+          prevDay: '‹ Prev',
+          nextDay: 'Next ›',
+          nameLabel: 'Name',
+          namePlaceholder: 'Enter staff name',
+          dutyRateLabel: 'Duty Rate (₹)',
+          otRateLabel: 'OT Rate (₹)',
+          photoTitle: 'Profile Photo',
+          takePhoto: 'Take photo',
+          chooseGallery: 'Choose from gallery',
+          useGooglePhoto: 'Use Google photo',
+          removePhoto: 'Remove photo',
+          adjustPhoto: 'Adjust photo',
+          cropHelp: 'Drag to move · Pinch or slide to zoom · Visible only to you and the owner',
+          goalSheetTitle: 'Monthly Target',
+          targetDutyDays: 'Target Duty Days',
+          targetSalary: 'Target Salary (₹)',
+          goalHelp: 'Set a personal cycle goal to track your daily progress inside the summary card.',
+          clearGoal: 'Clear Goal',
+          saveGoal: 'Save Goal',
+          setGoalShort: 'Set monthly goal',
+          setArrow: 'Set →',
+          estSalary: 'Estimated Salary',
+          totalDuty: 'Total Duty',
+          totalOt: 'Total OT',
+          activeDays: 'Active Days',
+          staffCount: 'Staff Count',
+          totalEstPayroll: 'Total Estimated Payroll',
+          tapShiftToday: 'Tap a shift to log today instantly',
+          loggedPrefix: 'Logged',
+          greetMorning: 'Good morning',
+          greetAfternoon: 'Good afternoon',
+          greetEvening: 'Good evening',
+          dayOf: 'Day {d} of {t} · {left}',
+          lastDay: 'Last day',
+          oneDayLeft: '1 day left',
+          daysLeft: '{n} days left',
+          cycleComplete: 'Cycle complete · {t} days',
+          upcoming: 'Upcoming · {t} days',
+          streakStart: 'Start your streak today',
+          streakRun: '🔥 {n} day{s} in a row',
+          streakBest: 'Best: {n} day{s}',
+          vsLastCycle: 'vs last cycle',
+          noPriorCycle: 'No prior cycle',
+          sameAsLast: 'Same as last',
+          avgPerDuty: 'Avg per duty',
+          shiftMix: 'Shift mix',
+          bestCycle: 'Best cycle',
+          noHistory: 'No history yet',
+          last6Cycles: 'Last 6 cycles',
+          notMarkedPast: 'Not marked past days',
+          thisWeek: 'This week',
+          allDays: 'All days',
+          clearSelection: 'Clear selection',
+          daysSelected: '{n} day{s} selected',
+          selectDaysHint: 'Select days',
+          notMarkedFill: '{n} not marked ({range}) · Fill',
+          addNotePrompt: 'Add note...',
+          noNote: 'No note',
+          totalLabel: 'Total',
+          dateCol: 'Date',
+          dayCol: 'Day',
+          staffNameCol: 'Staff Name',
+          accountCol: 'Account',
+          estSalaryCol: 'Estimated Salary',
+          backToOverview: 'Back to Overview',
+          syncedReadOnly: 'Synced Sheet (Read-only)',
+          fromLabel: 'From',
+          markedTodayMeta: 'Marked today: {m}/{t} · Avg: {avg}',
+          searchPlaceholder: 'Search staff name or email...',
+          refresh: 'Refresh',
+          sortSalary: 'Highest Salary',
+          sortDuty: 'Most Duty',
+          sortOt: 'Most OT',
+          sortName: 'Name A–Z',
+          noSyncedTitle: 'No synced staff sheets yet',
+          noSyncedSub: 'When staff members sign in with Google and save their attendance, their sheets will appear here automatically.',
+          noMatchTitle: 'No matching staff',
+          noMatchSub: 'No staff sheet matches "{q}". Try a different name or clear your search.',
+          loadMoreStaff: 'Load more staff',
+          loadingMore: 'Loading more staff…',
+          authTitle: 'Sign in with Google',
+          authSub: 'Sign in with your Google account to open and use your 26th–25th shift & attendance register.',
+          authPrivacy: 'Each staff member can only view and edit their own personal sheet.',
+          authChecking: 'Checking Google Sign-In…',
+          authCheckingSub: 'Please wait while your account session is verified.',
+          authVerifyTitle: 'Verified Google account required',
+          authVerifySub: 'Your account email is not verified. Please sign out and sign in with a verified Google account.',
+          onboardTitle: 'Start your attendance register',
+          onboardSub: 'Enter your name to create your personal 2026–2040 attendance sheet, synced safely with your Google account.',
+          yourName: 'Your Name',
+          createMySheet: 'Create My Sheet',
+          openAllStaff: 'Open All Staff Overview',
+          ownerBadge: 'Owner',
+          guestName: 'Guest',
+          notSignedInLocal: 'Not signed in · Saved on this device',
+          syncOffline: 'Offline · Changes saved locally',
+          syncing: 'Syncing…',
+          syncFailed: 'Sync failed · Tap Retry',
+          synced: 'Synced',
+          localOnlySignIn: 'Local only · Sign in to sync',
+          weekdays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+          daysFull: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+        },
+        hi: {
+          appName: 'हाज़िरी रजिस्टर',
+          appTagline: '26 से 25 तारीख शिफ्ट और हाज़िरी रजिस्टर',
+          navSheet: 'मेरी शीट',
+          navOverview: 'सभी स्टाफ',
+          navBackup: 'बैकअप',
+          cancel: 'रद्द करें',
+          cancelX: '✕ रद्द करें',
+          save: 'सेव करें',
+          close: 'बंद करें',
+          done: 'हो गया',
+          apply: 'लागू करें',
+          confirm: 'पुष्टि करें',
+          undo: 'वापस लें',
+          retry: 'फिर से कोशिश',
+          edit: 'बदलें',
+          deleteStaffBtn: 'स्टाफ प्रोफ़ाइल हटाएं',
+          addName: '+ नाम जोड़ें',
+          dutyWord: 'ड्यूटी',
+          otWord: 'ओटी',
+          off: 'छुट्टी',
+          todayWord: 'आज',
+          calendar: 'कैलेंडर',
+          list: 'लिस्ट',
+          markToday: 'आज की हाज़िरी',
+          markTodaySub: 'आज की शिफ्ट लगाएं',
+          markedToday: '✓ आज की हाज़िरी लग गई',
+          markedTodaySub: 'बदलने के लिए टैप करें',
+          selectDays: 'कई दिन चुनें',
+          selectDaysSub: 'एक साथ बदलाव करें',
+          dutyPlus1Ot: 'ड्यूटी + 1 ओटी',
+          dutyPlus2Ot: 'ड्यूटी + 2 ओटी',
+          customShifts: 'अपनी शिफ्ट चुनें',
+          photoPrivacyNote: 'सुरक्षित रूप से सेव · सिर्फ आपको और मालिक को दिखेगी',
+          signInGoogle: 'Google से साइन इन करें',
+          signOut: 'साइन आउट',
+          cloudSync: 'क्लाउड सिंक',
+          languageTitle: 'भाषा',
+          dailyReminder: 'रोज़ का रिमाइंडर',
+          dailyReminderSub: 'फ़ोन कैलेंडर में रोज़ अलर्ट',
+          addToCalendar: 'कैलेंडर में जोड़ें',
+          celebrationsTitle: 'बधाई और रिपोर्ट',
+          celebrationsSub: 'लगातार दिन, लक्ष्य और चाल',
+          themeTitle: 'थीम',
+          themeDark: 'डार्क',
+          themeLight: 'लाइट',
+          switchBtn: 'बदलें',
+          backupExport: 'बैकअप और एक्सपोर्ट',
+          backupExportSub: 'CSV, JSON बैकअप/रीस्टोर, Google Sheets और रीसेट',
+          syncNow: 'अभी सिंक करें',
+          toolsTitle: 'बैकअप और रजिस्टर टूल्स',
+          toolsCloudLabel: 'क्लाउड सिंक / Google अकाउंट',
+          exportBackupSection: 'एक्सपोर्ट और बैकअप',
+          exportCsv: 'CSV निकालें',
+          exportJson: 'पूरा बैकअप (.json)',
+          restoreJson: 'बैकअप वापस लाएं (.json)',
+          backupGSheet: 'Google Sheets में बैकअप',
+          gsheetReady: 'कनेक्ट की गई Google Sheet तैयार है',
+          openSheet: 'शीट खोलें ↗',
+          dangerZone: 'खतरनाक ज़ोन',
+          resetAllBtn: 'सारा रिकॉर्ड रीसेट करें',
+          pickCycleTitle: 'महीना चुनें',
+          cycleActionsTitle: 'महीने के काम',
+          markStdShiftA: 'पूरी शिफ्ट A लगाएं',
+          copyPrevCycle: 'पिछला महीना कॉपी करें',
+          shareSummary: 'हिसाब शेयर करें',
+          clearCycle: 'यह महीना खाली करें',
+          customShiftsTitle: 'शिफ्ट चुनें',
+          confirmTitle: 'पक्का करें',
+          shiftsLabel: 'शिफ्ट (A / B / C)',
+          shiftA: 'शिफ्ट A',
+          shiftB: 'शिफ्ट B',
+          shiftC: 'शिफ्ट C',
+          morning: 'सुबह',
+          evening: 'शाम',
+          night: 'रात',
+          quickPresets: 'तेज़ ड्यूटी और ओटी विकल्प',
+          offPreset: 'छुट्टी (0)',
+          offPresetSub: '0 ड्यूटी · 0 ओटी',
+          oneDutyPreset: '1 ड्यूटी (A)',
+          oneDutyPresetSub: '1 ड्यूटी · 0 ओटी',
+          shiftsAB: 'शिफ्ट A + B',
+          shiftsABC: 'शिफ्ट A + B + C',
+          noteLabel: 'नोट',
+          notePlaceholder: 'शिफ्ट के बारे में लिखें...',
+          clearDay: 'यह दिन साफ करें',
+          prevDay: '‹ पिछला',
+          nextDay: 'अगला ›',
+          nameLabel: 'नाम',
+          namePlaceholder: 'स्टाफ का नाम लिखें',
+          dutyRateLabel: 'ड्यूटी रेट (₹)',
+          otRateLabel: 'ओटी रेट (₹)',
+          photoTitle: 'प्रोफ़ाइल फ़ोटो',
+          takePhoto: 'फ़ोटो खींचें',
+          chooseGallery: 'गैलरी से चुनें',
+          useGooglePhoto: 'Google फ़ोटो लगाएं',
+          removePhoto: 'फ़ोटो हटाएं',
+          adjustPhoto: 'फ़ोटो सेट करें',
+          cropHelp: 'खिसका कर सेट करें · सिर्फ आपको और मालिक को दिखेगी',
+          goalSheetTitle: 'महीने का लक्ष्य',
+          targetDutyDays: 'लक्ष्य ड्यूटी दिन',
+          targetSalary: 'लक्ष्य सैलरी (₹)',
+          goalHelp: 'अपना मासिक लक्ष्य तय करें ताकि रोज़ की प्रगति दिख सके।',
+          clearGoal: 'लक्ष्य हटाएं',
+          saveGoal: 'लक्ष्य सेव करें',
+          setGoalShort: 'महीने का लक्ष्य तय करें',
+          setArrow: 'सेट →',
+          estSalary: 'अनुमानित सैलरी',
+          totalDuty: 'कुल ड्यूटी',
+          totalOt: 'कुल ओटी',
+          activeDays: 'काम के दिन',
+          staffCount: 'कुल स्टाफ',
+          totalEstPayroll: 'कुल अनुमानित सैलरी',
+          tapShiftToday: 'आज की शिफ्ट लगाने के लिए टैप करें',
+          loggedPrefix: 'लगा हुआ',
+          greetMorning: 'सुप्रभात',
+          greetAfternoon: 'नमस्कार',
+          greetEvening: 'शुभ संध्या',
+          dayOf: 'दिन {d} / {t} · {left}',
+          lastDay: 'आखिरी दिन',
+          oneDayLeft: '1 दिन बाकी',
+          daysLeft: '{n} दिन बाकी',
+          cycleComplete: 'महीना पूरा · {t} दिन',
+          upcoming: 'आने वाला · {t} दिन',
+          streakStart: 'आज से लगातार शुरू करें',
+          streakRun: '🔥 लगातार {n} दिन',
+          streakBest: 'सबसे बढ़िया: {n} दिन',
+          vsLastCycle: 'पिछले महीने से',
+          noPriorCycle: 'पिछला डेटा नहीं',
+          sameAsLast: 'पिछले जैसा ही',
+          avgPerDuty: 'औसत प्रति ड्यूटी',
+          shiftMix: 'शिफ्ट हिसाब',
+          bestCycle: 'सबसे अच्छा महीना',
+          noHistory: 'अभी इतिहास नहीं',
+          last6Cycles: 'पिछले 6 महीने',
+          notMarkedPast: 'पिछले छूटे दिन',
+          thisWeek: 'इस हफ़्ते',
+          allDays: 'सभी दिन',
+          clearSelection: 'चुनना हटाएं',
+          daysSelected: '{n} दिन चुने',
+          selectDaysHint: 'दिन चुनें',
+          notMarkedFill: '{n} दिन खाली ({range}) · भरें',
+          addNotePrompt: 'नोट लिखें...',
+          noNote: 'कोई नोट नहीं',
+          totalLabel: 'कुल',
+          dateCol: 'तारीख',
+          dayCol: 'दिन',
+          staffNameCol: 'स्टाफ का नाम',
+          accountCol: 'अकाउंट',
+          estSalaryCol: 'अनुमानित सैलरी',
+          backToOverview: 'सभी स्टाफ पर वापस',
+          syncedReadOnly: 'सिंक की गई शीट (सिर्फ देखने के लिए)',
+          fromLabel: 'अकाउंट:',
+          markedTodayMeta: 'आज लगी: {m}/{t} · औसत: {avg}',
+          searchPlaceholder: 'स्टाफ का नाम या ईमेल खोजें...',
+          refresh: 'रीफ़्रेश',
+          sortSalary: 'सबसे ज़्यादा सैलरी',
+          sortDuty: 'सबसे ज़्यादा ड्यूटी',
+          sortOt: 'सबसे ज़्यादा ओटी',
+          sortName: 'नाम A–Z',
+          noSyncedTitle: 'अभी कोई स्टाफ शीट नहीं है',
+          noSyncedSub: 'जब स्टाफ Google से साइन इन करके हाज़िरी सेव करेंगे, उनकी शीट यहाँ दिखेगी।',
+          noMatchTitle: 'कोई स्टाफ नहीं मिला',
+          noMatchSub: '"{q}" से कोई शीट मेल नहीं खाती। दूसरा नाम खोजें।',
+          loadMoreStaff: 'और स्टाफ लोड करें',
+          loadingMore: 'और स्टाफ लोड हो रहे हैं…',
+          authTitle: 'Google से साइन इन करें',
+          authSub: 'अपना 26 से 25 तारीख वाला हाज़िरी रजिस्टर चलाने के लिए Google अकाउंट से साइन इन करें।',
+          authPrivacy: 'हर स्टाफ सिर्फ अपनी शीट देख और बदल सकता है।',
+          authChecking: 'साइन इन जांच रहे हैं…',
+          authCheckingSub: 'कृपया थोड़ा इंतज़ार करें।',
+          authVerifyTitle: 'सत्यापित Google अकाउंट ज़रूरी है',
+          authVerifySub: 'आपका ईमेल सत्यापित नहीं है। कृपया दूसरे सत्यापित Google अकाउंट से साइन इन करें।',
+          onboardTitle: 'अपना हाज़िरी रजिस्टर शुरू करें',
+          onboardSub: 'अपना नाम डालकर अपनी 2026–2040 की शीट बनाएं, जो Google अकाउंट के साथ सुरक्षित सेव होगी।',
+          yourName: 'आपका नाम',
+          createMySheet: 'मेरी शीट बनाएं',
+          openAllStaff: 'सभी स्टाफ देखें',
+          ownerBadge: 'मालिक',
+          guestName: 'मेहमान',
+          notSignedInLocal: 'साइन इन नहीं · इस फ़ोन में सेव',
+          syncOffline: 'ऑफ़लाइन · फ़ोन में सेव हो रहा है',
+          syncing: 'सिंक हो रहा है…',
+          syncFailed: 'सिंक फेल · फिर कोशिश करें',
+          synced: 'सिंक हो गया',
+          localOnlySignIn: 'सिर्फ फ़ोन में · सिंक के लिए साइन इन करें',
+          weekdays: ['रवि', 'सोम', 'मंगल', 'बुध', 'गुरु', 'शुक्र', 'शनि'],
+          daysFull: ['रविवार', 'सोमवार', 'मंगलवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार']
+        },
+        hr: {
+          appName: 'हाजरी रजिस्टर',
+          appTagline: '26 तै 25 तारीख शिफ्ट अर हाजरी रजिस्टर',
+          navSheet: 'म्हारी शीट',
+          navOverview: 'सारा स्टाफ',
+          navBackup: 'बैकअप',
+          cancel: 'रद्द करो',
+          cancelX: '✕ रद्द करो',
+          save: 'सेव करो',
+          close: 'बंद करो',
+          done: 'हो गया',
+          apply: 'लागू करो',
+          confirm: 'पक्का करो',
+          undo: 'वापस ल्यो',
+          retry: 'फेर कोशिश',
+          edit: 'बदलो',
+          deleteStaffBtn: 'स्टाफ नाम काटो',
+          addName: '+ नाम जोड़ो',
+          dutyWord: 'ड्यूटी',
+          otWord: 'ओटी',
+          off: 'छुट्टी',
+          todayWord: 'आज',
+          calendar: 'कैलेंडर',
+          list: 'लिस्ट',
+          markToday: 'आज की हाजरी',
+          markTodaySub: 'आज की शिफ्ट लाओ',
+          markedToday: '✓ आज की हाजरी लाग गी',
+          markedTodaySub: 'बदलण खातिर दबाओ',
+          selectDays: 'घणे दिन चुणो',
+          selectDaysSub: 'एक साथ भरो',
+          dutyPlus1Ot: 'ड्यूटी + 1 ओटी',
+          dutyPlus2Ot: 'ड्यूटी + 2 ओटी',
+          customShifts: 'अपणी शिफ्ट चुणो',
+          photoPrivacyNote: 'पक्की सेव · बस तन्नै अर मालिक नै दिखैगी',
+          signInGoogle: 'Google तै साइन इन करो',
+          signOut: 'बाहर निकळो',
+          cloudSync: 'क्लाउड सिंक',
+          languageTitle: 'बोली / भाषा',
+          dailyReminder: 'रोज का याद-दिलावा',
+          dailyReminderSub: 'फोन कैलेंडर मैं रोज अलर्ट',
+          addToCalendar: 'कैलेंडर मैं जोड़ो',
+          celebrationsTitle: 'बधाई अर हिसाब',
+          celebrationsSub: 'लगातार दिन, लक्ष्य अर चाल',
+          themeTitle: 'थीम',
+          themeDark: 'डार्क',
+          themeLight: 'लाइट',
+          switchBtn: 'बदलो',
+          backupExport: 'बैकअप अर एक्सपोर्ट',
+          backupExportSub: 'CSV, JSON बैकअप/वापसी, Google Sheets अर रीसेट',
+          syncNow: 'इब सिंक करो',
+          toolsTitle: 'बैकअप अर रजिस्टर औज़ार',
+          toolsCloudLabel: 'क्लाउड सिंक / Google खाता',
+          exportBackupSection: 'एक्सपोर्ट अर बैकअप',
+          exportCsv: 'CSV काढ़ो',
+          exportJson: 'पूरा बैकअप (.json)',
+          restoreJson: 'बैकअप वापस लाओ (.json)',
+          backupGSheet: 'Google Sheets मैं बैकअप',
+          gsheetReady: 'थारी Google Sheet तैयार सै',
+          openSheet: 'शीट खोलो ↗',
+          dangerZone: 'खतरे आली जगह',
+          resetAllBtn: 'सारा रिकॉर्ड साफ करो',
+          pickCycleTitle: 'महीना चुणो',
+          cycleActionsTitle: 'महीने के काम',
+          markStdShiftA: 'पूरी शिफ्ट A लाओ',
+          copyPrevCycle: 'पाछला महीना कॉपी करो',
+          shareSummary: 'हिसाब भेजो',
+          clearCycle: 'यो महीना खाली करो',
+          customShiftsTitle: 'शिफ्ट चुणो',
+          confirmTitle: 'पक्का करो',
+          shiftsLabel: 'शिफ्ट (A / B / C)',
+          shiftA: 'शिफ्ट A',
+          shiftB: 'शिफ्ट B',
+          shiftC: 'शिफ्ट C',
+          morning: 'तड़के',
+          evening: 'शाम',
+          night: 'रात',
+          quickPresets: 'झटपट ड्यूटी अर ओटी',
+          offPreset: 'छुट्टी (0)',
+          offPresetSub: '0 ड्यूटी · 0 ओटी',
+          oneDutyPreset: '1 ड्यूटी (A)',
+          oneDutyPresetSub: '1 ड्यूटी · 0 ओटी',
+          shiftsAB: 'शिफ्ट A + B',
+          shiftsABC: 'शिफ्ट A + B + C',
+          noteLabel: 'नोट',
+          notePlaceholder: 'कुछ खास लिखना हो तो...',
+          clearDay: 'यो दिन साफ करो',
+          prevDay: '‹ पाछला',
+          nextDay: 'अगला ›',
+          nameLabel: 'नाम',
+          namePlaceholder: 'स्टाफ का नाम लिखो',
+          dutyRateLabel: 'ड्यूटी रेट (₹)',
+          otRateLabel: 'ओटी रेट (₹)',
+          photoTitle: 'फोटो',
+          takePhoto: 'फोटो खींचो',
+          chooseGallery: 'गैलरी तै चुणो',
+          useGooglePhoto: 'Google फोटो लाओ',
+          removePhoto: 'फोटो हटाओ',
+          adjustPhoto: 'फोटो ठीक करो',
+          cropHelp: 'सरका कै ठीक करो · बस तन्नै अर मालिक नै दिखैगी',
+          goalSheetTitle: 'महीने का निशाना',
+          targetDutyDays: 'कितणी ड्यूटी',
+          targetSalary: 'कितणी तनख्वाह (₹)',
+          goalHelp: 'अपणा लक्ष्य लगाओ अर रोज तरक्की देखो।',
+          clearGoal: 'लक्ष्य हटाओ',
+          saveGoal: 'लक्ष्य सेव करो',
+          setGoalShort: 'महीने का लक्ष्य लगाओ',
+          setArrow: 'लगाओ →',
+          estSalary: 'अंदाज़न तनख्वाह',
+          totalDuty: 'कुल ड्यूटी',
+          totalOt: 'कुल ओटी',
+          activeDays: 'काम के दिन',
+          staffCount: 'कुल स्टाफ',
+          totalEstPayroll: 'सारे स्टाफ की तनख्वाह',
+          tapShiftToday: 'आज की शिफ्ट झटपट लगाओ',
+          loggedPrefix: 'लाग री सै',
+          greetMorning: 'राम-राम',
+          greetAfternoon: 'राम-राम',
+          greetEvening: 'राम-राम',
+          dayOf: 'दिन {d} / {t} · {left}',
+          lastDay: 'आखरी दिन',
+          oneDayLeft: '1 दिन रह्या',
+          daysLeft: '{n} दिन रह्ये',
+          cycleComplete: 'महीना पूरा · {t} दिन',
+          upcoming: 'आवण आला · {t} दिन',
+          streakStart: 'आज तै लगातार चालो',
+          streakRun: '🔥 लगातार {n} दिन',
+          streakBest: 'सब तै बढ़िया: {n} दिन',
+          vsLastCycle: 'पाछले महीने तै',
+          noPriorCycle: 'पाछला डेटा कोन्या',
+          sameAsLast: 'पाछले बरगा',
+          avgPerDuty: 'औसत ड्यूटी',
+          shiftMix: 'शिफ्ट हिसाब',
+          bestCycle: 'सब तै बढ़िया महीना',
+          noHistory: 'अजै कुछ कोन्या',
+          last6Cycles: 'पाछले 6 महीने',
+          notMarkedPast: 'छूटे दिन',
+          thisWeek: 'इस हफ्ते',
+          allDays: 'सारे दिन',
+          clearSelection: 'चुन्या हटाओ',
+          daysSelected: '{n} दिन चुणे',
+          selectDaysHint: 'दिन चुणो',
+          notMarkedFill: '{n} दिन खाली ({range}) · भरो',
+          addNotePrompt: 'नोट लिखो...',
+          noNote: 'कोए नोट कोन्या',
+          totalLabel: 'कुल',
+          dateCol: 'तारीख',
+          dayCol: 'दिन',
+          staffNameCol: 'नाम',
+          accountCol: 'खाता',
+          estSalaryCol: 'तनख्वाह',
+          backToOverview: 'सारे स्टाफ पै वापस',
+          syncedReadOnly: 'सिंक शीट (बस देखण खातिर)',
+          fromLabel: 'खाता:',
+          markedTodayMeta: 'आज लागी: {m}/{t} · औसत: {avg}',
+          searchPlaceholder: 'नाम या ईमेल टोहो...',
+          refresh: 'ताज़ा करो',
+          sortSalary: 'घणी तनख्वाह',
+          sortDuty: 'घणी ड्यूटी',
+          sortOt: 'घणी ओटी',
+          sortName: 'नाम A–Z',
+          noSyncedTitle: 'अजै कोए स्टाफ शीट कोन्या',
+          noSyncedSub: 'जब स्टाफ Google तै साइन इन करैगा तो शीट इबैं दिखैगी।',
+          noMatchTitle: 'कोए कोन्या मिल्या',
+          noMatchSub: '"{q}" तै कोए नाम कोन्या मिल्या।',
+          loadMoreStaff: 'और स्टाफ दिखाओ',
+          loadingMore: 'लोड हो रया सै…',
+          authTitle: 'Google तै साइन इन करो',
+          authSub: 'अपणा 26 तै 25 तारीख आला हाजरी रजिस्टर खोलण खातिर Google तै साइन इन करो।',
+          authPrivacy: 'हर कोई बस अपणी शीट देख अर बदल सकै सै।',
+          authChecking: 'जांच चाल री सै…',
+          authCheckingSub: 'थोड़ा सा रुको जी।',
+          authVerifyTitle: 'असली Google खाता चाहिए',
+          authVerifySub: 'यो ईमेल वेरीफाई कोन्या। दूसरे Google खाते तै आओ।',
+          onboardTitle: 'अपणा हाजरी रजिस्टर चालू करो',
+          onboardSub: 'अपणा नाम डाल कै 2026–2040 की शीट बनाओ, एकदम पक्की सेव।',
+          yourName: 'थारा नाम',
+          createMySheet: 'म्हारी शीट बनाओ',
+          openAllStaff: 'सारा स्टाफ देखो',
+          ownerBadge: 'मालिक',
+          guestName: 'मेहमान',
+          notSignedInLocal: 'साइन इन कोन्या · फोन मैं सेव',
+          syncOffline: 'ऑफ़लाइन · फोन मैं सेव',
+          syncing: 'सिंक हो रया सै…',
+          syncFailed: 'सिंक रुक गया · फेर करो',
+          synced: 'सिंक हो गया',
+          localOnlySignIn: 'बस फोन मैं · सिंक खातिर साइन इन करो',
+          weekdays: ['रवि', 'सोम', 'मंगल', 'बुध', 'गुरु', 'शुक्र', 'शनि'],
+          daysFull: ['एतवार', 'सोमवार', 'मंगलवार', 'बुधवार', 'वीरवार', 'शुक्रवार', 'शनिवार']
+        },
+        pa: {
+          appName: 'हाज़री रजिस्टर',
+          appTagline: '26 तों 25 तारीख शिफ्ट ते हाज़री रजिस्टर',
+          navSheet: 'मेरी शीट',
+          navOverview: 'सारा स्टाफ',
+          navBackup: 'बैकअप',
+          cancel: 'रद्द करो',
+          cancelX: '✕ रद्द करो',
+          save: 'सेव करो',
+          close: 'बंद करो',
+          done: 'हो गया',
+          apply: 'लागू करो',
+          confirm: 'पक्का करो',
+          undo: 'वापस लओ',
+          retry: 'फिर कोशिश',
+          edit: 'बदलो',
+          deleteStaffBtn: 'स्टाफ हटाओ',
+          addName: '+ नां जोड़ो',
+          dutyWord: 'ड्यूटी',
+          otWord: 'ओटी',
+          off: 'छुट्टी',
+          todayWord: 'अज्ज',
+          calendar: 'कैलेंडर',
+          list: 'लिस्ट',
+          markToday: 'अज्ज दी हाज़री',
+          markTodaySub: 'अज्ज दी शिफ्ट लाओ',
+          markedToday: '✓ अज्ज दी हाज़री लग गई',
+          markedTodaySub: 'बदलण लई दबाओ',
+          selectDays: 'कई दिन चुणो',
+          selectDaysSub: 'इकट्ठे बदलो',
+          dutyPlus1Ot: 'ड्यूटी + 1 ओटी',
+          dutyPlus2Ot: 'ड्यूटी + 2 ओटी',
+          customShifts: 'आपणी शिफ्ट चुणो',
+          photoPrivacyNote: 'महफ़ूज़ सेव · सिर्फ तुहानूँ ते मालिक नूँ दिसेगी',
+          signInGoogle: 'Google नाल साइन इन करो',
+          signOut: 'बाहर जाओ',
+          cloudSync: 'क्लाउड सिंक',
+          languageTitle: 'बोली / भाषा',
+          dailyReminder: 'रोज़ दा रिमाइंडर',
+          dailyReminderSub: 'फ़ोन कैलेंडर विच रोज़ अलर्ट',
+          addToCalendar: 'कैलेंडर विच जोड़ो',
+          celebrationsTitle: 'वधाई ते हिसाब',
+          celebrationsSub: 'लगातार दिन, लक्ष्य ते चाल',
+          themeTitle: 'थीम',
+          themeDark: 'डार्क',
+          themeLight: 'लाइट',
+          switchBtn: 'बदलो',
+          backupExport: 'बैकअप ते एक्सपोर्ट',
+          backupExportSub: 'CSV, JSON बैकअप/वापसी, Google Sheets ते रीसेट',
+          syncNow: 'हुणे सिंक करो',
+          toolsTitle: 'बैकअप ते रजिस्टर टूल',
+          toolsCloudLabel: 'क्लाउड सिंक / Google खाता',
+          exportBackupSection: 'एक्सपोर्ट ते बैकअप',
+          exportCsv: 'CSV कड्ढो',
+          exportJson: 'पूरा बैकअप (.json)',
+          restoreJson: 'बैकअप वापस लओ (.json)',
+          backupGSheet: 'Google Sheets विच बैकअप',
+          gsheetReady: 'तुहाडी Google Sheet तैयार है',
+          openSheet: 'शीट खोलो ↗',
+          dangerZone: 'ख़तरे वाली थां',
+          resetAllBtn: 'सारा रिकॉर्ड रीसेट करो',
+          pickCycleTitle: 'महीना चुणो',
+          cycleActionsTitle: 'महीने दे कम्म',
+          markStdShiftA: 'पूरी शिफ्ट A लाओ',
+          copyPrevCycle: 'पिछला महीना कॉपी करो',
+          shareSummary: 'हिसाब शेयर करो',
+          clearCycle: 'एह महीना खाली करो',
+          customShiftsTitle: 'शिफ्ट चुणो',
+          confirmTitle: 'पक्का करो',
+          shiftsLabel: 'शिफ्ट (A / B / C)',
+          shiftA: 'शिफ्ट A',
+          shiftB: 'शिफ्ट B',
+          shiftC: 'शिफ्ट C',
+          morning: 'सवेरे',
+          evening: 'शाम',
+          night: 'रात',
+          quickPresets: 'छेटे ड्यूटी ते ओटी',
+          offPreset: 'छुट्टी (0)',
+          offPresetSub: '0 ड्यूटी · 0 ओटी',
+          oneDutyPreset: '1 ड्यूटी (A)',
+          oneDutyPresetSub: '1 ड्यूटी · 0 ओटी',
+          shiftsAB: 'शिफ्ट A + B',
+          shiftsABC: 'शिफ्ट A + B + C',
+          noteLabel: 'नोट',
+          notePlaceholder: 'शिफ्ट बारे लिखो...',
+          clearDay: 'एह दिन साफ करो',
+          prevDay: '‹ पिछला',
+          nextDay: 'अगला ›',
+          nameLabel: 'नां',
+          namePlaceholder: 'स्टाफ दा नां लिखो',
+          dutyRateLabel: 'ड्यूटी रेट (₹)',
+          otRateLabel: 'ओटी रेट (₹)',
+          photoTitle: 'फ़ोटो',
+          takePhoto: 'फ़ोटो खिच्चो',
+          chooseGallery: 'गैलरी तों चुणो',
+          useGooglePhoto: 'Google फ़ोटो लाओ',
+          removePhoto: 'फ़ोटो हटाओ',
+          adjustPhoto: 'फ़ोटो सेट करो',
+          cropHelp: 'खिसका के सेट करो · सिर्फ तुहानूँ ते मालिक नूँ दिसेगी',
+          goalSheetTitle: 'महीने दा लक्ष्य',
+          targetDutyDays: 'किन्नी ड्यूटी',
+          targetSalary: 'किन्नी तनख़्वाह (₹)',
+          goalHelp: 'आपणा लक्ष्य रखो ते रोज़ दी तरक्की देखो।',
+          clearGoal: 'लक्ष्य हटाओ',
+          saveGoal: 'लक्ष्य सेव करो',
+          setGoalShort: 'महीने दा लक्ष्य रखो',
+          setArrow: 'सेट →',
+          estSalary: 'अंदाज़न तनख़्वाह',
+          totalDuty: 'कुल ड्यूटी',
+          totalOt: 'कुल ओटी',
+          activeDays: 'कम्म दे दिन',
+          staffCount: 'कुल स्टाफ',
+          totalEstPayroll: 'सारे स्टाफ दी तनख़्वाह',
+          tapShiftToday: 'अज्ज दी शिफ्ट छेटे लाओ',
+          loggedPrefix: 'लग्गी होई',
+          greetMorning: 'सत श्री अकाल',
+          greetAfternoon: 'सत श्री अकाल',
+          greetEvening: 'सत श्री अकाल',
+          dayOf: 'दिन {d} / {t} · {left}',
+          lastDay: 'आख़री दिन',
+          oneDayLeft: '1 दिन बाकी',
+          daysLeft: '{n} दिन बाकी',
+          cycleComplete: 'महीना पूरा · {t} दिन',
+          upcoming: 'आउण वाला · {t} दिन',
+          streakStart: 'अज्ज तों लगातार शुरू करो',
+          streakRun: '🔥 लगातार {n} दिन',
+          streakBest: 'सब तों वधिया: {n} दिन',
+          vsLastCycle: 'पिछले महीने तों',
+          noPriorCycle: 'पिछला डेटा नहीं',
+          sameAsLast: 'पिछले वरगा',
+          avgPerDuty: 'औसत ड्यूटी',
+          shiftMix: 'शिफ्ट हिसाब',
+          bestCycle: 'सब तों वधिया महीना',
+          noHistory: 'अजे कोई नहीं',
+          last6Cycles: 'पिछले 6 महीने',
+          notMarkedPast: 'छुट्टे दिन',
+          thisWeek: 'इस हफ़्ते',
+          allDays: 'सारे दिन',
+          clearSelection: 'चुण्या हटाओ',
+          daysSelected: '{n} दिन चुणे',
+          selectDaysHint: 'दिन चुणो',
+          notMarkedFill: '{n} दिन खाली ({range}) · भरो',
+          addNotePrompt: 'नोट लिखो...',
+          noNote: 'कोई नोट नहीं',
+          totalLabel: 'कुल',
+          dateCol: 'तारीख',
+          dayCol: 'दिन',
+          staffNameCol: 'नां',
+          accountCol: 'खाता',
+          estSalaryCol: 'तनख़्वाह',
+          backToOverview: 'सारे स्टाफ ते वापस',
+          syncedReadOnly: 'सिंक शीट (सिर्फ देखण लई)',
+          fromLabel: 'खाता:',
+          markedTodayMeta: 'अज्ज लग्गी: {m}/{t} · औसत: {avg}',
+          searchPlaceholder: 'नां या ईमेल लब्भो...',
+          refresh: 'ताज़ा करो',
+          sortSalary: 'वध तनख़्वाह',
+          sortDuty: 'वध ड्यूटी',
+          sortOt: 'वध ओटी',
+          sortName: 'नां A–Z',
+          noSyncedTitle: 'अजे कोई स्टाफ शीट नहीं',
+          noSyncedSub: 'जदों स्टाफ Google नाल साइन इन करेगा तां शीट इत्थे दिसेगी।',
+          noMatchTitle: 'कोई नहीं लब्भया',
+          noMatchSub: '"{q}" नाल कोई नाम नहीं मिल्या।',
+          loadMoreStaff: 'होर स्टाफ दिखाओ',
+          loadingMore: 'लोड हो रह्या है…',
+          authTitle: 'Google नाल साइन इन करो',
+          authSub: 'आपणा 26 तों 25 तारीख वाला हाज़री रजिस्टर चलाउण लई Google नाल साइन इन करो।',
+          authPrivacy: 'हर कोई सिर्फ आपणी शीट देख ते बदल सकदा है।',
+          authChecking: 'जांच हो रही है…',
+          authCheckingSub: 'थोड़ा इंतज़ार करो जी।',
+          authVerifyTitle: 'पक्का Google खाता चाहिदा है',
+          authVerifySub: 'तुहाडा ईमेल वेरीफाई नहीं है। दूजे Google खाते नाल आओ।',
+          onboardTitle: 'आपणा हाज़री रजिस्टर शुरू करो',
+          onboardSub: 'आपणा नां पा के 2026–2040 दी शीट बणाओ, Google नाल महफ़ूज़ सेव।',
+          yourName: 'तुहाडा नां',
+          createMySheet: 'मेरी शीट बणाओ',
+          openAllStaff: 'सारा स्टाफ देखो',
+          ownerBadge: 'मालिक',
+          guestName: 'महिमान',
+          notSignedInLocal: 'साइन इन नहीं · फ़ोन विच सेव',
+          syncOffline: 'ऑफ़लाइन · फ़ोन विच सेव',
+          syncing: 'सिंक हो रह्या है…',
+          syncFailed: 'सिंक रुक गया · फिर करो',
+          synced: 'सिंक हो गया',
+          localOnlySignIn: 'सिर्फ फ़ोन विच · सिंक लई साइन इन करो',
+          weekdays: ['ऐत', 'सोम', 'मंगल', 'बुध', 'वीर', 'शुक्र', 'शनि'],
+          daysFull: ['ऐतवार', 'सोमवार', 'मंगलवार', 'बुधवार', 'वीरवार', 'शुक्रवार', 'शनिवार']
+        },
+        raj: {
+          appName: 'हाजरी रजिस्टर',
+          appTagline: '26 सूं 25 तारीख शिफ्ट अर हाजरी रजिस्टर',
+          navSheet: 'म्हारी शीट',
+          navOverview: 'सगळो स्टाफ',
+          navBackup: 'बैकअप',
+          cancel: 'रद्द करो',
+          cancelX: '✕ रद्द करो',
+          save: 'सेव करो',
+          close: 'बंद करो',
+          done: 'हो ग्यो',
+          apply: 'लागू करो',
+          confirm: 'पक्को करो',
+          undo: 'पाछो ल्यो',
+          retry: 'फेर कोशिश',
+          edit: 'बदलो',
+          deleteStaffBtn: 'स्टाफ हटाओ',
+          addName: '+ नाम जोड़ो',
+          dutyWord: 'ड्यूटी',
+          otWord: 'ओटी',
+          off: 'छुट्टी',
+          todayWord: 'आज',
+          calendar: 'कैलेंडर',
+          list: 'लिस्ट',
+          markToday: 'आज री हाजरी',
+          markTodaySub: 'आज री शिफ्ट लगाओ',
+          markedToday: '✓ आज री हाजरी लाग गी',
+          markedTodaySub: 'बदलवा सारू दबाओ',
+          selectDays: 'घणा दिन चुणो',
+          selectDaysSub: 'एक साथ बदलो',
+          dutyPlus1Ot: 'ड्यूटी + 1 ओटी',
+          dutyPlus2Ot: 'ड्यूटी + 2 ओटी',
+          customShifts: 'आपणी शिफ्ट चुणो',
+          photoPrivacyNote: 'सुरक्षित सेव · सिर्फ थानै अर मालिक नै दिखैगी',
+          signInGoogle: 'Google सूं साइन इन करो',
+          signOut: 'बाहर निकळो',
+          cloudSync: 'क्लाउड सिंक',
+          languageTitle: 'बोली / भाषा',
+          dailyReminder: 'रोज़ रो याद-दिलावो',
+          dailyReminderSub: 'फ़ोन कैलेंडर मांय रोज़ अलर्ट',
+          addToCalendar: 'कैलेंडर मांय जोड़ो',
+          celebrationsTitle: 'बधाई अर हिसाब',
+          celebrationsSub: 'लगातार दिन, लक्ष्य अर चाल',
+          themeTitle: 'थीम',
+          themeDark: 'डार्क',
+          themeLight: 'लाइट',
+          switchBtn: 'बदलो',
+          backupExport: 'बैकअप अर एक्सपोर्ट',
+          backupExportSub: 'CSV, JSON बैकअप/पाछो, Google Sheets अर रीसेट',
+          syncNow: 'हमे सिंक करो',
+          toolsTitle: 'बैकअप अर रजिस्टर औज़ार',
+          toolsCloudLabel: 'क्लाउड सिंक / Google खातो',
+          exportBackupSection: 'एक्सपोर्ट अर बैकअप',
+          exportCsv: 'CSV काढ़ो',
+          exportJson: 'पूरो बैकअप (.json)',
+          restoreJson: 'बैकअप पाछो लाओ (.json)',
+          backupGSheet: 'Google Sheets मांय बैकअप',
+          gsheetReady: 'थारी Google Sheet तैयार है',
+          openSheet: 'शीट खोलो ↗',
+          dangerZone: 'ख़तरे वाळी जगह',
+          resetAllBtn: 'सगळो रिकॉर्ड साफ करो',
+          pickCycleTitle: 'महीनो चुणो',
+          cycleActionsTitle: 'महीना रा काम',
+          markStdShiftA: 'पूरी शिफ्ट A लगाओ',
+          copyPrevCycle: 'पाछलो महीनो कॉपी करो',
+          shareSummary: 'हिसाब भेजो',
+          clearCycle: 'ओ महीनो खाली करो',
+          customShiftsTitle: 'शिफ्ट चुणो',
+          confirmTitle: 'पक्को करो',
+          shiftsLabel: 'शिफ्ट (A / B / C)',
+          shiftA: 'शिफ्ट A',
+          shiftB: 'शिफ्ट B',
+          shiftC: 'शिफ्ट C',
+          morning: 'सुबह',
+          evening: 'शाम',
+          night: 'रात',
+          quickPresets: 'झटपट ड्यूटी अर ओटी',
+          offPreset: 'छुट्टी (0)',
+          offPresetSub: '0 ड्यूटी · 0 ओटी',
+          oneDutyPreset: '1 ड्यूटी (A)',
+          oneDutyPresetSub: '1 ड्यूटी · 0 ओटी',
+          shiftsAB: 'शिफ्ट A + B',
+          shiftsABC: 'शिफ्ट A + B + C',
+          noteLabel: 'नोट',
+          notePlaceholder: 'शिफ्ट बारै लिखो...',
+          clearDay: 'ओ दिन साफ करो',
+          prevDay: '‹ पाछलो',
+          nextDay: 'अगलो ›',
+          nameLabel: 'नाम',
+          namePlaceholder: 'स्टाफ रो नाम लिखो',
+          dutyRateLabel: 'ड्यूटी रेट (₹)',
+          otRateLabel: 'ओटी रेट (₹)',
+          photoTitle: 'फ़ोटो',
+          takePhoto: 'फ़ोटो खींचो',
+          chooseGallery: 'गैलरी सूं चुणो',
+          useGooglePhoto: 'Google फ़ोटो लगाओ',
+          removePhoto: 'फ़ोटो हटाओ',
+          adjustPhoto: 'फ़ोटो ठीक करो',
+          cropHelp: 'सरका नै सेट करो · सिर्फ थानै अर मालिक नै दिखैगी',
+          goalSheetTitle: 'महीना रो लक्ष्य',
+          targetDutyDays: 'कितणी ड्यूटी',
+          targetSalary: 'कितणी तनख़्वाह (₹)',
+          goalHelp: 'आपणो लक्ष्य तय करो अर रोज़ री तरक्की देखो।',
+          clearGoal: 'लक्ष्य हटाओ',
+          saveGoal: 'लक्ष्य सेव करो',
+          setGoalShort: 'महीना रो लक्ष्य लगाओ',
+          setArrow: 'लगाओ →',
+          estSalary: 'अंदाज़न तनख़्वाह',
+          totalDuty: 'कुल ड्यूटी',
+          totalOt: 'कुल ओटी',
+          activeDays: 'काम रा दिन',
+          staffCount: 'कुल स्टाफ',
+          totalEstPayroll: 'सगळा स्टाफ री तनख़्वाह',
+          tapShiftToday: 'आज री शिफ्ट झटपट लगाओ',
+          loggedPrefix: 'लागी थकी',
+          greetMorning: 'खम्मा घणी',
+          greetAfternoon: 'खम्मा घणी',
+          greetEvening: 'खम्मा घणी',
+          dayOf: 'दिन {d} / {t} · {left}',
+          lastDay: 'आख़री दिन',
+          oneDayLeft: '1 दिन बाक़ी',
+          daysLeft: '{n} दिन बाक़ी',
+          cycleComplete: 'महीनो पूरो · {t} दिन',
+          upcoming: 'आवण वाळो · {t} दिन',
+          streakStart: 'आज सूं लगातार शुरू करो',
+          streakRun: '🔥 लगातार {n} दिन',
+          streakBest: 'सब सूं चोखो: {n} दिन',
+          vsLastCycle: 'पाछला महीना सूं',
+          noPriorCycle: 'पाछलो डेटा कोनी',
+          sameAsLast: 'पाछला जिणो',
+          avgPerDuty: 'औसत ड्यूटी',
+          shiftMix: 'शिफ्ट हिसाब',
+          bestCycle: 'सब सूं चोखो महीनो',
+          noHistory: 'अजे कोई कोनी',
+          last6Cycles: 'पाछला 6 महीना',
+          notMarkedPast: 'छूट्या दिन',
+          thisWeek: 'इण हफ़्ता',
+          allDays: 'सगळा दिन',
+          clearSelection: 'चुण्यो हटाओ',
+          daysSelected: '{n} दिन चुण्या',
+          selectDaysHint: 'दिन चुणो',
+          notMarkedFill: '{n} दिन खाली ({range}) · भरो',
+          addNotePrompt: 'नोट लिखो...',
+          noNote: 'कोई नोट कोनी',
+          totalLabel: 'कुल',
+          dateCol: 'तारीख',
+          dayCol: 'दिन',
+          staffNameCol: 'नाम',
+          accountCol: 'खातो',
+          estSalaryCol: 'तनख़्वाह',
+          backToOverview: 'सगळा स्टाफ पै पाछो',
+          syncedReadOnly: 'सिंक शीट (सिर्फ देखण सारू)',
+          fromLabel: 'खातो:',
+          markedTodayMeta: 'आज लागी: {m}/{t} · औसत: {avg}',
+          searchPlaceholder: 'नाम या ईमेल ढूंढो...',
+          refresh: 'ताज़ो करो',
+          sortSalary: 'घणी तनख़्वाह',
+          sortDuty: 'घणी ड्यूटी',
+          sortOt: 'घणी ओटी',
+          sortName: 'नाम A–Z',
+          noSyncedTitle: 'अजे कोई स्टाफ शीट कोनी',
+          noSyncedSub: 'जद स्टाफ Google सूं साइन इन करसी तो शीट अठै दिखसी।',
+          noMatchTitle: 'कोई कोनी मिल्यो',
+          noMatchSub: '"{q}" सूं कोई नाम कोनी मिल्यो।',
+          loadMoreStaff: 'और स्टाफ दिखाओ',
+          loadingMore: 'लोड हो रह्यो है…',
+          authTitle: 'Google सूं साइन इन करो',
+          authSub: 'आपणो 26 सूं 25 तारीख वाळो हाजरी रजिस्टर खोलण सारू Google सूं साइन इन करो।',
+          authPrivacy: 'हर कोई सिर्फ आपणी शीट देख अर बदल सकै है।',
+          authChecking: 'जांच चाल री है…',
+          authCheckingSub: 'थोड़ी देर रुको सा।',
+          authVerifyTitle: 'पक्को Google खातो चाहिजै',
+          authVerifySub: 'थांरो ईमेल वेरीफाई कोनी। दूसरा Google खाता सूं आओ।',
+          onboardTitle: 'आपणो हाजरी रजिस्टर शुरू करो',
+          onboardSub: 'आपणो नाम डाल कै 2026–2040 री शीट बणाओ, Google सूं सुरक्षित सेव।',
+          yourName: 'थांरो नाम',
+          createMySheet: 'म्हारी शीट बणाओ',
+          openAllStaff: 'सगळो स्टाफ देखो',
+          ownerBadge: 'मालिक',
+          guestName: 'महिमान',
+          notSignedInLocal: 'साइन इन कोनी · फ़ोन मांय सेव',
+          syncOffline: 'ऑफ़लाइन · फ़ोन मांय सेव',
+          syncing: 'सिंक हो रह्यो है…',
+          syncFailed: 'सिंक अटक्यो · फेर करो',
+          synced: 'सिंक हो ग्यो',
+          localOnlySignIn: 'सिर्फ फ़ोन मांय · सिंक सारू साइन इन करो',
+          weekdays: ['रवि', 'सोम', 'मंगल', 'बुध', 'गुरु', 'शुक्र', 'शनि'],
+          daysFull: ['रविवार', 'सोमवार', 'मंगलवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार']
+        }
+      };
+
+      function getLang() {
+        const stored = uiStoreGet(UI_LANG_KEY, 'en');
+        return I18N[stored] ? stored : 'en';
+      }
+
+      function t(key, vars) {
+        const lang = getLang();
+        const dict = I18N[lang] || I18N.en;
+        let val = dict[key];
+        if (val === undefined) val = I18N.en[key];
+        if (Array.isArray(val)) return val;
+        if (val === undefined) return key;
+        let str = String(val);
+        if (vars && typeof vars === 'object') {
+          Object.keys(vars).forEach(k => {
+            str = str.replace(new RegExp(`\\{${k}\\}`, 'g'), String(vars[k]));
+          });
+        }
+        return str;
+      }
+
+      function getDayNameLoc(dayNameEn) {
+        const idx = DAYS.indexOf(dayNameEn);
+        if (idx < 0) return dayNameEn;
+        const arr = t('daysFull');
+        return Array.isArray(arr) && arr[idx] ? arr[idx] : dayNameEn;
+      }
+
+      function applyLanguageUI() {
+        const lang = getLang();
+        const meta = LANG_META[lang] || LANG_META.en;
+        document.documentElement.lang = meta.htmlLang;
+        document.title = `${t('appName')} — ${t('appTagline')}`;
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          const k = el.getAttribute('data-i18n');
+          if (!k) return;
+          const txt = t(k);
+          if (typeof txt === 'string') el.textContent = txt;
+        });
+        const dsNote = document.getElementById('dsNoteInput');
+        if (dsNote) dsNote.placeholder = t('notePlaceholder');
+        const mName = document.getElementById('modalName');
+        if (mName) mName.placeholder = t('namePlaceholder');
+        const subEl = document.getElementById('profileLangSub');
+        if (subEl) subEl.textContent = meta.sub;
+        document.querySelectorAll('#profileLangGrid [data-lang-choice]').forEach(btn => {
+          const active = btn.dataset.langChoice === lang;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-checked', active ? 'true' : 'false');
+        });
+      }
+
+      function setLang(code) {
+        if (!I18N[code]) return;
+        uiStoreSet(UI_LANG_KEY, code);
+        applyLanguageUI();
+        syncAuthUI();
+        render();
+        haptic(8);
+        showToast(`${LANG_META[code].label} — ${t('languageTitle')}`);
+      }
       const ADMIN_EMAILS = ['sa8518430@gmail.com', 'fbnf221@gmail.com'];
       const ADMIN_PAGE_SIZE = 30;
       const YEARS = Array.from({ length: 15 }, (_, i) => 2026 + i);
@@ -4738,8 +5846,8 @@
           const selTitle = document.getElementById('selectModeTitle');
           if (selTitle) {
             selTitle.textContent = selectedKeys.size > 0
-              ? `${selectedKeys.size} day${selectedKeys.size === 1 ? '' : 's'} selected`
-              : 'Select days';
+              ? t('daysSelected', { n: selectedKeys.size, s: selectedKeys.size === 1 ? '' : 's' })
+              : t('selectDaysHint');
           }
           const todayInfo = getTodayKeyAndCycle();
           const todayMarked = calcRow(getEntry(staff, todayInfo.key)).duty > 0;
@@ -4750,11 +5858,11 @@
           if (markBtn && markLabel && markSub) {
             markBtn.classList.toggle('is-done-today', todayMarked && isCurrentCycleShown);
             if (todayMarked && isCurrentCycleShown) {
-              markLabel.textContent = '✓ Marked Today';
-              markSub.textContent = 'आज की हाज़िरी · Edit';
+              markLabel.textContent = t('markedToday');
+              markSub.textContent = t('markedTodaySub');
             } else {
-              markLabel.textContent = 'Mark Today';
-              markSub.textContent = 'आज की हाज़िरी';
+              markLabel.textContent = t('markToday');
+              markSub.textContent = t('markTodaySub');
             }
           }
         } else {
@@ -4787,6 +5895,8 @@
         const wasOpen = backdrop.classList.contains('open');
         const sheet = backdrop.querySelector('.sheet');
         if (sheet) sheet.style.transform = '';
+        const scroller = backdrop.querySelector('.profile-sheet-scroll');
+        if (scroller) scroller.scrollTop = 0;
         backdrop.classList.add('open');
         if (!wasOpen) {
           openSheetStack = openSheetStack.filter(id => id !== backdropId);
@@ -4974,8 +6084,8 @@
                   <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
                 </svg>
               </div>
-              <h2>Checking Google Sign-In…</h2>
-              <p>Please wait while your account session is verified.</p>
+              <h2>${escapeHTML(t('authChecking'))}</h2>
+              <p>${escapeHTML(t('authCheckingSub'))}</p>
               <div class="form-stack" aria-hidden="true">
                 <div class="skeleton-line" style="height:44px;width:100%;"></div>
                 <div class="skeleton-line" style="width:70%;"></div>
@@ -4994,9 +6104,9 @@
                   <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
                 </svg>
               </div>
-              <h2>Verified Google account required</h2>
-              <p>Your account email is not verified. Please sign out and sign in with a verified Google account.</p>
-              <button type="button" id="authGateSignOutBtn" class="btn-danger" style="width:100%;">Sign Out</button>
+              <h2>${escapeHTML(t('authVerifyTitle'))}</h2>
+              <p>${escapeHTML(t('authVerifySub'))}</p>
+              <button type="button" id="authGateSignOutBtn" class="btn-danger" style="width:100%;">${escapeHTML(t('signOut'))}</button>
             </section>
           `;
           document.getElementById('authGateSignOutBtn')?.addEventListener('click', () => logOutGoogle());
@@ -5011,8 +6121,8 @@
                 <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
               </svg>
             </div>
-            <h2>Google se Sign In karein</h2>
-            <p>App kholne aur apna 26th–25th attendance register use karne ke liye Google account se sign in karna zaroori hai.</p>
+            <h2>${escapeHTML(t('authTitle'))}</h2>
+            <p>${escapeHTML(t('authSub'))}</p>
             <div style="display:flex;flex-direction:column;gap:10px;margin-top:var(--sp-3);">
               <button type="button" id="authGateSignInBtn" class="btn-primary" style="width:100%;min-height:48px;font-size:0.95rem;">
                 <span class="gsi-btn-icon" aria-hidden="true">
@@ -5023,10 +6133,10 @@
                     <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path>
                   </svg>
                 </span>
-                <span>Sign in with Google</span>
+                <span>${escapeHTML(t('signInGoogle'))}</span>
               </button>
               <p style="margin:0;font-size:0.8125rem;color:var(--muted);text-align:center;">
-                Har staff member sirf apna personal sheet dekh aur edit kar sakta hai.
+                ${escapeHTML(t('authPrivacy'))}
               </p>
             </div>
           </section>
@@ -5050,30 +6160,30 @@
                 <path d="M8 7h8M8 11h8M8 15h5"></path>
               </svg>
             </div>
-            <h2>Apna attendance register shuru karein</h2>
-            <p>Enter your name to create your personal 2026–2040 attendance sheet, synced safely with your Google account.</p>
+            <h2>${escapeHTML(t('onboardTitle'))}</h2>
+            <p>${escapeHTML(t('onboardSub'))}</p>
             <form id="onboardForm" class="form-stack" novalidate>
               <div class="field">
-                <label for="obName">Your Name</label>
-                <input id="obName" type="text" required placeholder="e.g. Sumit" autocomplete="name" />
+                <label for="obName">${escapeHTML(t('yourName'))}</label>
+                <input id="obName" type="text" required placeholder="${escapeHTML(t('namePlaceholder'))}" autocomplete="name" />
                 <div id="obNameError" class="field-error" role="alert"></div>
               </div>
               <div class="form-row">
                 <div class="field">
-                  <label for="obDutyRate">Duty Rate (₹)</label>
+                  <label for="obDutyRate">${escapeHTML(t('dutyRateLabel'))}</label>
                   <input id="obDutyRate" type="number" inputmode="numeric" min="0" step="1" value="690" required />
                   <div id="obDutyError" class="field-error" role="alert"></div>
                 </div>
                 <div class="field">
-                  <label for="obOtRate">OT Rate (₹)</label>
+                  <label for="obOtRate">${escapeHTML(t('otRateLabel'))}</label>
                   <input id="obOtRate" type="number" inputmode="numeric" min="0" step="1" value="690" required />
                   <div id="obOtError" class="field-error" role="alert"></div>
                 </div>
               </div>
               <div style="margin-top: var(--sp-2); display: flex; flex-direction: column; gap: 8px;">
-                <button type="submit" class="btn-primary" style="width:100%;">Create My Sheet</button>
+                <button type="submit" class="btn-primary" style="width:100%;">${escapeHTML(t('createMySheet'))}</button>
                 ${isCurrentUserAdmin()
-                  ? `<button type="button" id="obAdminOverviewBtn" style="width:100%;">Open All Staff Overview</button>`
+                  ? `<button type="button" id="obAdminOverviewBtn" style="width:100%;">${escapeHTML(t('openAllStaff'))}</button>`
                   : ''
                 }
               </div>
@@ -6248,10 +7358,13 @@
         const displayName = authUser?.displayName || activeStaff?.name || 'Guest';
         const initials = getInitials(displayName);
         if (avatarEl) avatarEl.innerHTML = renderAvatarMarkup(getAccountPhotoSrc(), initials);
-        if (nameEl) nameEl.textContent = displayName;
-        if (ownerBadge) ownerBadge.style.display = isCurrentUserAdmin() ? 'inline-flex' : 'none';
+        if (nameEl) nameEl.textContent = displayName === 'Guest' ? t('guestName') : displayName;
+        if (ownerBadge) {
+          ownerBadge.style.display = isCurrentUserAdmin() ? 'inline-flex' : 'none';
+          ownerBadge.textContent = t('ownerBadge');
+        }
         if (emailEl) {
-          emailEl.textContent = signedIn ? (authUser.email || '') : 'Not signed in · Saved on this device';
+          emailEl.textContent = signedIn ? (authUser.email || '') : t('notSignedInLocal');
         }
         if (signInWrap) signInWrap.style.display = signedIn ? 'none' : 'block';
         if (signOutBtn) signOutBtn.style.display = signedIn ? '' : 'none';
@@ -6260,17 +7373,17 @@
         if (syncSub && retryBtn) {
           retryBtn.style.display = 'none';
           if (offline || uiSyncState === 'offline') {
-            syncSub.textContent = 'Offline · Changes saved locally';
+            syncSub.textContent = t('syncOffline');
           } else if (uiSyncState === 'syncing') {
-            syncSub.textContent = 'Syncing…';
+            syncSub.textContent = t('syncing');
           } else if (uiSyncState === 'failed') {
-            syncSub.textContent = 'Sync failed · Tap Retry';
+            syncSub.textContent = t('syncFailed');
             retryBtn.style.display = '';
           } else if (signedIn) {
-            const t = formatShortTime(uiLastSyncAt);
-            syncSub.textContent = t ? `Synced · ${t}` : 'Synced';
+            const tm = formatShortTime(uiLastSyncAt);
+            syncSub.textContent = tm ? `${t('synced')} · ${tm}` : t('synced');
           } else {
-            syncSub.textContent = 'Local only · Sign in to sync';
+            syncSub.textContent = t('localOnlySignIn');
           }
         }
         if (reminderInp) {
@@ -6282,8 +7395,9 @@
           funToggle.setAttribute('aria-checked', on ? 'true' : 'false');
         }
         if (themeSub) {
-          themeSub.textContent = document.documentElement.classList.contains('dark') ? 'Dark' : 'Light';
+          themeSub.textContent = document.documentElement.classList.contains('dark') ? t('themeDark') : t('themeLight');
         }
+        applyLanguageUI();
       }
 
       function downloadDailyReminderIcs(timeStr) {
@@ -6357,6 +7471,12 @@
         syncProfileSheetUI();
         render();
         showToast(next === '1' ? 'Celebrations & insights on' : 'Celebrations & insights off');
+      });
+      document.querySelectorAll('#profileLangGrid [data-lang-choice]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const code = btn.dataset.langChoice;
+          if (code && code !== getLang()) setLang(code);
+        });
       });
       document.getElementById('profileThemeBtn').addEventListener('click', () => {
         const isDark = document.documentElement.classList.contains('dark');
@@ -6862,9 +7982,9 @@
                   <span>${escapeHTML(s.name)}</span>
                 </button>
               `).join('')}
-              <button type="button" id="addStaffBtn" class="staff-add-chip">+ Add Name</button>
+              <button type="button" id="addStaffBtn" class="staff-add-chip">${escapeHTML(t('addName'))}</button>
             </div>
-            ${staff && !inspectedRemoteStaff ? `<button type="button" id="renameStaffBtn" class="staff-edit-btn" aria-label="Edit staff or rates">Edit</button>` : ''}
+            ${staff && !inspectedRemoteStaff ? `<button type="button" id="renameStaffBtn" class="staff-edit-btn" aria-label="Edit staff or rates">${escapeHTML(t('edit'))}</button>` : ''}
           </div>
         `;
       }
@@ -6886,7 +8006,7 @@
               </button>
               <button type="button" id="cycleNextBtn" class="cycle-step-btn" aria-label="Next cycle">&rsaquo;</button>
             </div>
-            ${isCurrent ? '' : '<button type="button" id="cycleTodayChip" class="cycle-today-chip" aria-label="Jump to current cycle">Today</button>'}
+            ${isCurrent ? '' : `<button type="button" id="cycleTodayChip" class="cycle-today-chip" aria-label="Jump to current cycle">${escapeHTML(t('todayWord'))}</button>`}
             ${isReadOnlyRemote || hideMoreBtn ? '' : `<button type="button" id="cycleActionsBtn" class="cycle-more-btn" aria-label="Cycle actions">&hellip;</button>`}
           </div>
         `;
@@ -6953,14 +8073,14 @@
           const desc = sameMonth
             ? `${missed[0].dayNum}, ${missed[1].dayNum} ${missed[1].monthShort}`
             : missed.map(d => `${d.dayNum} ${d.monthShort}`).join(', ');
-          return `${count} not marked (${desc}) · Fill`;
+          return t('notMarkedFill', { n: count, range: desc });
         }
         const first = missed[0];
         const last = missed[missed.length - 1];
         const range = first.monthShort === last.monthShort
           ? `${first.dayNum}–${last.dayNum} ${last.monthShort}`
           : `${first.dayNum} ${first.monthShort}–${last.dayNum} ${last.monthShort}`;
-        return `${count} not marked (${range}) · Fill`;
+        return t('notMarkedFill', { n: count, range });
       }
 
       /* Ethical Engagement, Milestones & Share Card Helpers */
@@ -6973,7 +8093,7 @@
 
       function getTimeGreeting(name, hourOverride) {
         const h = typeof hourOverride === 'number' ? hourOverride : new Date().getHours();
-        const salutation = h < 12 ? 'Good morning' : (h < 17 ? 'Good afternoon' : 'Good evening');
+        const salutation = h < 12 ? t('greetMorning') : (h < 17 ? t('greetAfternoon') : t('greetEvening'));
         const first = String(name || '').trim().split(/\s+/)[0] || '';
         return first ? `${salutation}, ${first}` : salutation;
       }
@@ -6985,17 +8105,17 @@
           const idx = dates.findIndex(d => d.key === todayInfo.key);
           const dayNum = idx >= 0 ? idx + 1 : 1;
           const left = Math.max(0, total - dayNum);
-          const leftTxt = left === 0 ? 'Last day' : (left === 1 ? '1 day left' : `${left} days left`);
+          const leftTxt = left === 0 ? t('lastDay') : (left === 1 ? t('oneDayLeft') : t('daysLeft', { n: left }));
           return {
-            text: `Day ${dayNum} of ${total} · ${leftTxt}`,
+            text: t('dayOf', { d: dayNum, t: total, left: leftTxt }),
             pct: Math.max(3, Math.min(100, Math.round((dayNum / total) * 100)))
           };
         }
         const lastKey = dates[dates.length - 1]?.key || '';
         if (lastKey && lastKey < todayInfo.key) {
-          return { text: `Cycle complete · ${total} days`, pct: 100 };
+          return { text: t('cycleComplete', { t: total }), pct: 100 };
         }
-        return { text: `Upcoming · ${total} days`, pct: 0 };
+        return { text: t('upcoming', { t: total }), pct: 0 };
       }
 
       function calcStreakInfo(staff, todayKeyOverride) {
@@ -7073,14 +8193,14 @@
       function renderStreakMarkup(streak) {
         if (!streak) return '';
         const text = streak.current > 0
-          ? `🔥 ${streak.current} day${streak.current === 1 ? '' : 's'} in a row`
-          : 'Start your streak today';
+          ? t('streakRun', { n: streak.current, s: streak.current === 1 ? '' : 's' })
+          : t('streakStart');
         const bestText = streak.best > 0
-          ? `<span class="streak-best">Best: ${streak.best} day${streak.best === 1 ? '' : 's'}</span>`
+          ? `<span class="streak-best">${escapeHTML(t('streakBest', { n: streak.best, s: streak.best === 1 ? '' : 's' }))}</span>`
           : '';
         return `
           <div class="streak-row" id="streakRow">
-            <span class="streak-chip">${text}</span>
+            <span class="streak-chip">${escapeHTML(text)}</span>
             ${bestText}
           </div>
         `;
@@ -7101,12 +8221,12 @@
       function renderInsightsMarkup(insights, totals, staff) {
         if (!insights || uiStoreGet(UI_INSIGHTS_DISMISS_KEY, '') === '1') return '';
         const diffHtml = !insights.hasPrev
-          ? `<span class="neg-amt">No prior cycle</span>`
+          ? `<span class="neg-amt">${escapeHTML(t('noPriorCycle'))}</span>`
           : insights.prevDiff > 0
             ? `<span class="insight-val pos-amt">+${formatINR(insights.prevDiff)}</span>`
             : insights.prevDiff < 0
               ? `<span class="insight-val neg-amt">-${formatINR(Math.abs(insights.prevDiff))}</span>`
-              : `<span class="insight-val neg-amt">Same as last</span>`;
+              : `<span class="insight-val neg-amt">${escapeHTML(t('sameAsLast'))}</span>`;
         const mix = calcShiftMix(staff || getActiveStaff(), totals ? totals.dates : []);
         const mixPctA = mix.total > 0 ? Math.round((mix.a / mix.total) * 100) : 0;
         const mixPctB = mix.total > 0 ? Math.round((mix.b / mix.total) * 100) : 0;
@@ -7117,22 +8237,22 @@
               <div class="insight-card">
                 <div class="insight-head">
                   <span class="insight-icon" aria-hidden="true">↗</span>
-                  <span>vs last cycle</span>
+                  <span>${escapeHTML(t('vsLastCycle'))}</span>
                 </div>
                 ${diffHtml}
               </div>
               <div class="insight-card">
                 <div class="insight-head">
                   <span class="insight-icon" aria-hidden="true">₹</span>
-                  <span>Avg per duty</span>
+                  <span>${escapeHTML(t('avgPerDuty'))}</span>
                 </div>
                 <div class="insight-val amt-nowrap">${formatINR(insights.avgPerDuty)}</div>
-                <div class="insight-sub">${totals.totalDuty} duty</div>
+                <div class="insight-sub">${totals.totalDuty} ${escapeHTML(t('dutyWord'))}</div>
               </div>
               <div class="insight-card">
                 <div class="insight-head">
                   <span class="insight-icon" aria-hidden="true">◔</span>
-                  <span>Shift mix</span>
+                  <span>${escapeHTML(t('shiftMix'))}</span>
                 </div>
                 <div class="shift-mix-bar" aria-hidden="true">
                   ${mix.total > 0 ? `
@@ -7146,15 +8266,15 @@
               <div class="insight-card">
                 <div class="insight-head">
                   <span class="insight-icon" aria-hidden="true">★</span>
-                  <span>Best cycle</span>
+                  <span>${escapeHTML(t('bestCycle'))}</span>
                 </div>
                 <div class="insight-val amt-nowrap">${insights.bestCycle ? formatINR(insights.bestCycle.salary) : '—'}</div>
-                <div class="insight-sub">${insights.bestCycle ? `${escapeHTML(insights.bestCycle.label)} ${insights.bestCycle.year}` : 'No history yet'}</div>
+                <div class="insight-sub">${insights.bestCycle ? `${escapeHTML(insights.bestCycle.label)} ${insights.bestCycle.year}` : escapeHTML(t('noHistory'))}</div>
               </div>
               <button type="button" class="insight-spark-btn" id="insightSparkBtn" aria-label="View 6 cycle salary trend and pick cycle">
                 <div class="insight-head">
                   <span class="insight-icon" aria-hidden="true">▥</span>
-                  <span>Last 6 cycles</span>
+                  <span>${escapeHTML(t('last6Cycles'))}</span>
                 </div>
                 <div class="spark-bars" aria-hidden="true">
                   ${insights.spark.map(b => {
@@ -7569,13 +8689,7 @@
         return `
           <section class="calendar-wrap" aria-label="Cycle calendar grid">
             <div class="cal-weekdays" aria-hidden="true">
-              <span class="cal-weekday">Sun</span>
-              <span class="cal-weekday">Mon</span>
-              <span class="cal-weekday">Tue</span>
-              <span class="cal-weekday">Wed</span>
-              <span class="cal-weekday">Thu</span>
-              <span class="cal-weekday">Fri</span>
-              <span class="cal-weekday">Sat</span>
+              ${(t('weekdays')).map(wd => `<span class="cal-weekday">${escapeHTML(wd)}</span>`).join('')}
             </div>
             <div class="cal-grid ${selectMode ? 'is-select-mode' : ''}" id="calGrid">
               ${leading}${cells}${trailing}
@@ -7605,7 +8719,7 @@
         const missedDays = isReadOnlyRemote ? [] : getMissedPastDays(staff, totals.dates);
         const missedSig = `${staff.id}_${state.activeYear}_${state.activeCycle}_${missedDays.map(d => d.key).join(',')}`;
         const showMissed = !selectMode && missedDays.length > 0 && uiStoreGet(UI_MISSED_DISMISS_KEY, '') !== missedSig;
-        const breakdownText = `${totals.totalDuty} duty × ${formatINR(staff.dutyRate)} + ${totals.totalOt} OT × ${formatINR(staff.otRate)}`;
+        const breakdownText = `${totals.totalDuty} ${t('dutyWord')} × ${formatINR(staff.dutyRate)} + ${totals.totalOt} ${t('otWord')} × ${formatINR(staff.otRate)}`;
 
         const heroHtml = `
           <section class="hero-card" id="heroCard" aria-label="Cycle Summary">
@@ -7620,31 +8734,31 @@
             ` : ''}
             <div class="hero-top">
               <div>
-                <div class="hero-label">Estimated Salary (${CYCLES[state.activeCycle].label} ${state.activeYear})</div>
+                <div class="hero-label">${escapeHTML(t('estSalary'))} (${CYCLES[state.activeCycle].label} ${state.activeYear})</div>
                 <div class="hero-amount-wrap" id="heroAmountWrap">
                   <div class="hero-amount" id="kpiSalary"><span class="hero-currency">₹</span>${escapeHTML(formatINR(startSalary).slice(1))}</div>
                 </div>
               </div>
               <button type="button" id="heroRatesChip" class="hero-rates-chip" ${isReadOnlyRemote ? 'disabled' : ''} aria-label="Edit staff rates">
-                Duty ${formatINR(staff.dutyRate)} &middot; OT ${formatINR(staff.otRate)}${isReadOnlyRemote ? '' : ' <span aria-hidden="true">✎</span>'}
+                ${escapeHTML(t('dutyWord'))} ${formatINR(staff.dutyRate)} &middot; ${escapeHTML(t('otWord'))} ${formatINR(staff.otRate)}${isReadOnlyRemote ? '' : ' <span aria-hidden="true">✎</span>'}
               </button>
             </div>
             <div class="hero-metrics">
               <div class="hero-metric">
-                <span class="hero-metric-label"><span class="metric-dot is-ok" aria-hidden="true"></span>Total Duty</span>
+                <span class="hero-metric-label"><span class="metric-dot is-ok" aria-hidden="true"></span>${escapeHTML(t('totalDuty'))}</span>
                 <span class="hero-metric-val" id="kpiDuty">${startDuty}</span>
               </div>
               <div class="hero-metric">
-                <span class="hero-metric-label"><span class="metric-dot is-ot" aria-hidden="true"></span>Total OT</span>
+                <span class="hero-metric-label"><span class="metric-dot is-ot" aria-hidden="true"></span>${escapeHTML(t('totalOt'))}</span>
                 <span class="hero-metric-val" id="kpiOt">${startOt}</span>
               </div>
               <div class="hero-metric">
-                <span class="hero-metric-label"><span class="metric-dot is-ink" aria-hidden="true"></span>Active Days</span>
+                <span class="hero-metric-label"><span class="metric-dot is-ink" aria-hidden="true"></span>${escapeHTML(t('activeDays'))}</span>
                 <span class="hero-metric-val" id="kpiActive">${startActive}</span>
               </div>
             </div>
             <div class="hero-meta-row">
-              <span class="hero-breakdown" id="kpiBreakdown">${breakdownText}</span>
+              <span class="hero-breakdown" id="kpiBreakdown">${escapeHTML(breakdownText)}</span>
             </div>
             ${!isReadOnlyRemote ? (() => {
               const g = getStaffGoal(staff.id);
@@ -7653,19 +8767,19 @@
               const pctDuty = g.duty > 0 ? Math.min(100, Math.round((totals.totalDuty / g.duty) * 100)) : -1;
               const mainPct = pctSalary >= 0 ? pctSalary : (pctDuty >= 0 ? pctDuty : 0);
               const goalTitle = !hasGoal
-                ? 'Set monthly goal'
+                ? t('setGoalShort')
                 : (g.salary > 0 && g.duty > 0
-                  ? `Goal: ${totals.totalDuty}/${g.duty} duty · ${formatINR(totals.salary)} / ${formatINR(g.salary)}`
+                  ? `${totals.totalDuty}/${g.duty} ${t('dutyWord')} · ${formatINR(totals.salary)} / ${formatINR(g.salary)}`
                   : (g.salary > 0
-                    ? `Salary goal: ${formatINR(totals.salary)} / ${formatINR(g.salary)}`
-                    : `Duty goal: ${totals.totalDuty} / ${g.duty} duties`));
+                    ? `${formatINR(totals.salary)} / ${formatINR(g.salary)}`
+                    : `${totals.totalDuty} / ${g.duty} ${t('dutyWord')}`));
               return `
                 <button type="button" id="heroGoalBtn" class="hero-goal-row" aria-label="Edit monthly goal">
                   <div class="hero-goal-copy">
                     <span class="hero-goal-title" id="heroGoalTitle">${escapeHTML(goalTitle)}</span>
                     ${hasGoal ? `<div class="hero-goal-bar" aria-hidden="true"><div class="hero-goal-fill" id="heroGoalFill" style="width:${mainPct}%;"></div></div>` : ''}
                   </div>
-                  <span class="hero-goal-pct" id="heroGoalPct">${hasGoal ? `${mainPct}%` : 'Set →'}</span>
+                  <span class="hero-goal-pct" id="heroGoalPct">${hasGoal ? `${mainPct}%` : escapeHTML(t('setArrow'))}</span>
                 </button>
               `;
             })() : ''}
@@ -7677,11 +8791,11 @@
         const todayQuickHtml = (!isReadOnlyRemote && !selectMode && todayObj) ? (() => {
           const tEn = getEntry(staff, todayObj.key);
           const { duty: tDuty, ot: tOt } = calcRow(tEn);
-          const tSub = tDuty === 0 ? 'Tap a shift to log today instantly' : (tOt > 0 ? `Logged: ${tDuty} duty + ${tOt} OT` : `Logged: ${tDuty} duty`);
+          const tSub = tDuty === 0 ? t('tapShiftToday') : (tOt > 0 ? `${t('loggedPrefix')}: ${tDuty} ${t('dutyWord')} + ${tOt} ${t('otWord')}` : `${t('loggedPrefix')}: ${tDuty} ${t('dutyWord')}`);
           return `
             <div class="today-quick-card" id="todayQuickCard" role="region" aria-label="Quick mark today's attendance">
               <div class="today-quick-meta">
-                <div class="today-quick-title">Today · ${escapeHTML(`${todayObj.dayNum} ${todayObj.monthShort}`)}</div>
+                <div class="today-quick-title">${escapeHTML(t('todayWord'))} · ${escapeHTML(`${todayObj.dayNum} ${todayObj.monthShort}`)}</div>
                 <div class="today-quick-sub" id="todayQuickSub">${escapeHTML(tSub)}</div>
               </div>
               <div class="today-quick-btns">
@@ -7705,8 +8819,8 @@
         const viewSwitchHtml = `
           <div class="view-switch-row">
             <div class="view-switch-seg" role="tablist" aria-label="Attendance view mode">
-              <button type="button" role="tab" class="view-seg-btn ${uiView === 'calendar' ? 'is-active' : ''}" data-ui-view="calendar" aria-selected="${uiView === 'calendar' ? 'true' : 'false'}">Calendar</button>
-              <button type="button" role="tab" class="view-seg-btn ${uiView === 'list' ? 'is-active' : ''}" data-ui-view="list" aria-selected="${uiView === 'list' ? 'true' : 'false'}">List</button>
+              <button type="button" role="tab" class="view-seg-btn ${uiView === 'calendar' ? 'is-active' : ''}" data-ui-view="calendar" aria-selected="${uiView === 'calendar' ? 'true' : 'false'}">${escapeHTML(t('calendar'))}</button>
+              <button type="button" role="tab" class="view-seg-btn ${uiView === 'list' ? 'is-active' : ''}" data-ui-view="list" aria-selected="${uiView === 'list' ? 'true' : 'false'}">${escapeHTML(t('list'))}</button>
             </div>
             ${missedHtml}
           </div>
@@ -7714,10 +8828,10 @@
 
         const shortcutsHtml = selectMode ? `
           <div class="select-shortcuts-bar" aria-label="Selection shortcuts">
-            <button type="button" class="shortcut-chip" data-sel-shortcut="unmarked-past">Not marked past days</button>
-            <button type="button" class="shortcut-chip" data-sel-shortcut="this-week">This week</button>
-            <button type="button" class="shortcut-chip" data-sel-shortcut="all">All days</button>
-            <button type="button" class="shortcut-chip" data-sel-shortcut="clear">Clear selection</button>
+            <button type="button" class="shortcut-chip" data-sel-shortcut="unmarked-past">${escapeHTML(t('notMarkedPast'))}</button>
+            <button type="button" class="shortcut-chip" data-sel-shortcut="this-week">${escapeHTML(t('thisWeek'))}</button>
+            <button type="button" class="shortcut-chip" data-sel-shortcut="all">${escapeHTML(t('allDays'))}</button>
+            <button type="button" class="shortcut-chip" data-sel-shortcut="clear">${escapeHTML(t('clearSelection'))}</button>
           </div>
         ` : '';
 
@@ -7736,8 +8850,8 @@
                     <button type="button" class="day-card-date-btn" data-open-day="${d.key}" ${isReadOnlyRemote ? 'disabled' : ''} aria-label="Edit ${d.dayNum} ${d.monthShort} (${d.dayName})">
                       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                         <span class="day-date-main">${d.dayNum} ${d.monthShort}</span>
-                        <span class="day-name-sub">${d.dayName}</span>
-                        ${d.isToday ? '<span class="today-badge">Today</span>' : ''}
+                        <span class="day-name-sub">${escapeHTML(getDayNameLoc(d.dayName))}</span>
+                        ${d.isToday ? `<span class="today-badge">${escapeHTML(t('todayWord'))}</span>` : ''}
                       </div>
                     </button>
                     <div class="day-status-wrap">${getStatusChipMarkup(duty, ot)}</div>
@@ -7755,7 +8869,7 @@
                       </button>
                     </div>
                     <button type="button" class="day-note-trigger ${en.note ? 'has-note' : ''}" data-open-day="${d.key}" ${isReadOnlyRemote ? 'disabled' : ''} aria-label="Note for ${d.dayNum} ${d.monthShort}">
-                      <span class="day-note-text">${en.note ? escapeHTML(en.note) : (isReadOnlyRemote ? 'No note' : 'Add note...')}</span>
+                      <span class="day-note-text">${en.note ? escapeHTML(en.note) : escapeHTML(isReadOnlyRemote ? t('noNote') : t('addNotePrompt'))}</span>
                     </button>
                   </div>
                 </article>
@@ -7766,12 +8880,12 @@
           <!-- Mobile Cycle Footer Summary -->
           <div class="cycle-footer-card">
             <div>
-              <div class="hero-metric-label">Total (${CYCLES[state.activeCycle].label})</div>
+              <div class="hero-metric-label">${escapeHTML(t('totalLabel'))} (${CYCLES[state.activeCycle].label})</div>
               <div class="mono amt-nowrap" style="font-weight:700;color:var(--ink);" id="mobFootSalary">${formatINR(totals.salary)}</div>
             </div>
             <div class="mono" style="font-size:0.875rem;color:var(--muted);">
-              Duty <strong style="color:var(--ink);" id="mobFootDuty">${totals.totalDuty}</strong> &middot;
-              OT <strong style="color:var(--ink);" id="mobFootOt">${totals.totalOt}</strong>
+              ${escapeHTML(t('dutyWord'))} <strong style="color:var(--ink);" id="mobFootDuty">${totals.totalDuty}</strong> &middot;
+              ${escapeHTML(t('otWord'))} <strong style="color:var(--ink);" id="mobFootOt">${totals.totalOt}</strong>
             </div>
           </div>
 
@@ -7780,14 +8894,14 @@
             <table class="ledger">
               <thead>
                 <tr>
-                  <th>Date</th>
-                  <th>Day</th>
+                  <th>${escapeHTML(t('dateCol'))}</th>
+                  <th>${escapeHTML(t('dayCol'))}</th>
                   <th class="center">A</th>
                   <th class="center">B</th>
                   <th class="center">C</th>
-                  <th class="right">Duty</th>
-                  <th class="right">OT</th>
-                  <th>Note</th>
+                  <th class="right">${escapeHTML(t('dutyWord'))}</th>
+                  <th class="right">${escapeHTML(t('otWord'))}</th>
+                  <th>${escapeHTML(t('noteLabel'))}</th>
                 </tr>
               </thead>
               <tbody>
@@ -7800,10 +8914,10 @@
                     <tr class="${cls}" data-key="${d.key}">
                       <td class="mono date-cell">
                         <button type="button" class="btn-quiet" data-open-day="${d.key}" ${isReadOnlyRemote ? 'disabled' : ''} style="padding:4px 8px;min-height:44px;color:inherit;font-weight:600;">
-                          ${d.dayNum} ${d.monthShort}${d.isToday ? '<span class="today-badge">Today</span>' : ''}
+                          ${d.dayNum} ${d.monthShort}${d.isToday ? `<span class="today-badge">${escapeHTML(t('todayWord'))}</span>` : ''}
                         </button>
                       </td>
-                      <td>${d.dayName}</td>
+                      <td>${escapeHTML(getDayNameLoc(d.dayName))}</td>
                       <td class="center"><label class="shift-label"><input type="checkbox" class="shift-cb" data-shift="a" ${en.a ? 'checked' : ''} ${isReadOnlyRemote ? 'disabled' : ''} aria-label="Shift A ${d.dayNum} ${d.monthShort}" /></label></td>
                       <td class="center"><label class="shift-label"><input type="checkbox" class="shift-cb" data-shift="b" ${en.b ? 'checked' : ''} ${isReadOnlyRemote ? 'disabled' : ''} aria-label="Shift B ${d.dayNum} ${d.monthShort}" /></label></td>
                       <td class="center"><label class="shift-label"><input type="checkbox" class="shift-cb" data-shift="c" ${en.c ? 'checked' : ''} ${isReadOnlyRemote ? 'disabled' : ''} aria-label="Shift C ${d.dayNum} ${d.monthShort}" /></label></td>
@@ -7816,7 +8930,7 @@
               </tbody>
               <tfoot>
                 <tr>
-                  <td colspan="5">Total (${CYCLES[state.activeCycle].label})</td>
+                  <td colspan="5">${escapeHTML(t('totalLabel'))} (${CYCLES[state.activeCycle].label})</td>
                   <td class="right mono" id="footDuty">${totals.totalDuty}</td>
                   <td class="right mono" id="footOt">${totals.totalOt}</td>
                   <td class="mono amt-nowrap" style="font-weight:700;color:var(--ink);" id="footSalary">${formatINR(totals.salary)}</td>
@@ -7837,11 +8951,11 @@
                       ${renderAvatarMarkup(rPhoto, getInitials(staff.name))}
                     </button>
                     <div>
-                      <div class="remote-banner-text">${escapeHTML(staff.name)} · Synced Sheet (Read-only)</div>
-                      <div class="remote-banner-sub">From ${escapeHTML(staff.ownerEmail || 'Staff account')}</div>
+                      <div class="remote-banner-text">${escapeHTML(staff.name)} · ${escapeHTML(t('syncedReadOnly'))}</div>
+                      <div class="remote-banner-sub">${escapeHTML(t('fromLabel'))} ${escapeHTML(staff.ownerEmail || 'Staff account')}</div>
                     </div>
                   </div>
-                  <button type="button" id="backToOverviewBtn" class="btn-primary" style="min-height:40px;padding:6px 14px;">Back to Overview</button>
+                  <button type="button" id="backToOverviewBtn" class="btn-primary" style="min-height:40px;padding:6px 14px;">${escapeHTML(t('backToOverview'))}</button>
                 </div>
               `;
             })() : renderStaffAndNavBar(staff)}
@@ -8149,7 +9263,7 @@
         if (sDut) sDut.textContent = String(totals.totalDuty);
         if (sOt) sOt.textContent = String(totals.totalOt);
         const bd = document.getElementById('kpiBreakdown');
-        if (bd) bd.textContent = `${totals.totalDuty} duty × ${formatINR(staff.dutyRate)} + ${totals.totalOt} OT × ${formatINR(staff.otRate)}`;
+        if (bd) bd.textContent = `${totals.totalDuty} ${t('dutyWord')} × ${formatINR(staff.dutyRate)} + ${totals.totalOt} ${t('otWord')} × ${formatINR(staff.otRate)}`;
         const footDuty = document.getElementById('footDuty');
         const footOt = document.getElementById('footOt');
         const footSalary = document.getElementById('footSalary');
@@ -8174,15 +9288,15 @@
           const goalPctEl = document.getElementById('heroGoalPct');
           if (goalTitleEl) {
             goalTitleEl.textContent = !hasGoal
-              ? 'Set monthly goal'
+              ? t('setGoalShort')
               : (g.salary > 0 && g.duty > 0
-                ? `Goal: ${totals.totalDuty}/${g.duty} duty · ${formatINR(totals.salary)} / ${formatINR(g.salary)}`
+                ? `${totals.totalDuty}/${g.duty} ${t('dutyWord')} · ${formatINR(totals.salary)} / ${formatINR(g.salary)}`
                 : (g.salary > 0
-                  ? `Salary goal: ${formatINR(totals.salary)} / ${formatINR(g.salary)}`
-                  : `Duty goal: ${totals.totalDuty} / ${g.duty} duties`));
+                  ? `${formatINR(totals.salary)} / ${formatINR(g.salary)}`
+                  : `${totals.totalDuty} / ${g.duty} ${t('dutyWord')}`));
           }
           if (goalFillEl) goalFillEl.style.width = `${mainPct}%`;
-          if (goalPctEl) goalPctEl.textContent = hasGoal ? `${mainPct}%` : 'Set →';
+          if (goalPctEl) goalPctEl.textContent = hasGoal ? `${mainPct}%` : t('setArrow');
 
           const todayCard = document.getElementById('todayQuickCard');
           if (todayCard) {
@@ -8192,7 +9306,7 @@
               const tEn = getEntry(staff, tKey);
               const { duty: tDuty, ot: tOt } = calcRow(tEn);
               const subEl = document.getElementById('todayQuickSub');
-              if (subEl) subEl.textContent = tDuty === 0 ? 'Tap a shift to log today instantly' : (tOt > 0 ? `Logged: ${tDuty} duty + ${tOt} OT` : `Logged: ${tDuty} duty`);
+              if (subEl) subEl.textContent = tDuty === 0 ? t('tapShiftToday') : (tOt > 0 ? `${t('loggedPrefix')}: ${tDuty} ${t('dutyWord')} + ${tOt} ${t('otWord')}` : `${t('loggedPrefix')}: ${tDuty} ${t('dutyWord')}`);
               todayCard.querySelectorAll('.today-pill-btn').forEach(btn => {
                 const s = btn.dataset.todayShift;
                 const on = !!tEn[s];
@@ -8307,55 +9421,55 @@
             <section class="hero-card" id="heroCard" aria-label="All Staff Payroll Summary">
               <div class="hero-top">
                 <div>
-                  <div class="hero-label">Total Estimated Payroll (${CYCLES[state.activeCycle].label} ${state.activeYear})</div>
+                  <div class="hero-label">${escapeHTML(t('totalEstPayroll'))} (${CYCLES[state.activeCycle].label} ${state.activeYear})</div>
                   <div class="hero-amount" id="ovSalary"><span class="hero-currency">₹</span>${escapeHTML(formatINR(startOvSal).slice(1))}</div>
                 </div>
               </div>
               <div class="hero-metrics">
                 <div class="hero-metric">
-                  <span class="hero-metric-label"><span class="metric-dot is-ok" aria-hidden="true"></span>Total Duty</span>
+                  <span class="hero-metric-label"><span class="metric-dot is-ok" aria-hidden="true"></span>${escapeHTML(t('totalDuty'))}</span>
                   <span class="hero-metric-val" id="ovDuty">${startOvDut}</span>
                 </div>
                 <div class="hero-metric">
-                  <span class="hero-metric-label"><span class="metric-dot is-ot" aria-hidden="true"></span>Total OT</span>
+                  <span class="hero-metric-label"><span class="metric-dot is-ot" aria-hidden="true"></span>${escapeHTML(t('totalOt'))}</span>
                   <span class="hero-metric-val" id="ovOt">${startOvOt}</span>
                 </div>
                 <div class="hero-metric">
-                  <span class="hero-metric-label"><span class="metric-dot is-ink" aria-hidden="true"></span>Staff Count</span>
+                  <span class="hero-metric-label"><span class="metric-dot is-ink" aria-hidden="true"></span>${escapeHTML(t('staffCount'))}</span>
                   <span class="hero-metric-val" id="ovCount">${startOvCnt}</span>
                 </div>
               </div>
               <div class="hero-meta-row">
-                <span class="hero-breakdown">Marked today: ${markedTodayCount}/${allRows.length} · Avg: ${formatINR(avgSalary)}</span>
+                <span class="hero-breakdown">${escapeHTML(t('markedTodayMeta', { m: markedTodayCount, t: allRows.length, avg: formatINR(avgSalary) }))}</span>
               </div>
             </section>
 
             <div class="ov-controls-bar" role="region" aria-label="Filter and sort staff">
               <div class="ov-search-row">
-                <input id="ovSearchInput" type="search" class="ov-search-input" value="${escapeHTML(adminSearchQuery)}" placeholder="Search staff name or email..." aria-label="Search staff name or email" />
-                <button type="button" id="ovRefreshBtn" class="ov-sort-chip" style="min-height:44px;padding:6px 14px;" aria-label="Refresh staff list">Refresh</button>
+                <input id="ovSearchInput" type="search" class="ov-search-input" value="${escapeHTML(adminSearchQuery)}" placeholder="${escapeHTML(t('searchPlaceholder'))}" aria-label="${escapeHTML(t('searchPlaceholder'))}" />
+                <button type="button" id="ovRefreshBtn" class="ov-sort-chip" style="min-height:44px;padding:6px 14px;" aria-label="${escapeHTML(t('refresh'))}">${escapeHTML(t('refresh'))}</button>
               </div>
               <div class="ov-sort-scroller" role="group" aria-label="Sort staff list">
                 ${[
-                  { id: 'salary', label: 'Highest Salary' },
-                  { id: 'duty', label: 'Most Duty' },
-                  { id: 'ot', label: 'Most OT' },
-                  { id: 'name', label: 'Name A–Z' }
+                  { id: 'salary', label: t('sortSalary') },
+                  { id: 'duty', label: t('sortDuty') },
+                  { id: 'ot', label: t('sortOt') },
+                  { id: 'name', label: t('sortName') }
                 ].map(opt => `
-                  <button type="button" class="ov-sort-chip ${adminSortMode === opt.id ? 'is-active' : ''}" data-ov-sort="${opt.id}" aria-pressed="${adminSortMode === opt.id ? 'true' : 'false'}">${opt.label}</button>
+                  <button type="button" class="ov-sort-chip ${adminSortMode === opt.id ? 'is-active' : ''}" data-ov-sort="${opt.id}" aria-pressed="${adminSortMode === opt.id ? 'true' : 'false'}">${escapeHTML(opt.label)}</button>
                 `).join('')}
               </div>
             </div>
 
             ${allRows.length === 0 ? `
               <section class="onboarding" style="text-align:center;">
-                <h2>No synced staff sheets yet</h2>
-                <p>When staff members sign in with Google and save their attendance, their sheets will appear here automatically.</p>
+                <h2>${escapeHTML(t('noSyncedTitle'))}</h2>
+                <p>${escapeHTML(t('noSyncedSub'))}</p>
               </section>
             ` : rows.length === 0 ? `
               <section class="onboarding" style="text-align:center;">
-                <h2>No matching staff</h2>
-                <p>No staff sheet matches "${escapeHTML(adminSearchQuery)}". Try a different name or clear your search.</p>
+                <h2>${escapeHTML(t('noMatchTitle'))}</h2>
+                <p>${escapeHTML(t('noMatchSub', { q: adminSearchQuery }))}</p>
               </section>
             ` : `
               <!-- Mobile Overview Cards -->
@@ -8369,9 +9483,9 @@
                         </button>
                         <button type="button" class="btn-quiet open-staff-btn" data-ov-idx="${idx}" style="padding:0;min-height:auto;text-align:left;min-width:0;flex:1;justify-content:flex-start;">
                           <div style="min-width:0;">
-                            <div style="font-weight:700;font-size:1rem;color:var(--ink);">${escapeHTML(r.staff.name)} ${r.markedToday ? '<span class="today-badge">Today</span>' : ''}</div>
+                            <div style="font-weight:700;font-size:1rem;color:var(--ink);">${escapeHTML(r.staff.name)} ${r.markedToday ? `<span class="today-badge">${escapeHTML(t('todayWord'))}</span>` : ''}</div>
                             <div class="owner-meta-tag">${escapeHTML(r.ownerLabel)}</div>
-                            <div class="day-name-sub mono">Duty ${formatINR(r.staff.dutyRate)} · OT ${formatINR(r.staff.otRate)}</div>
+                            <div class="day-name-sub mono">${escapeHTML(t('dutyWord'))} ${formatINR(r.staff.dutyRate)} · ${escapeHTML(t('otWord'))} ${formatINR(r.staff.otRate)}</div>
                           </div>
                         </button>
                       </div>
@@ -8381,15 +9495,15 @@
                     </div>
                     <button type="button" class="overview-card-stats open-staff-btn" data-ov-idx="${idx}" style="width:100%;background:transparent;border:none;padding:0;text-align:left;cursor:pointer;">
                       <div class="hero-metric">
-                        <span class="hero-metric-label">Active Days</span>
+                        <span class="hero-metric-label">${escapeHTML(t('activeDays'))}</span>
                         <span class="mono" style="font-weight:600;color:var(--ink);">${r.activeDays}</span>
                       </div>
                       <div class="hero-metric">
-                        <span class="hero-metric-label">Total Duty</span>
+                        <span class="hero-metric-label">${escapeHTML(t('totalDuty'))}</span>
                         <span class="mono" style="font-weight:600;color:var(--ink);">${r.totalDuty}</span>
                       </div>
                       <div class="hero-metric">
-                        <span class="hero-metric-label">Total OT</span>
+                        <span class="hero-metric-label">${escapeHTML(t('totalOt'))}</span>
                         <span class="mono" style="font-weight:600;color:var(--ink);">${r.totalOt}</span>
                       </div>
                     </button>
@@ -8402,14 +9516,14 @@
                 <table class="ledger">
                   <thead>
                     <tr>
-                      <th>Staff Name</th>
-                      <th>Account</th>
-                      <th class="right">Duty Rate</th>
-                      <th class="right">OT Rate</th>
-                      <th class="right">Active Days</th>
-                      <th class="right">Total Duty</th>
-                      <th class="right">Total OT</th>
-                      <th class="right">Estimated Salary</th>
+                      <th>${escapeHTML(t('staffNameCol'))}</th>
+                      <th>${escapeHTML(t('accountCol'))}</th>
+                      <th class="right">${escapeHTML(t('dutyRateLabel'))}</th>
+                      <th class="right">${escapeHTML(t('otRateLabel'))}</th>
+                      <th class="right">${escapeHTML(t('activeDays'))}</th>
+                      <th class="right">${escapeHTML(t('totalDuty'))}</th>
+                      <th class="right">${escapeHTML(t('totalOt'))}</th>
+                      <th class="right">${escapeHTML(t('estSalaryCol'))}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -8420,7 +9534,7 @@
                             <button type="button" class="ov-avatar-btn" data-ov-photo="${idx}" aria-label="View profile photo for ${escapeHTML(r.staff.name)}">
                               <span class="staff-avatar" style="width:32px;height:32px;font-size:0.75rem;" aria-hidden="true">${renderAvatarMarkup(r.photoSrc, getInitials(r.staff.name))}</span>
                             </button>
-                            <button type="button" class="btn-quiet open-staff-btn" data-ov-idx="${idx}" style="padding-left:0;color:var(--ink);font-weight:600;">${escapeHTML(r.staff.name)}${r.markedToday ? '<span class="today-badge">Today</span>' : ''}</button>
+                            <button type="button" class="btn-quiet open-staff-btn" data-ov-idx="${idx}" style="padding-left:0;color:var(--ink);font-weight:600;">${escapeHTML(r.staff.name)}${r.markedToday ? `<span class="today-badge">${escapeHTML(t('todayWord'))}</span>` : ''}</button>
                           </div>
                         </td>
                         <td class="owner-meta-tag">${escapeHTML(r.ownerLabel)}</td>
@@ -8440,7 +9554,7 @@
             ${adminOverviewHasMore ? `
               <div class="ov-load-more-wrap">
                 <button type="button" id="ovLoadMoreBtn" class="btn-primary" style="min-height:44px;padding:8px 20px;" ${adminOverviewLoadingMore ? 'disabled' : ''}>
-                  ${adminOverviewLoadingMore ? 'Loading more staff…' : 'Load more staff'}
+                  ${escapeHTML(adminOverviewLoadingMore ? t('loadingMore') : t('loadMoreStaff'))}
                 </button>
               </div>
             ` : ''}
@@ -8549,6 +9663,7 @@
       }
 
       syncAuthUI();
+      applyLanguageUI();
       render();
       initFirebase();
     })();
