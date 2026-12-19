@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#121214" id="themeColorMeta" />
-  <meta name="description" content="Local browser register for 26th-25th cycle shift and attendance tracking with duty and OT salary calculation." />
+  <meta name="description" content="Cloud-synced register for 26th–25th cycle shift and attendance tracking with duty and OT salary calculation." />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Hajri" />
@@ -25,6 +25,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" crossorigin="anonymous" />
+  <script>
+    try {
+      var _t = localStorage.getItem('hajri_ledger_theme') || 'dark';
+      var _d = _t === 'dark';
+      if (_d) document.documentElement.classList.add('dark');
+      else document.documentElement.classList.remove('dark');
+      document.documentElement.style.colorScheme = _d ? 'dark' : 'light';
+      var _m = document.getElementById('themeColorMeta');
+      if (_m) _m.setAttribute('content', _d ? '#121214' : '#F4F4F6');
+    } catch (e) {}
+  </script>
   <style>
     :root {
       color-scheme: light;
@@ -2580,7 +2591,7 @@
       font-weight: 700;
     }
     .lang-pill-btn .lang-sub {
-      font-size: 0.65rem;
+      font-size: 0.75rem;
       color: var(--muted);
       font-weight: 500;
     }
@@ -2797,9 +2808,9 @@
     .shift-mix-seg.is-c { background: #F5C542; }
     .shift-mix-legend {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       margin-top: 6px;
-      font-size: 0.6875rem;
+      font-size: 0.75rem;
       color: var(--muted);
       font-family: var(--font-mono);
     }
@@ -2893,10 +2904,10 @@
 
     /* Safety Backup Group */
     .tools-section-label {
-      font-size: 0.72rem;
+      font-size: 0.75rem;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       color: var(--muted);
       margin-top: 4px;
     }
@@ -2936,7 +2947,7 @@
           <p class="masthead-sub" data-i18n="appTagline">26th–25th Shift &amp; Attendance Tracker</p>
         </div>
         <div class="topbar-actions">
-          <button id="themeToggle" class="theme-switch" type="button" role="switch" aria-checked="true" aria-label="Toggle theme (Dark / Light)">
+          <button id="themeToggle" class="theme-switch" type="button" role="switch" aria-checked="true" data-i18n-aria="ariaToggleTheme" aria-label="Toggle theme (Dark / Light)">
             <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="4"></circle>
               <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
@@ -2945,10 +2956,10 @@
               <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
             </svg>
           </button>
-          <button id="authHeaderBtn" class="auth-chip-btn" type="button" aria-label="Open Profile and Sync">
+          <button id="authHeaderBtn" class="auth-chip-btn" type="button" data-i18n-aria="ariaOpenProfile" aria-label="Open Profile and Sync">
             <span class="auth-avatar-inner" id="authHeaderAvatar"></span>
             <span class="sync-dot" aria-hidden="true"></span>
-            <span id="authHeaderLabel" class="sr-only">Sign In</span>
+            <span id="authHeaderLabel" class="sr-only" data-i18n="signInBtn">Sign In</span>
           </button>
         </div>
       </div>
@@ -2956,7 +2967,7 @@
         <span class="select-bar-title" id="selectModeTitle">0 days selected</span>
         <button type="button" id="exitSelectModeBtn" class="btn-quiet" style="min-height:38px;" data-i18n="cancelX">✕ Cancel</button>
       </div>
-      <button type="button" id="stickySummaryBar" class="sticky-summary-bar" aria-label="Scroll back to cycle summary">
+      <button type="button" id="stickySummaryBar" class="sticky-summary-bar" data-i18n-aria="ariaStickySummary" aria-label="Scroll back to cycle summary">
         <strong id="stickySalary">₹0</strong>
         <span aria-hidden="true">&middot;</span>
         <span><span data-i18n="dutyWord">Duty</span> <span id="stickyDuty">0</span></span>
@@ -2965,11 +2976,52 @@
       </button>
     </header>
 
-    <main id="appRoot" class="container"></main>
+    <main id="appRoot" class="container">
+      <div class="card" style="padding:20px;margin-top:12px;">
+        <div style="font-family:var(--font-display);font-size:1.125rem;font-weight:700;color:var(--ink);margin-bottom:10px;">Hajri Register</div>
+        <div style="height:14px;width:62%;border-radius:var(--radius-sm);background:var(--surface-high);"></div>
+      </div>
+      <noscript>
+        <div class="card" style="padding:16px;margin-top:12px;color:var(--ink);font-size:0.9375rem;">
+          JavaScript is required to run Hajri Register. Please enable JavaScript and reload.
+          <br /><span lang="hi">हाज़िरी रजिस्टर चलाने के लिए JavaScript चालू करें और पेज दोबारा लोड करें।</span>
+        </div>
+      </noscript>
+    </main>
+    <script>
+      setTimeout(function () {
+        if (window.__hajriBooted === true) return;
+        var root = document.getElementById('appRoot');
+        if (!root) return;
+        root.textContent = '';
+        var card = document.createElement('div');
+        card.className = 'card';
+        card.style.padding = '20px';
+        card.style.marginTop = '12px';
+        var msg = document.createElement('p');
+        msg.style.margin = '0 0 12px 0';
+        msg.style.color = 'var(--ink)';
+        msg.style.fontSize = '0.9375rem';
+        msg.style.lineHeight = '1.5';
+        msg.appendChild(document.createTextNode("Couldn't load the app. Check your internet and try again. / "));
+        var hi = document.createElement('span');
+        hi.setAttribute('lang', 'hi');
+        hi.textContent = 'ऐप लोड नहीं हो पाया। इंटरनेट जाँचकर फिर कोशिश करें।';
+        msg.appendChild(hi);
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-primary';
+        btn.textContent = 'Retry';
+        btn.addEventListener('click', function () { location.reload(); });
+        card.appendChild(msg);
+        card.appendChild(btn);
+        root.appendChild(card);
+      }, 8000);
+    </script>
   </div>
 
   <!-- Sticky Action Bar (just above bottom nav) -->
-  <div id="stickyActionBar" class="sticky-action-bar" style="display:none;" role="region" aria-label="Quick attendance actions">
+  <div id="stickyActionBar" class="sticky-action-bar" style="display:none;" role="region" data-i18n-aria="ariaQuickActions" aria-label="Quick attendance actions">
     <div id="normalActionRow" style="display:flex;align-items:center;gap:6px;width:100%;">
       <button type="button" id="markTodayBtn" class="btn-primary action-main-btn">
         <span class="action-btn-title" id="markTodayLabel">Mark Today</span>
@@ -2990,16 +3042,16 @@
   </div>
 
   <!-- Fixed Thumb-Friendly Bottom Navigation -->
-  <nav id="bottomNav" class="bottom-nav" aria-label="Primary navigation">
+  <nav id="bottomNav" class="bottom-nav" data-i18n-aria="ariaPrimaryNav" aria-label="Primary navigation">
     <div class="bottom-nav-inner">
-      <button type="button" class="nav-tab is-active" data-nav="sheet" aria-label="Staff Sheet">
+      <button type="button" class="nav-tab is-active" data-nav="sheet" data-i18n-aria="navSheet" aria-label="Staff Sheet">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="3" y="4" width="18" height="18" rx="3"></rect>
           <path d="M16 2v4M8 2v4M3 10h18M9 15l2 2 4-4"></path>
         </svg>
         <span data-i18n="navSheet">Staff Sheet</span>
       </button>
-      <button type="button" class="nav-tab" id="navOverviewTab" data-nav="overview" aria-label="All Staff Overview" style="display:none;">
+      <button type="button" class="nav-tab" id="navOverviewTab" data-nav="overview" data-i18n-aria="openAllStaff" aria-label="All Staff Overview" style="display:none;">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
           <circle cx="9" cy="7" r="4"></circle>
@@ -3007,7 +3059,7 @@
         </svg>
         <span data-i18n="navOverview">Overview</span>
       </button>
-      <button type="button" class="nav-tab" data-nav="tools" aria-label="Backup and Tools">
+      <button type="button" class="nav-tab" data-nav="tools" data-i18n-aria="navBackup" aria-label="Backup and Tools">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 3v12m0 0-4-4m4 4 4-4"></path>
           <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path>
@@ -3022,13 +3074,13 @@
     <div class="sheet" id="profileSheet">
       <div class="sheet-drag-zone" data-drag-close="profileModal"><span class="sheet-handle"></span></div>
       <div class="sheet-header">
-        <h3 id="modalTitle" class="sheet-title">Add Staff Profile</h3>
-        <button id="modalCloseX" type="button" class="btn-quiet" aria-label="Close">✕</button>
+        <h3 id="modalTitle" class="sheet-title" data-i18n="modalAddTitle">Add Staff Profile</h3>
+        <button id="modalCloseX" type="button" class="btn-quiet" data-i18n-aria="close" aria-label="Close">✕</button>
       </div>
       <form id="modalForm" novalidate style="display:flex;flex-direction:column;flex:1;min-height:0;">
         <div class="sheet-body form-stack">
           <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
-            <button type="button" id="modalAvatarBtn" class="profile-avatar-btn is-sm" aria-label="Change staff photo">
+            <button type="button" id="modalAvatarBtn" class="profile-avatar-btn is-sm" data-i18n-aria="ariaChangeStaffPhoto" aria-label="Change staff photo">
               <span class="profile-avatar-circle" id="modalAvatarCircle">?</span>
               <span class="camera-badge" aria-hidden="true">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -3078,9 +3130,9 @@
           <div id="daySheetSub" class="day-name-sub">Day</div>
         </div>
         <div class="day-sheet-nav">
-          <button id="dsPrevDayBtn" type="button" class="day-nav-btn" aria-label="Previous day" data-i18n="prevDay">&lsaquo; Prev</button>
-          <button id="dsNextDayBtn" type="button" class="day-nav-btn" aria-label="Next day" data-i18n="nextDay">Next &rsaquo;</button>
-          <button id="daySheetCloseX" type="button" class="btn-quiet" aria-label="Close">✕</button>
+          <button id="dsPrevDayBtn" type="button" class="day-nav-btn" data-i18n-aria="ariaPrevDay" aria-label="Previous day" data-i18n="prevDay">&lsaquo; Prev</button>
+          <button id="dsNextDayBtn" type="button" class="day-nav-btn" data-i18n-aria="ariaNextDay" aria-label="Next day" data-i18n="nextDay">Next &rsaquo;</button>
+          <button id="daySheetCloseX" type="button" class="btn-quiet" data-i18n-aria="close" aria-label="Close">✕</button>
         </div>
       </div>
       <div class="sheet-body form-stack">
@@ -3150,12 +3202,12 @@
       <div class="sheet-drag-zone" data-drag-close="toolsSheetBackdrop"><span class="sheet-handle"></span></div>
       <div class="sheet-header">
         <h3 id="toolsSheetTitle" class="sheet-title" data-i18n="toolsTitle">Backup &amp; Register Tools</h3>
-        <button id="toolsSheetCloseX" type="button" class="btn-quiet" aria-label="Close">✕</button>
+        <button id="toolsSheetCloseX" type="button" class="btn-quiet" data-i18n-aria="close" aria-label="Close">✕</button>
       </div>
       <div class="sheet-body form-stack">
         <div class="tools-account-box" id="toolsAccountBox">
           <div class="tools-account-label" data-i18n="toolsCloudLabel">Cloud Sync / Google Account</div>
-          <div class="tools-account-email" id="toolsAccountEmail">Local only (Sign in to sync your attendance)</div>
+          <div class="tools-account-email" id="toolsAccountEmail" data-i18n="localOnlySignIn">Not signed in · Sign in to sync</div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button type="button" id="toolsSignInBtn" class="btn-primary" style="flex:1;" data-i18n="signInGoogle">Sign In with Google</button>
             <button type="button" id="toolsSyncNowBtn" style="flex:1;display:none;" data-i18n="syncNow">Sync Now</button>
@@ -3176,10 +3228,10 @@
         </div>
         <div id="toolsInstallRow" class="gsheet-link-row" style="display:none;align-items:center;justify-content:space-between;gap:10px;">
           <div>
-            <div style="font-size:0.875rem;font-weight:600;color:var(--ink);">Install App</div>
-            <div id="toolsInstallSub" style="font-size:0.75rem;color:var(--muted);">Add Hajri to your home screen</div>
+            <div style="font-size:0.875rem;font-weight:600;color:var(--ink);" data-i18n="installAppTitle">Install App</div>
+            <div id="toolsInstallSub" style="font-size:0.75rem;color:var(--muted);" data-i18n="installAppSub">Add Hajri to your home screen</div>
           </div>
-          <button type="button" id="toolsInstallBtn" class="btn-primary" style="min-height:40px;padding:6px 14px;flex-shrink:0;">Install</button>
+          <button type="button" id="toolsInstallBtn" class="btn-primary" style="min-height:40px;padding:6px 14px;flex-shrink:0;" data-i18n="installBtn">Install</button>
         </div>
         <div class="tools-section-label" data-i18n="dangerZone">Danger Zone</div>
         <button type="button" id="sheetResetBtn" class="btn-danger" data-i18n="resetAllBtn">Reset All Records</button>
@@ -3196,14 +3248,14 @@
       <div class="sheet-drag-zone" data-drag-close="cyclePickerBackdrop"><span class="sheet-handle"></span></div>
       <div class="sheet-header">
         <h3 id="cyclePickerTitle" class="sheet-title" data-i18n="pickCycleTitle">Pick Cycle</h3>
-        <button id="cyclePickerCloseX" type="button" class="btn-quiet" aria-label="Close">✕</button>
+        <button id="cyclePickerCloseX" type="button" class="btn-quiet" data-i18n-aria="close" aria-label="Close">✕</button>
       </div>
       <div class="sheet-body">
         <div class="picker-year-bar">
           <div class="picker-year-stepper">
-            <button type="button" id="cpPrevYearBtn" class="cycle-step-btn" aria-label="Previous year">&lsaquo;</button>
+            <button type="button" id="cpPrevYearBtn" class="cycle-step-btn" data-i18n-aria="ariaPrevYear" aria-label="Previous year">&lsaquo;</button>
             <span id="cpYearLabel" class="picker-year-val">2026</span>
-            <button type="button" id="cpNextYearBtn" class="cycle-step-btn" aria-label="Next year">&rsaquo;</button>
+            <button type="button" id="cpNextYearBtn" class="cycle-step-btn" data-i18n-aria="ariaNextYear" aria-label="Next year">&rsaquo;</button>
           </div>
           <button type="button" id="cpTodayBtn" class="cycle-today-chip" data-i18n="todayWord">Today</button>
         </div>
@@ -3218,7 +3270,7 @@
       <div class="sheet-drag-zone" data-drag-close="cycleActionsBackdrop"><span class="sheet-handle"></span></div>
       <div class="sheet-header">
         <h3 id="cycleActionsTitle" class="sheet-title" data-i18n="cycleActionsTitle">Cycle Actions</h3>
-        <button id="cycleActionsCloseX" type="button" class="btn-quiet" aria-label="Close">✕</button>
+        <button id="cycleActionsCloseX" type="button" class="btn-quiet" data-i18n-aria="close" aria-label="Close">✕</button>
       </div>
       <div class="sheet-body form-stack">
         <button type="button" id="markShiftABtn" class="btn-primary" data-i18n="markStdShiftA">Mark Standard Shift A</button>
@@ -3235,7 +3287,7 @@
       <div class="sheet-drag-zone" data-drag-close="customShiftsBackdrop"><span class="sheet-handle"></span></div>
       <div class="sheet-header">
         <h3 id="customShiftsTitle" class="sheet-title" data-i18n="customShiftsTitle">Custom Shifts</h3>
-        <button id="customShiftsCloseX" type="button" class="btn-quiet" aria-label="Close">✕</button>
+        <button id="customShiftsCloseX" type="button" class="btn-quiet" data-i18n-aria="close" aria-label="Close">✕</button>
       </div>
       <div class="sheet-body form-stack">
         <div class="seg-grid-3">
@@ -3266,7 +3318,7 @@
       <div class="sheet-drag-zone" data-drag-close="confirmSheetBackdrop"><span class="sheet-handle"></span></div>
       <div class="sheet-header">
         <h3 id="confirmTitle" class="sheet-title" data-i18n="confirmTitle">Confirm Action</h3>
-        <button id="confirmCloseX" type="button" class="btn-quiet" aria-label="Close">✕</button>
+        <button id="confirmCloseX" type="button" class="btn-quiet" data-i18n-aria="close" aria-label="Close">✕</button>
       </div>
       <div class="sheet-body">
         <p id="confirmMessage" style="margin:0;color:var(--muted);"></p>
@@ -3288,11 +3340,11 @@
       <div class="profile-sheet-scroll">
         <div class="profile-banner">
           <div class="sheet-drag-zone" data-drag-close="profileSheetBackdrop" style="padding-top:10px;"><span class="sheet-handle" style="background:rgba(255,255,255,0.4);"></span></div>
-          <button id="profileSheetCloseX" type="button" class="profile-banner-close" aria-label="Close Profile">✕</button>
+          <button id="profileSheetCloseX" type="button" class="profile-banner-close" data-i18n-aria="ariaCloseProfile" aria-label="Close Profile">✕</button>
         </div>
         <div class="profile-body-pad">
           <div class="profile-hero-wrap">
-            <button type="button" id="profileAvatarBtn" class="profile-avatar-btn" aria-label="Change profile photo">
+            <button type="button" id="profileAvatarBtn" class="profile-avatar-btn" data-i18n-aria="ariaChangeProfilePhoto" aria-label="Change profile photo">
               <span class="profile-avatar-circle" id="profileAvatarCircle">?</span>
               <span class="camera-badge" aria-hidden="true">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -3302,23 +3354,23 @@
               </span>
             </button>
             <div class="profile-name-row">
-              <h3 id="profileSheetName" class="profile-name">Guest</h3>
-              <button type="button" id="profileEditNameBtn" class="profile-name-edit-btn" aria-label="Edit your name" title="Edit name" style="display:none;">
+              <h3 id="profileSheetName" class="profile-name" data-i18n="guestName">Guest</h3>
+              <button type="button" id="profileEditNameBtn" class="profile-name-edit-btn" data-i18n-aria="ariaEditName" data-i18n-title="ariaEditName" aria-label="Edit your name" title="Edit name" style="display:none;">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M12 20h9"></path>
                   <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
                 </svg>
               </button>
-              <span id="profileOwnerBadge" class="owner-badge" style="display:none;">Owner</span>
+              <span id="profileOwnerBadge" class="owner-badge" style="display:none;" data-i18n="ownerBadge">Owner</span>
             </div>
-            <div id="profileNameEditor" class="profile-name-editor" role="region" aria-label="Edit your name">
+            <div id="profileNameEditor" class="profile-name-editor" role="region" data-i18n-aria="ariaEditName" aria-label="Edit your name">
               <div class="profile-name-editor-row">
                 <input id="profileNameInput" type="text" maxlength="100" placeholder="Your full name *" autocomplete="name" />
                 <button type="button" id="profileNameSaveBtn" class="btn-primary" style="min-height:38px;padding:6px 12px;font-size:0.8125rem;" data-i18n="save">Save</button>
               </div>
               <div id="profileNameError" class="field-error" role="alert"></div>
             </div>
-            <div id="profileSheetEmail" class="profile-email">Not signed in</div>
+            <div id="profileSheetEmail" class="profile-email" data-i18n="notSignedInLocal">Not signed in</div>
             <p class="device-photo-note" style="margin-top:4px;" data-i18n="photoPrivacyNote">Synced securely · Visible only to you and the owner</p>
           </div>
 
@@ -3329,7 +3381,7 @@
             <div class="profile-row" id="profileSyncRow">
               <div class="profile-row-info">
                 <div class="profile-row-title" data-i18n="cloudSync">Cloud Sync</div>
-                <div class="profile-row-sub" id="profileSyncSub">Local only</div>
+                <div class="profile-row-sub" id="profileSyncSub" data-i18n="localOnlySignIn">Sign in to sync</div>
               </div>
               <button type="button" id="profileSyncRetryBtn" style="min-height:36px;padding:6px 12px;font-size:0.75rem;display:none;" data-i18n="retry">Retry</button>
             </div>
@@ -3338,7 +3390,7 @@
                 <div class="profile-row-title" data-i18n="languageTitle">Language</div>
                 <div class="profile-row-sub" id="profileLangSub">English (Default)</div>
               </div>
-              <div class="lang-picker-grid" id="profileLangGrid" role="radiogroup" aria-label="Choose app language">
+              <div class="lang-picker-grid" id="profileLangGrid" role="radiogroup" data-i18n-aria="ariaChooseLang" aria-label="Choose app language">
                 <button type="button" class="lang-pill-btn is-active" data-lang-choice="en" role="radio" aria-checked="true">
                   <span class="lang-main">English</span>
                   <span class="lang-sub">Default</span>
@@ -3367,7 +3419,7 @@
                 <div class="profile-row-sub" data-i18n="dailyReminderSub">Daily phone calendar alert</div>
               </div>
               <div class="profile-reminder-actions">
-                <input type="time" id="profileReminderTime" value="20:00" aria-label="Daily reminder time" />
+                <input type="time" id="profileReminderTime" value="20:00" data-i18n-aria="ariaReminderTime" aria-label="Daily reminder time" />
                 <button type="button" id="profileReminderIcsBtn" style="min-height:36px;padding:6px 12px;font-size:0.75rem;" data-i18n="addToCalendar">Add to calendar</button>
               </div>
             </div>
@@ -3376,7 +3428,7 @@
                 <div class="profile-row-title" data-i18n="celebrationsTitle">Celebrations &amp; insights</div>
                 <div class="profile-row-sub" data-i18n="celebrationsSub">Streaks, milestones &amp; cycle pace</div>
               </div>
-              <button type="button" id="profileFunToggle" class="toggle-pill is-on" role="switch" aria-checked="true" aria-label="Celebrations and insights">
+              <button type="button" id="profileFunToggle" class="toggle-pill is-on" role="switch" aria-checked="true" data-i18n-aria="celebrationsTitle" aria-label="Celebrations and insights">
                 <span class="toggle-knob"></span>
               </button>
             </div>
@@ -3407,7 +3459,7 @@
       <div class="sheet-drag-zone" data-drag-close="photoActionBackdrop"><span class="sheet-handle"></span></div>
       <div class="sheet-header">
         <h3 id="photoActionTitle" class="sheet-title" data-i18n="photoTitle">Profile Photo</h3>
-        <button id="photoActionCloseX" type="button" class="btn-quiet" aria-label="Close">✕</button>
+        <button id="photoActionCloseX" type="button" class="btn-quiet" data-i18n-aria="close" aria-label="Close">✕</button>
       </div>
       <div class="sheet-body form-stack">
         <button type="button" id="photoTakeBtn" class="btn-primary" data-i18n="takePhoto">Take photo</button>
@@ -3427,7 +3479,7 @@
       <div class="sheet-drag-zone" data-drag-close="photoCropBackdrop"><span class="sheet-handle"></span></div>
       <div class="sheet-header">
         <h3 id="photoCropTitle" class="sheet-title" data-i18n="adjustPhoto">Adjust photo</h3>
-        <button id="photoCropCloseX" type="button" class="btn-quiet" aria-label="Close">✕</button>
+        <button id="photoCropCloseX" type="button" class="btn-quiet" data-i18n-aria="close" aria-label="Close">✕</button>
       </div>
       <div class="sheet-body crop-stage-wrap">
         <div class="crop-frame" id="cropFrame">
@@ -3435,7 +3487,7 @@
         </div>
         <div class="crop-zoom-row">
           <span>1×</span>
-          <input type="range" id="cropZoomSlider" min="1" max="3.5" step="0.02" value="1" aria-label="Zoom photo" />
+          <input type="range" id="cropZoomSlider" min="1" max="3.5" step="0.02" value="1" data-i18n-aria="ariaZoomPhoto" aria-label="Zoom photo" />
           <span>3.5×</span>
         </div>
         <p class="device-photo-note" data-i18n="cropHelp">Drag to move · Pinch or slide to zoom · Visible only to you and the owner</p>
@@ -3453,7 +3505,7 @@
       <div class="sheet-drag-zone" data-drag-close="goalSheetBackdrop"><span class="sheet-handle"></span></div>
       <div class="sheet-header">
         <h3 id="goalSheetTitle" class="sheet-title" data-i18n="goalSheetTitle">Monthly Target</h3>
-        <button id="goalSheetCloseX" type="button" class="btn-quiet" aria-label="Close">✕</button>
+        <button id="goalSheetCloseX" type="button" class="btn-quiet" data-i18n-aria="close" aria-label="Close">✕</button>
       </div>
       <form id="goalForm" novalidate style="display:flex;flex-direction:column;flex:1;min-height:0;">
         <div class="sheet-body form-stack">
@@ -3482,8 +3534,8 @@
     <div class="sheet" id="photoViewerSheet">
       <div class="sheet-drag-zone" data-drag-close="photoViewerBackdrop"><span class="sheet-handle"></span></div>
       <div class="sheet-header">
-        <h3 id="photoViewerTitle" class="sheet-title">Profile Photo</h3>
-        <button id="photoViewerCloseX" type="button" class="btn-quiet" aria-label="Close">✕</button>
+        <h3 id="photoViewerTitle" class="sheet-title" data-i18n="photoTitle">Profile Photo</h3>
+        <button id="photoViewerCloseX" type="button" class="btn-quiet" data-i18n-aria="close" aria-label="Close">✕</button>
       </div>
       <div class="sheet-body form-stack" style="text-align:center;">
         <div id="photoViewerBody"></div>
@@ -3541,6 +3593,7 @@
       const RECOVERY_KEY = 'hajri_ledger_recovery_v1';
       const UI_GOALS_KEY = 'hajri_ui_goals';
       const UI_LANG_KEY = 'hajri_ui_lang_v1';
+      const UI_PENDING_DELETES_KEY = 'hajri_ui_pending_deletes';
       const LANG_META = {
         en: { code: 'en', label: 'English', sub: 'English (Default)', htmlLang: 'en' },
         hi: { code: 'hi', label: 'हिन्दी', sub: 'हिन्दी (Hindi)', htmlLang: 'hi' },
@@ -3678,6 +3731,7 @@
           streakBest: 'Best: {n} day{s}',
           vsLastCycle: 'vs last cycle',
           vsSameDaysLastCycle: 'vs same days last cycle',
+          goalReached: 'Monthly goal reached! 🎉',
           noPriorCycle: 'No prior cycle',
           sameAsLast: 'Same as last',
           avgPerDuty: 'Avg per duty',
@@ -3733,12 +3787,185 @@
           openAllStaff: 'Open All Staff Overview',
           ownerBadge: 'Owner',
           guestName: 'Guest',
-          notSignedInLocal: 'Not signed in · Saved on this device',
-          syncOffline: 'Offline · Changes saved locally',
+          notSignedInLocal: 'Not signed in',
+          syncOffline: 'Offline · changes saved on this device and will sync later',
           syncing: 'Syncing…',
           syncFailed: 'Sync failed · Tap Retry',
           synced: 'Synced',
-          localOnlySignIn: 'Local only · Sign in to sync',
+          localOnlySignIn: 'Sign in to sync',
+          signInBtn: 'Sign In',
+          toolsOwnerAccess: '{email} (Owner / All Staff Access)',
+          toolsPersonalSync: '{email} (Personal Sync Active)',
+          installAppTitle: 'Install App',
+          installAppSub: 'Add Hajri to your home screen',
+          installBtn: 'Install',
+          installIosHint: 'Share → Add to Home Screen',
+          staffAccountFallback: 'Staff account',
+          ownerSheetSynced: 'Your Sheet (Synced)',
+          ownerLocalSheet: 'Your Local Sheet',
+          syncedStaffFallback: 'Synced Staff',
+          statusOff: 'Off',
+          statusOneDuty: '1 Duty',
+          statusDutyOt: 'Duty + {ot} OT',
+          modalAddTitle: 'Add Staff Profile',
+          modalEditTitle: 'Rename / Edit Rates',
+          goalDutyPlaceholder: 'e.g. 26',
+          goalSalaryPlaceholder: 'e.g. 20000',
+          profileNamePlaceholder: 'Your full name *',
+          typeToConfirm: 'Type {word} to confirm',
+          applyToDays: 'Apply to {n} day{s}',
+          confirmDeleteTitle: 'Delete Staff Profile',
+          confirmDeleteMsg: 'Remove "{name}" and their saved shifts? If signed in, the synced cloud copy will also be deleted after the undo window expires.',
+          confirmDeleteBtn: 'Delete Staff',
+          confirmClearCycleTitle: 'Clear Cycle Shifts',
+          confirmClearCycleMsg: 'Clear all shifts for {name} in {cycle} {year}?',
+          confirmClearCycleBtn: 'Clear Cycle',
+          confirmResetTitle: 'Reset All Records',
+          confirmResetMsg: 'Clear all saved attendance records? If signed in, synced cloud copies will also be deleted after the undo window expires. Tip: Download a Full Backup (.json) first so nothing is lost.',
+          confirmResetBtn: 'Reset',
+          confirmGSheetTitle: 'Backup to Google Sheets',
+          confirmGSheetUpdateMsg: 'Update tab "{tab}" in your connected Google Sheet with {rows} rows?',
+          confirmGSheetNewMsg: 'Create a new Google Sheet "26th-25th Attendance Backup" and write {rows} rows into tab "{tab}"?',
+          confirmGSheetBtn: 'Save to Sheets',
+          confirmRestoreTitle: 'Restore Backup',
+          confirmRestoreMsg: 'Merge {count} staff profile(s) and {days} attendance day(s) from "{file}" into your register? Existing dates stay safe.',
+          confirmRestoreBtn: 'Restore Safely',
+          errNameTooLong: 'Keep name under 100 characters.',
+          errRateRange: 'Enter a rate between 0 and 1,000,000.',
+          toastStorageFullSetting: 'Device storage is full — photo or setting could not be saved',
+          toastStorageFullBackup: 'Device storage full — export JSON backup to stay safe',
+          toastPhotoSyncRetry: "Photo couldn't sync right now. It will try again.",
+          toastPhotosLoadRetry: "Some photos couldn't be loaded. Pull to refresh or try again later.",
+          toastCloudInit: 'Cloud sync initializing, try again',
+          toastPopupBlocked: 'Popup blocked — allow popups or open in Chrome/Safari',
+          toastDomainBlocked: "Sign-in isn't available on this link. Please open the app from its main address.",
+          toastNoInternetRetry: 'No internet connection — check network and retry',
+          toastSignInFailed: 'Sign-in failed — please try again',
+          toastSheetsInit: 'Google Sheets initializing, try again',
+          toastSheetsAccessDenied: "Google Sheets access wasn't granted. Please try again and allow access.",
+          toastSignedOut: 'Signed out',
+          toastSignOutFailed: 'Sign-out failed',
+          toastCloudSyncComplete: 'Cloud sync complete',
+          toastLoadMoreFailed: 'Could not load more staff',
+          toastProfileCreated: 'Profile created',
+          toastDeletedStaff: 'Deleted {name}',
+          toastAddedStaff: 'Added {name}',
+          toastUpdatedProfile: 'Updated profile',
+          toastNoSheetExport: 'No attendance sheet to export',
+          toastExportedCsv: 'Exported CSV',
+          toastNoSheetBackup: 'No attendance sheet to back up',
+          toastSheetsSaving: 'Saving to Google Sheets...',
+          toastSheetsSaved: 'Saved to Google Sheets',
+          toastSheetsSessionExpired: 'Session expired — tap Backup to Google Sheets again',
+          toastSheetsAllowPerm: 'Please allow Google Sheets permission and try again',
+          toastSheetsCancelled: 'Google Sheets backup cancelled',
+          toastSheetsNoInternet: 'No internet connection — connect and try again',
+          toastSheetsFailed: 'Google Sheets backup failed',
+          toastJumpedCurrent: 'Jumped to current cycle',
+          toastSelectOneDay: 'Select at least 1 day',
+          toastClearedCycle: 'Cleared cycle shifts',
+          toastAllReset: 'All records reset',
+          toastReminderSaved: 'Daily reminder calendar file saved',
+          toastSyncFailed: 'Sync failed',
+          toastFunOn: 'Celebrations & insights on',
+          toastFunOff: 'Celebrations & insights off',
+          toastImageTooLarge: 'Please choose an image under 15 MB',
+          toastChooseImage: 'Please choose an image file',
+          toastImageReadFailed: 'Could not read that image',
+          toastGooglePhotoSynced: 'Using Google photo (synced)',
+          toastGooglePhotoLocal: 'Using Google photo (local only)',
+          toastPhotoRemovedSynced: 'Photo removed & synced',
+          toastPhotoRemovedLocal: 'Photo removed locally',
+          toastPhotoRemovedSave: 'Photo removed — tap Save',
+          toastPhotoUpdatedSynced: 'Profile photo updated & synced',
+          toastPhotoSavedRetry: 'Saved on device — cloud sync failed, tap Retry',
+          toastPhotoSavedDevice: 'Profile photo saved on device',
+          toastPhotoReadySave: 'Photo ready — tap Save',
+          toastBackupSaved: 'Full JSON backup saved',
+          toastBackupInvalid: 'Invalid backup file format',
+          toastBackupEmpty: 'Backup file has no staff records',
+          toastRestoredProfiles: 'Restored {n} profile{s}',
+          toastBackupReadFailed: 'Could not read JSON backup file',
+          toastFileReadFailed: 'Failed to read file',
+          toastGoalCleared: 'Monthly goal cleared',
+          toastGoalSaved: 'Monthly goal saved',
+          toastNoSheetShare: 'No attendance sheet to share',
+          toastShareCreateFailed: 'Could not create summary image',
+          toastShareSaved: 'Cycle summary image saved',
+          toastNoteSaved: 'Note saved',
+          toastOverviewRefreshed: 'Overview refreshed',
+          toastUpdatedDay: 'Updated day',
+          toastShiftUpdated: 'Shift {shift} updated',
+          toastShiftsUpdated: 'Shifts updated',
+          toastDayCleared: 'Day cleared',
+          toastMarkedTodayOneDuty: 'Marked Today (1 Duty)',
+          toastMarkedStdCycle: 'Marked Shift A for cycle',
+          toastCopiedPrevCycle: 'Copied previous cycle',
+          toastDaysMarked: '{n} day{s} marked',
+          toastDaysUpdated: 'Updated {n} day{s}',
+          toastShiftMarked: 'Shift {shift} marked',
+          toastShiftCleared: 'Shift {shift} cleared',
+          milestoneSalary: 'Milestone: {amount} reached!',
+          milestoneDutyDays: 'Milestone: {n} duty days!',
+          milestoneFullCycle: 'Full cycle marked!',
+          shareCardHeader: 'HAJRI REGISTER',
+          shareCardEstSalary: 'ESTIMATED SALARY',
+          shareCardRates: 'Rates',
+          shareCardFooter: '26th–25th Cycle Attendance Summary',
+          shareCardBreakdown: '{d} duty × {dr}  +  {o} OT × {or}',
+          shareCardRatesPair: 'Duty {dr}  ·  OT {or}',
+          shareCardText: '{name}: {salary} ({d} Duty, {o} OT)',
+          icsSummary: "Mark today's attendance",
+          icsDesc: 'Open Hajri Register to mark your shift attendance.',
+          ariaToggleTheme: 'Toggle theme (Dark / Light)',
+          ariaOpenProfile: 'Open Profile and Sync',
+          ariaStickySummary: 'Scroll back to cycle summary',
+          ariaQuickActions: 'Quick attendance actions',
+          ariaPrimaryNav: 'Primary navigation',
+          ariaChangeStaffPhoto: 'Change staff photo',
+          ariaPrevDay: 'Previous day',
+          ariaNextDay: 'Next day',
+          ariaPrevYear: 'Previous year',
+          ariaNextYear: 'Next year',
+          ariaCloseProfile: 'Close Profile',
+          ariaChangeProfilePhoto: 'Change profile photo',
+          ariaEditName: 'Edit your name',
+          ariaChooseLang: 'Choose app language',
+          ariaReminderTime: 'Daily reminder time',
+          ariaZoomPhoto: 'Zoom photo',
+          ariaAuthLoading: 'Loading account status',
+          ariaAuthVerify: 'Email verification required',
+          ariaAuthRequired: 'Google Sign-In Required',
+          ariaStaffProfiles: 'Staff profiles',
+          ariaEditStaffRates: 'Edit staff or rates',
+          ariaCycleNav: 'Cycle navigation',
+          ariaPrevCycle: 'Previous cycle',
+          ariaPickCycle: 'Pick cycle and year',
+          ariaNextCycle: 'Next cycle',
+          ariaJumpToday: 'Jump to current cycle',
+          ariaCycleActions: 'Cycle actions',
+          ariaCycleInsights: 'Cycle insights',
+          ariaViewTrend: 'View 6 cycle salary trend and pick cycle',
+          ariaHideInsights: 'Hide insights',
+          ariaCycleCalGrid: 'Cycle calendar grid',
+          ariaCycleSummary: 'Cycle Summary',
+          ariaEditRates: 'Edit staff rates',
+          ariaEditGoal: 'Edit monthly goal',
+          ariaQuickToday: "Quick mark today's attendance",
+          ariaToggleShiftToday: 'Toggle Shift {s} for today',
+          ariaDismissMissed: 'Dismiss not marked days reminder',
+          ariaViewMode: 'Attendance view mode',
+          ariaSelectShortcuts: 'Selection shortcuts',
+          ariaDailyCards: 'Daily attendance cards',
+          ariaEditDay: 'Edit {date} ({day})',
+          ariaShiftDay: 'Shift {s} {date}',
+          ariaNoteForDay: 'Note for {date}',
+          ariaSyncedBanner: 'Synced staff sheet banner',
+          ariaViewPhotoFor: 'View profile photo for {name}',
+          ariaPayrollSummary: 'All Staff Payroll Summary',
+          ariaFilterSort: 'Filter and sort staff',
+          ariaSortList: 'Sort staff list',
+          ariaPayrollCards: 'Staff payroll cards',
           weekdays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
           daysFull: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
         },
@@ -3871,6 +4098,7 @@
           streakBest: 'सबसे बढ़िया: {n} दिन',
           vsLastCycle: 'पिछले महीने से',
           vsSameDaysLastCycle: 'पिछले महीने के इतने ही दिन',
+          goalReached: 'महीने का लक्ष्य पूरा हुआ! 🎉',
           noPriorCycle: 'पिछला डेटा नहीं',
           sameAsLast: 'पिछले जैसा ही',
           avgPerDuty: 'औसत प्रति ड्यूटी',
@@ -3926,12 +4154,185 @@
           openAllStaff: 'सभी स्टाफ देखें',
           ownerBadge: 'मालिक',
           guestName: 'मेहमान',
-          notSignedInLocal: 'साइन इन नहीं · इस फ़ोन में सेव',
-          syncOffline: 'ऑफ़लाइन · फ़ोन में सेव हो रहा है',
+          notSignedInLocal: 'साइन इन नहीं',
+          syncOffline: 'ऑफ़लाइन · बदलाव इस फ़ोन में सेव हैं और बाद में सिंक होंगे',
           syncing: 'सिंक हो रहा है…',
           syncFailed: 'सिंक फेल · फिर कोशिश करें',
           synced: 'सिंक हो गया',
-          localOnlySignIn: 'सिर्फ फ़ोन में · सिंक के लिए साइन इन करें',
+          localOnlySignIn: 'सिंक के लिए साइन इन करें',
+          signInBtn: 'साइन इन',
+          toolsOwnerAccess: '{email} (मालिक / सभी स्टाफ पहुँच)',
+          toolsPersonalSync: '{email} (पर्सनल सिंक चालू)',
+          installAppTitle: 'ऐप इंस्टॉल करें',
+          installAppSub: 'हाज़िरी को होम स्क्रीन पर जोड़ें',
+          installBtn: 'इंस्टॉल',
+          installIosHint: 'Share → Add to Home Screen',
+          staffAccountFallback: 'स्टाफ खाता',
+          ownerSheetSynced: 'आपकी शीट (सिंक)',
+          ownerLocalSheet: 'आपकी लोकल शीट',
+          syncedStaffFallback: 'सिंक स्टाफ',
+          statusOff: 'छुट्टी',
+          statusOneDuty: '1 ड्यूटी',
+          statusDutyOt: 'ड्यूटी + {ot} OT',
+          modalAddTitle: 'स्टाफ प्रोफ़ाइल जोड़ें',
+          modalEditTitle: 'नाम / रेट बदलें',
+          goalDutyPlaceholder: 'जैसे 26',
+          goalSalaryPlaceholder: 'जैसे 20000',
+          profileNamePlaceholder: 'आपका पूरा नाम *',
+          typeToConfirm: 'पुष्टि के लिए {word} लिखें',
+          applyToDays: '{n} दिन पर लागू करें',
+          confirmDeleteTitle: 'स्टाफ प्रोफ़ाइल हटाएँ',
+          confirmDeleteMsg: '"{name}" और उनकी सेव शिफ्ट हटाएँ? अगर साइन इन हैं तो अनडू समय के बाद क्लाउड कॉपी भी हट जाएगी।',
+          confirmDeleteBtn: 'स्टाफ हटाएँ',
+          confirmClearCycleTitle: 'महीने की शिफ्ट साफ़ करें',
+          confirmClearCycleMsg: '{name} की {cycle} {year} की सभी शिफ्ट साफ़ करें?',
+          confirmClearCycleBtn: 'साफ़ करें',
+          confirmResetTitle: 'सारा रिकॉर्ड रीसेट करें',
+          confirmResetMsg: 'क्या सभी सेव हाज़िरी रिकॉर्ड साफ़ करें? अगर साइन इन हैं तो अनडू समय के बाद क्लाउड कॉपी भी हट जाएँगी। सुझाव: पहले पूरा बैकअप (.json) डाउनलोड कर लें।',
+          confirmResetBtn: 'रीसेट',
+          confirmGSheetTitle: 'Google Sheets में बैकअप',
+          confirmGSheetUpdateMsg: 'कनेक्टेड Google Sheet के "{tab}" टैब को {rows} लाइन के साथ अपडेट करें?',
+          confirmGSheetNewMsg: 'नई Google Sheet "26th-25th Attendance Backup" बनाकर "{tab}" टैब में {rows} लाइन लिखें?',
+          confirmGSheetBtn: 'Sheets में सेव करें',
+          confirmRestoreTitle: 'बैकअप वापस लाएँ',
+          confirmRestoreMsg: '"{file}" से {count} स्टाफ और {days} हाज़िरी दिन अपने रजिस्टर में मिलाएँ? पुरानी तारीखें सुरक्षित रहेंगी।',
+          confirmRestoreBtn: 'सुरक्षित वापस लाएँ',
+          errNameTooLong: 'नाम 100 अक्षरों से कम रखें।',
+          errRateRange: 'रेट 0 से 1,000,000 के बीच लिखें।',
+          toastStorageFullSetting: 'फ़ोन की स्टोरेज भर गई — फ़ोटो या सेटिंग सेव नहीं हुई',
+          toastStorageFullBackup: 'फ़ोन की स्टोरेज भर गई — JSON बैकअप डाउनलोड कर लें',
+          toastPhotoSyncRetry: 'फ़ोटो अभी सिंक नहीं हो पाई। बाद में फिर कोशिश होगी।',
+          toastPhotosLoadRetry: 'कुछ फ़ोटो लोड नहीं हो पाईं। रिफ़्रेश करें या बाद में कोशिश करें।',
+          toastCloudInit: 'क्लाउड सिंक शुरू हो रहा है, फिर कोशिश करें',
+          toastPopupBlocked: 'पॉपअप ब्लॉक है — पॉपअप चालू करें या Chrome/Safari में खोलें',
+          toastDomainBlocked: 'इस लिंक पर साइन इन उपलब्ध नहीं है। कृपया मुख्य पते से ऐप खोलें।',
+          toastNoInternetRetry: 'इंटरनेट नहीं है — नेटवर्क जाँचकर फिर कोशिश करें',
+          toastSignInFailed: 'साइन इन नहीं हुआ — कृपया फिर कोशिश करें',
+          toastSheetsInit: 'Google Sheets शुरू हो रहा है, फिर कोशिश करें',
+          toastSheetsAccessDenied: 'Google Sheets की अनुमति नहीं मिली। फिर कोशिश कर अनुमति दें।',
+          toastSignedOut: 'साइन आउट हो गया',
+          toastSignOutFailed: 'साइन आउट नहीं हुआ',
+          toastCloudSyncComplete: 'क्लाउड सिंक पूरा हुआ',
+          toastLoadMoreFailed: 'और स्टाफ लोड नहीं हो पाए',
+          toastProfileCreated: 'प्रोफ़ाइल बन गई',
+          toastDeletedStaff: '{name} को हटाया',
+          toastAddedStaff: '{name} जोड़ा गया',
+          toastUpdatedProfile: 'प्रोफ़ाइल अपडेट हुई',
+          toastNoSheetExport: 'एक्सपोर्ट करने के लिए कोई शीट नहीं',
+          toastExportedCsv: 'CSV एक्सपोर्ट हो गया',
+          toastNoSheetBackup: 'बैकअप के लिए कोई शीट नहीं',
+          toastSheetsSaving: 'Google Sheets में सेव हो रहा है…',
+          toastSheetsSaved: 'Google Sheets में सेव हो गया',
+          toastSheetsSessionExpired: 'सेशन खत्म हो गया — फिर से Google Sheets बैकअप दबाएँ',
+          toastSheetsAllowPerm: 'कृपया Google Sheets की अनुमति दें और फिर कोशिश करें',
+          toastSheetsCancelled: 'Google Sheets बैकअप रद्द किया गया',
+          toastSheetsNoInternet: 'इंटरनेट नहीं है — जोड़कर फिर कोशिश करें',
+          toastSheetsFailed: 'Google Sheets बैकअप फेल हुआ',
+          toastJumpedCurrent: 'चालू महीने पर आ गए',
+          toastSelectOneDay: 'कम से कम 1 दिन चुनें',
+          toastClearedCycle: 'महीने की शिफ्ट साफ़ हुईं',
+          toastAllReset: 'सारा रिकॉर्ड रीसेट हुआ',
+          toastReminderSaved: 'रोज़ाना रिमाइंडर कैलेंडर फ़ाइल सेव हुई',
+          toastSyncFailed: 'सिंक फेल हुआ',
+          toastFunOn: 'बधाई और हिसाब चालू',
+          toastFunOff: 'बधाई और हिसाब बंद',
+          toastImageTooLarge: 'कृपया 15 MB से छोटी फ़ोटो चुनें',
+          toastChooseImage: 'कृपया कोई फ़ोटो फ़ाइल चुनें',
+          toastImageReadFailed: 'वह फ़ोटो पढ़ी नहीं जा सकी',
+          toastGooglePhotoSynced: 'Google फ़ोटो लागू (सिंक)',
+          toastGooglePhotoLocal: 'Google फ़ोटो लागू (लोकल)',
+          toastPhotoRemovedSynced: 'फ़ोटो हटाई और सिंक हुई',
+          toastPhotoRemovedLocal: 'फ़ोटो लोकल हटी',
+          toastPhotoRemovedSave: 'फ़ोटो हटी — सेव दबाएँ',
+          toastPhotoUpdatedSynced: 'प्रोफ़ाइल फ़ोटो अपडेट और सिंक हुई',
+          toastPhotoSavedRetry: 'फ़ोन में सेव — सिंक फेल, फिर कोशिश दबाएँ',
+          toastPhotoSavedDevice: 'प्रोफ़ाइल फ़ोटो फ़ोन में सेव हुई',
+          toastPhotoReadySave: 'फ़ोटो तैयार — सेव दबाएँ',
+          toastBackupSaved: 'पूरा JSON बैकअप सेव हुआ',
+          toastBackupInvalid: 'गलत बैकअप फ़ाइल फ़ॉर्मैट',
+          toastBackupEmpty: 'बैकअप फ़ाइल में कोई स्टाफ रिकॉर्ड नहीं',
+          toastRestoredProfiles: '{n} प्रोफ़ाइल वापस लाई गईं',
+          toastBackupReadFailed: 'JSON बैकअप फ़ाइल पढ़ी नहीं जा सकी',
+          toastFileReadFailed: 'फ़ाइल पढ़ने में समस्या',
+          toastGoalCleared: 'महीने का लक्ष्य हटाया गया',
+          toastGoalSaved: 'महीने का लक्ष्य सेव हुआ',
+          toastNoSheetShare: 'शेयर करने के लिए कोई शीट नहीं',
+          toastShareCreateFailed: 'हिसाब इमेज नहीं बन सकी',
+          toastShareSaved: 'हिसाब इमेज सेव हुई',
+          toastNoteSaved: 'नोट सेव हुआ',
+          toastOverviewRefreshed: 'सभी स्टाफ लिस्ट रिफ़्रेश हुई',
+          toastUpdatedDay: 'दिन अपडेट हुआ',
+          toastShiftUpdated: 'शिफ्ट {shift} अपडेट हुई',
+          toastShiftsUpdated: 'शिफ्ट अपडेट हुईं',
+          toastDayCleared: 'दिन साफ़ किया गया',
+          toastMarkedTodayOneDuty: 'आज की 1 ड्यूटी लगी',
+          toastMarkedStdCycle: 'महीने में शिफ्ट A लगी',
+          toastCopiedPrevCycle: 'पिछले महीने की कॉपी हुई',
+          toastDaysMarked: '{n} दिन लगे',
+          toastDaysUpdated: '{n} दिन अपडेट हुए',
+          toastShiftMarked: 'शिफ्ट {shift} लगी',
+          toastShiftCleared: 'शिफ्ट {shift} हटाई',
+          milestoneSalary: 'मील का पत्थर: {amount} पूरे हुए!',
+          milestoneDutyDays: 'मील का पत्थर: {n} ड्यूटी दिन!',
+          milestoneFullCycle: 'पूरा महीना दर्ज हुआ!',
+          shareCardHeader: 'हाज़िरी रजिस्टर',
+          shareCardEstSalary: 'अनुमानित पगार',
+          shareCardRates: 'रेट',
+          shareCardFooter: '26–25 तारीख महीने का हाज़िरी हिसाब',
+          shareCardBreakdown: '{d} ड्यूटी × {dr}  +  {o} OT × {or}',
+          shareCardRatesPair: 'ड्यूटी {dr}  ·  OT {or}',
+          shareCardText: '{name}: {salary} ({d} ड्यूटी, {o} OT)',
+          icsSummary: 'आज की हाज़िरी लगाएँ',
+          icsDesc: 'अपनी शिफ्ट हाज़िरी लगाने के लिए हाज़िरी रजिस्टर खोलें।',
+          ariaToggleTheme: 'थीम बदलें (डार्क / लाइट)',
+          ariaOpenProfile: 'प्रोफ़ाइल और सिंक खोलें',
+          ariaStickySummary: 'वापस महीने के हिसाब पर जाएँ',
+          ariaQuickActions: 'जल्दी हाज़िरी बटन',
+          ariaPrimaryNav: 'मुख्य नेविगेशन',
+          ariaChangeStaffPhoto: 'स्टाफ फ़ोटो बदलें',
+          ariaPrevDay: 'पिछला दिन',
+          ariaNextDay: 'अगला दिन',
+          ariaPrevYear: 'पिछला साल',
+          ariaNextYear: 'अगला साल',
+          ariaCloseProfile: 'प्रोफ़ाइल बंद करें',
+          ariaChangeProfilePhoto: 'प्रोफ़ाइल फ़ोटो बदलें',
+          ariaEditName: 'अपना नाम बदलें',
+          ariaChooseLang: 'ऐप भाषा चुनें',
+          ariaReminderTime: 'रोज़ाना रिमाइंडर समय',
+          ariaZoomPhoto: 'फ़ोटो ज़ूम करें',
+          ariaAuthLoading: 'खाता स्थिति लोड हो रही है',
+          ariaAuthVerify: 'ईमेल वेरिफ़िकेशन ज़रूरी',
+          ariaAuthRequired: 'Google साइन इन ज़रूरी',
+          ariaStaffProfiles: 'स्टाफ प्रोफ़ाइल',
+          ariaEditStaffRates: 'स्टाफ या रेट बदलें',
+          ariaCycleNav: 'महीना नेविगेशन',
+          ariaPrevCycle: 'पिछला महीना',
+          ariaPickCycle: 'महीना और साल चुनें',
+          ariaNextCycle: 'अगला महीना',
+          ariaJumpToday: 'चालू महीने पर जाएँ',
+          ariaCycleActions: 'महीने के विकल्प',
+          ariaCycleInsights: 'महीने की जानकारी',
+          ariaViewTrend: 'पिछले 6 महीने का हिसाब देखें और महीना चुनें',
+          ariaHideInsights: 'जानकारी छिपाएँ',
+          ariaCycleCalGrid: 'महीने का कैलेंडर',
+          ariaCycleSummary: 'महीने का हिसाब',
+          ariaEditRates: 'स्टाफ रेट बदलें',
+          ariaEditGoal: 'महीने का लक्ष्य बदलें',
+          ariaQuickToday: 'आज की जल्दी हाज़िरी',
+          ariaToggleShiftToday: 'आज के लिए शिफ्ट {s} बदलें',
+          ariaDismissMissed: 'छूटे दिनों की सूचना बंद करें',
+          ariaViewMode: 'हाज़िरी देखने का तरीका',
+          ariaSelectShortcuts: 'चुनने के शॉर्टकट',
+          ariaDailyCards: 'रोज़ाना हाज़िरी कार्ड',
+          ariaEditDay: '{date} ({day}) बदलें',
+          ariaShiftDay: 'शिफ्ट {s} {date}',
+          ariaNoteForDay: '{date} का नोट',
+          ariaSyncedBanner: 'सिंक स्टाफ शीट बैनर',
+          ariaViewPhotoFor: '{name} की फ़ोटो देखें',
+          ariaPayrollSummary: 'सभी स्टाफ का कुल हिसाब',
+          ariaFilterSort: 'स्टाफ खोजें और क्रम से देखें',
+          ariaSortList: 'स्टाफ सूची क्रम',
+          ariaPayrollCards: 'स्टाफ पगार कार्ड',
           weekdays: ['रवि', 'सोम', 'मंगल', 'बुध', 'गुरु', 'शुक्र', 'शनि'],
           daysFull: ['रविवार', 'सोमवार', 'मंगलवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार']
         },
@@ -4064,6 +4465,7 @@
           streakBest: 'सब तै बढ़िया: {n} दिन',
           vsLastCycle: 'पाछले महीने तै',
           vsSameDaysLastCycle: 'पाछले महीने के इतणे ए दिन',
+          goalReached: 'महीने का टारगेट पूरा होया! 🎉',
           noPriorCycle: 'पाछला डेटा कोन्या',
           sameAsLast: 'पाछले बरगा',
           avgPerDuty: 'औसत ड्यूटी',
@@ -4119,12 +4521,185 @@
           openAllStaff: 'सारा स्टाफ देखो',
           ownerBadge: 'मालिक',
           guestName: 'मेहमान',
-          notSignedInLocal: 'साइन इन कोन्या · फोन मैं सेव',
-          syncOffline: 'ऑफ़लाइन · फोन मैं सेव',
+          notSignedInLocal: 'साइन इन कोन्या',
+          syncOffline: 'ऑफ़लाइन · बदलाव फोन मैं सेव हैं और पाछे सिंक होज्यां गे',
           syncing: 'सिंक हो रया सै…',
           syncFailed: 'सिंक रुक गया · फेर करो',
           synced: 'सिंक हो गया',
-          localOnlySignIn: 'बस फोन मैं · सिंक खातिर साइन इन करो',
+          localOnlySignIn: 'सिंक खातिर साइन इन करो',
+          signInBtn: 'साइन इन',
+          toolsOwnerAccess: '{email} (मालिक / सारा स्टाफ)',
+          toolsPersonalSync: '{email} (पर्सनल सिंक चालू)',
+          installAppTitle: 'ऐप लगाओ',
+          installAppSub: 'हाज़िरी नै होम स्क्रीन पै जोड़ो',
+          installBtn: 'इंस्टॉल',
+          installIosHint: 'Share → Add to Home Screen',
+          staffAccountFallback: 'स्टाफ खाता',
+          ownerSheetSynced: 'थारी शीट (सिंक)',
+          ownerLocalSheet: 'थारी लोकल शीट',
+          syncedStaffFallback: 'सिंक स्टाफ',
+          statusOff: 'छुट्टी',
+          statusOneDuty: '1 ड्यूटी',
+          statusDutyOt: 'ड्यूटी + {ot} OT',
+          modalAddTitle: 'स्टाफ प्रोफ़ाइल जोड़ो',
+          modalEditTitle: 'नाम / रेट बदलो',
+          goalDutyPlaceholder: 'जिसे 26',
+          goalSalaryPlaceholder: 'जिसे 20000',
+          profileNamePlaceholder: 'थारा पूरा नाम *',
+          typeToConfirm: 'पक्का करण खातिर {word} लिखो',
+          applyToDays: '{n} दिन पै लगाओ',
+          confirmDeleteTitle: 'स्टाफ प्रोफ़ाइल हटाओ',
+          confirmDeleteMsg: '"{name}" और उनकी सेव शिफ्ट हटाणी हैं? साइन इन हो तो अनडू टाइम के पाछे क्लाउड कॉपी भी हट ज्यागी।',
+          confirmDeleteBtn: 'स्टाफ हटाओ',
+          confirmClearCycleTitle: 'महीने की शिफ्ट साफ़ करो',
+          confirmClearCycleMsg: '{name} की {cycle} {year} की सारी शिफ्ट साफ़ करां?',
+          confirmClearCycleBtn: 'साफ़ करो',
+          confirmResetTitle: 'सारा रिकॉर्ड रीसेट करो',
+          confirmResetMsg: 'सारा हाज़िरी रिकॉर्ड साफ़ करां? साइन इन हो तो अनडू टाइम के पाछे क्लाउड कॉपी भी हट ज्यांगी। पहले बैकअप (.json) ले ल्यो।',
+          confirmResetBtn: 'रीसेट',
+          confirmGSheetTitle: 'Google Sheets मैं बैकअप',
+          confirmGSheetUpdateMsg: 'कनेक्टेड Google Sheet के "{tab}" टैब मैं {rows} लाइन अपडेट करां?',
+          confirmGSheetNewMsg: 'नई Google Sheet "26th-25th Attendance Backup" बणाकै "{tab}" मैं {rows} लाइन लिखां?',
+          confirmGSheetBtn: 'Sheets मैं सेव करो',
+          confirmRestoreTitle: 'बैकअप वापस लाओ',
+          confirmRestoreMsg: '"{file}" तै {count} स्टाफ और {days} दिन रजिस्टर मैं मिलावां? पुरानी तारीख सुरक्षित रवैगी।',
+          confirmRestoreBtn: 'सुरक्षित वापस लाओ',
+          errNameTooLong: 'नाम 100 अक्षरां तै कम रखो।',
+          errRateRange: 'रेट 0 तै 1,000,000 के बीच लिखो।',
+          toastStorageFullSetting: 'फोन की स्टोरेज भर गई — फोटो या सेटिंग सेव कोन्या हुई',
+          toastStorageFullBackup: 'फोन की स्टोरेज भर गई — JSON बैकअप ले ल्यो',
+          toastPhotoSyncRetry: 'फोटो अभी सिंक कोन्या हुई। पाछे फेर कोशिश होगी।',
+          toastPhotosLoadRetry: 'कुछ फोटो लोड कोन्या हुई। रिफ़्रेश करो या पाछे देखो।',
+          toastCloudInit: 'क्लाउड सिंक चालु हो रहा है, फेर कोशिश करो',
+          toastPopupBlocked: 'पॉपअप रुक गया — चालू करो या Chrome/Safari मैं खोलो',
+          toastDomainBlocked: 'इस लिंक पै साइन इन कोन्या। मेन पते तै खोलो।',
+          toastNoInternetRetry: 'नेट कोन्या — जाँचकै फेर कोशिश करो',
+          toastSignInFailed: 'साइन इन कोन्या होया — फेर कोशिश करो',
+          toastSheetsInit: 'Google Sheets चालु हो रहा है, फेर कोशिश करो',
+          toastSheetsAccessDenied: 'Google Sheets की परमिशन कोन्या मिली। फेर कोशिश करो।',
+          toastSignedOut: 'साइन आउट हो गया',
+          toastSignOutFailed: 'साइन आउट कोन्या होया',
+          toastCloudSyncComplete: 'क्लाउड सिंक पूरा होया',
+          toastLoadMoreFailed: 'और स्टाफ लोड कोन्या होये',
+          toastProfileCreated: 'प्रोफ़ाइल बण गई',
+          toastDeletedStaff: '{name} हटा दिया',
+          toastAddedStaff: '{name} जोड़ दिया',
+          toastUpdatedProfile: 'प्रोफ़ाइल बदल गई',
+          toastNoSheetExport: 'एक्सपोर्ट खातिर कोई शीट कोन्या',
+          toastExportedCsv: 'CSV एक्सपोर्ट हो गया',
+          toastNoSheetBackup: 'बैकअप खातिर कोई शीट कोन्या',
+          toastSheetsSaving: 'Google Sheets मैं सेव हो रया सै…',
+          toastSheetsSaved: 'Google Sheets मैं सेव हो गया',
+          toastSheetsSessionExpired: 'सेशन खत्म — फेर तै Google Sheets बैकअप दबाओ',
+          toastSheetsAllowPerm: 'Google Sheets परमिशन देकै फेर कोशिश करो',
+          toastSheetsCancelled: 'Google Sheets बैकअप बंद किया',
+          toastSheetsNoInternet: 'नेट कोन्या — जोड़कै फेर कोशिश करो',
+          toastSheetsFailed: 'Google Sheets बैकअप फेल होया',
+          toastJumpedCurrent: 'चालू महीने पै आ गए',
+          toastSelectOneDay: 'कम तै कम 1 दिन चुणो',
+          toastClearedCycle: 'महीने की शिफ्ट साफ़ हो गई',
+          toastAllReset: 'सारा रिकॉर्ड रीसेट हो गया',
+          toastReminderSaved: 'रिमाइंडर कैलेंडर फ़ाइल सेव हो गई',
+          toastSyncFailed: 'सिंक फेल होया',
+          toastFunOn: 'बधाई अर हिसाब चालू',
+          toastFunOff: 'बधाई अर हिसाब बंद',
+          toastImageTooLarge: '15 MB तै छोटी फोटो चुणो',
+          toastChooseImage: 'कोई फोटो फ़ाइल चुणो',
+          toastImageReadFailed: 'फोटो पढ़ी कोन्या गई',
+          toastGooglePhotoSynced: 'Google फोटो लगी (सिंक)',
+          toastGooglePhotoLocal: 'Google फोटो लगी (लोकल)',
+          toastPhotoRemovedSynced: 'फोटो हट गई अर सिंक हो गई',
+          toastPhotoRemovedLocal: 'फोटो लोकल हट गई',
+          toastPhotoRemovedSave: 'फोटो हटी — सेव दबाओ',
+          toastPhotoUpdatedSynced: 'प्रोफ़ाइल फोटो अपडेट अर सिंक',
+          toastPhotoSavedRetry: 'फोन मैं सेव — सिंक रुक गया, फेर करो दबाओ',
+          toastPhotoSavedDevice: 'प्रोफ़ाइल फोटो फोन मैं सेव',
+          toastPhotoReadySave: 'फोटो तैयार — सेव दबाओ',
+          toastBackupSaved: 'पूरा JSON बैकअप सेव हो गया',
+          toastBackupInvalid: 'बैकअप फ़ाइल ठीक कोन्या',
+          toastBackupEmpty: 'बैकअप मैं कोई रिकॉर्ड कोन्या',
+          toastRestoredProfiles: '{n} प्रोफ़ाइल वापस आ गई',
+          toastBackupReadFailed: 'JSON फ़ाइल पढ़ी कोन्या गई',
+          toastFileReadFailed: 'फ़ाइल पढ़ण मैं दिक्कत',
+          toastGoalCleared: 'महीने का टारगेट हट गया',
+          toastGoalSaved: 'महीने का टारगेट सेव हो गया',
+          toastNoSheetShare: 'भेजण खातिर कोई शीट कोन्या',
+          toastShareCreateFailed: 'हिसाब फोटो कोन्या बणी',
+          toastShareSaved: 'हिसाब फोटो सेव हो गई',
+          toastNoteSaved: 'नोट सेव हो गया',
+          toastOverviewRefreshed: 'लिस्ट रिफ़्रेश हो गई',
+          toastUpdatedDay: 'दिन अपडेट हो गया',
+          toastShiftUpdated: 'शिफ्ट {shift} बदल गई',
+          toastShiftsUpdated: 'शिफ्ट बदल गई',
+          toastDayCleared: 'दिन साफ़ हो गया',
+          toastMarkedTodayOneDuty: 'आज की 1 ड्यूटी लग गई',
+          toastMarkedStdCycle: 'महीने मैं शिफ्ट A लग गई',
+          toastCopiedPrevCycle: 'पाछले महीने की कॉपी हो गई',
+          toastDaysMarked: '{n} दिन लग गए',
+          toastDaysUpdated: '{n} दिन बदल गए',
+          toastShiftMarked: 'शिफ्ट {shift} लग गई',
+          toastShiftCleared: 'शिफ्ट {shift} हट गई',
+          milestoneSalary: 'कमाल: {amount} पूरे हो गए!',
+          milestoneDutyDays: 'कमाल: {n} ड्यूटी दिन!',
+          milestoneFullCycle: 'पूरा महीना दर्ज हो गया!',
+          shareCardHeader: 'हाज़िरी रजिस्टर',
+          shareCardEstSalary: 'अनुमानित तनख्वाह',
+          shareCardRates: 'रेट',
+          shareCardFooter: '26–25 तारीख महीने का हाज़िरी हिसाब',
+          shareCardBreakdown: '{d} ड्यूटी × {dr}  +  {o} OT × {or}',
+          shareCardRatesPair: 'ड्यूटी {dr}  ·  OT {or}',
+          shareCardText: '{name}: {salary} ({d} ड्यूटी, {o} OT)',
+          icsSummary: 'आज की हाज़िरी लगाओ',
+          icsDesc: 'अपनी शिफ्ट हाज़िरी लगाण खातिर हाज़िरी रजिस्टर खोलो।',
+          ariaToggleTheme: 'थीम बदलो (डार्क / लाइट)',
+          ariaOpenProfile: 'प्रोफ़ाइल अर सिंक खोलो',
+          ariaStickySummary: 'वापस महीने के हिसाब पै जाओ',
+          ariaQuickActions: 'जल्दी हाज़िरी बटन',
+          ariaPrimaryNav: 'मुख्य नेविगेशन',
+          ariaChangeStaffPhoto: 'स्टाफ फोटो बदलो',
+          ariaPrevDay: 'पाछला दिन',
+          ariaNextDay: 'अगला दिन',
+          ariaPrevYear: 'पाछला साल',
+          ariaNextYear: 'अगला साल',
+          ariaCloseProfile: 'प्रोफ़ाइल बंद करो',
+          ariaChangeProfilePhoto: 'प्रोफ़ाइल फोटो बदलो',
+          ariaEditName: 'अपणा नाम बदलो',
+          ariaChooseLang: 'ऐप भाषा चुणो',
+          ariaReminderTime: 'रोज़ रिमाइंडर टैम',
+          ariaZoomPhoto: 'फोटो ज़ूम करो',
+          ariaAuthLoading: 'खाता स्टेटस लोड हो रया सै',
+          ariaAuthVerify: 'ईमेल पक्की करो',
+          ariaAuthRequired: 'Google साइन इन ज़रूरी',
+          ariaStaffProfiles: 'स्टाफ प्रोफ़ाइल',
+          ariaEditStaffRates: 'स्टाफ या रेट बदलो',
+          ariaCycleNav: 'महीना नेविगेशन',
+          ariaPrevCycle: 'पाछला महीना',
+          ariaPickCycle: 'महीना अर साल चुणो',
+          ariaNextCycle: 'अगला महीना',
+          ariaJumpToday: 'चालू महीने पै जाओ',
+          ariaCycleActions: 'महीने के ऑप्शन',
+          ariaCycleInsights: 'महीने की जानकारी',
+          ariaViewTrend: 'पाछले 6 महीने का हिसाब देखो',
+          ariaHideInsights: 'जानकारी छुपाओ',
+          ariaCycleCalGrid: 'महीने का कैलेंडर',
+          ariaCycleSummary: 'महीने का हिसाब',
+          ariaEditRates: 'स्टाफ रेट बदलो',
+          ariaEditGoal: 'महीने का टारगेट बदलो',
+          ariaQuickToday: 'आज की जल्दी हाज़िरी',
+          ariaToggleShiftToday: 'आज खातिर शिफ्ट {s} बदलो',
+          ariaDismissMissed: 'छूटे दिनां की सूचना बंद करो',
+          ariaViewMode: 'हाज़िरी देखण का तरीका',
+          ariaSelectShortcuts: 'चुणन के शॉर्टकट',
+          ariaDailyCards: 'रोज़ हाज़िरी कार्ड',
+          ariaEditDay: '{date} ({day}) बदलो',
+          ariaShiftDay: 'शिफ्ट {s} {date}',
+          ariaNoteForDay: '{date} का नोट',
+          ariaSyncedBanner: 'सिंक स्टाफ शीट बैनर',
+          ariaViewPhotoFor: '{name} की फोटो देखो',
+          ariaPayrollSummary: 'सारा स्टाफ कुल हिसाब',
+          ariaFilterSort: 'स्टाफ ढूंढो अर क्रम लगाओ',
+          ariaSortList: 'स्टाफ लिस्ट क्रम',
+          ariaPayrollCards: 'स्टाफ पगार कार्ड',
           weekdays: ['रवि', 'सोम', 'मंगल', 'बुध', 'गुरु', 'शुक्र', 'शनि'],
           daysFull: ['एतवार', 'सोमवार', 'मंगलवार', 'बुधवार', 'वीरवार', 'शुक्रवार', 'शनिवार']
         },
@@ -4257,6 +4832,7 @@
           streakBest: 'सब तों वधिया: {n} दिन',
           vsLastCycle: 'पिछले महीने तों',
           vsSameDaysLastCycle: 'पिछले महीने दे इंने ही दिन',
+          goalReached: 'महीने दा टीचा पूरा होइआ! 🎉',
           noPriorCycle: 'पिछला डेटा नहीं',
           sameAsLast: 'पिछले वरगा',
           avgPerDuty: 'औसत ड्यूटी',
@@ -4312,12 +4888,185 @@
           openAllStaff: 'सारा स्टाफ देखो',
           ownerBadge: 'मालिक',
           guestName: 'महिमान',
-          notSignedInLocal: 'साइन इन नहीं · फ़ोन विच सेव',
-          syncOffline: 'ऑफ़लाइन · फ़ोन विच सेव',
+          notSignedInLocal: 'साइन इन नहीं',
+          syncOffline: 'ऑफ़लाइन · बदलाव फ़ोन विच सेव हन ते बाद विच सिंक होणगे',
           syncing: 'सिंक हो रह्या है…',
           syncFailed: 'सिंक रुक गया · फिर करो',
           synced: 'सिंक हो गया',
-          localOnlySignIn: 'सिर्फ फ़ोन विच · सिंक लई साइन इन करो',
+          localOnlySignIn: 'सिंक लई साइन इन करो',
+          signInBtn: 'साइन इन',
+          toolsOwnerAccess: '{email} (मालिक / सारा स्टाफ)',
+          toolsPersonalSync: '{email} (पर्सनल सिंक चालू)',
+          installAppTitle: 'ऐप इंस्टॉल करो',
+          installAppSub: 'हाज़िरी नूं होम स्क्रीन ते जोड़ो',
+          installBtn: 'इंस्टॉल',
+          installIosHint: 'Share → Add to Home Screen',
+          staffAccountFallback: 'स्टाफ खाता',
+          ownerSheetSynced: 'तुहाडी शीट (सिंक)',
+          ownerLocalSheet: 'तुहाडी लोकल शीट',
+          syncedStaffFallback: 'सिंक स्टाफ',
+          statusOff: 'छुट्टी',
+          statusOneDuty: '1 ड्यूटी',
+          statusDutyOt: 'ड्यूटी + {ot} OT',
+          modalAddTitle: 'स्टाफ प्रोफ़ाइल जोड़ो',
+          modalEditTitle: 'नाम / रेट बदलो',
+          goalDutyPlaceholder: 'जिवें 26',
+          goalSalaryPlaceholder: 'जिवें 20000',
+          profileNamePlaceholder: 'तुहाडा पूरा नाम *',
+          typeToConfirm: 'पक्का करण लई {word} लिखो',
+          applyToDays: '{n} दिन ते लागू करो',
+          confirmDeleteTitle: 'स्टाफ प्रोफ़ाइल हटाओ',
+          confirmDeleteMsg: '"{name}" ते ओहनां दी सेव शिफ्ट हटाइए? साइन इन हो तां अनडू वेले तों बाद क्लाउड कॉपी वी हट जावेगी।',
+          confirmDeleteBtn: 'स्टाफ हटाओ',
+          confirmClearCycleTitle: 'महीने दी शिफ्ट साफ़ करो',
+          confirmClearCycleMsg: '{name} दी {cycle} {year} दी सारी शिफ्ट साफ़ करिए?',
+          confirmClearCycleBtn: 'साफ़ करो',
+          confirmResetTitle: 'सारा रिकॉर्ड रीसेट करो',
+          confirmResetMsg: 'सारा हाज़िरी रिकॉर्ड साफ़ करिए? साइन इन हो तां अनडू वेले तों बाद क्लाउड कॉपी वी हट जावणगियां। पहलां बैकअप (.json) डाउनलोड कर लओ।',
+          confirmResetBtn: 'रीसेट',
+          confirmGSheetTitle: 'Google Sheets विच बैकअप',
+          confirmGSheetUpdateMsg: 'कनेक्टेड Google Sheet दे "{tab}" टैब विच {rows} लाइन अपडेट करिए?',
+          confirmGSheetNewMsg: 'नवीं Google Sheet "26th-25th Attendance Backup" बणा के "{tab}" विच {rows} लाइन लिखिए?',
+          confirmGSheetBtn: 'Sheets विच सेव करो',
+          confirmRestoreTitle: 'बैकअप वापस लिआओ',
+          confirmRestoreMsg: '"{file}" तों {count} स्टाफ ते {days} दिन रजिस्टर विच रलाइए? पुराणियां तरीकां सुरक्खित रहणगियां।',
+          confirmRestoreBtn: 'सुरक्खित वापस लिआओ',
+          errNameTooLong: 'नाम 100 अक्खरां तों घट रखो।',
+          errRateRange: 'रेट 0 तों 1,000,000 दे विच लिखो।',
+          toastStorageFullSetting: 'फ़ोन दी स्टोरेज भर गई — फ़ोटो या सेटिंग सेव नहीं होई',
+          toastStorageFullBackup: 'फ़ोन दी स्टोरेज भर गई — JSON बैकअप कर लओ',
+          toastPhotoSyncRetry: 'फ़ोटो हुण सिंक नहीं हो सकी। बाद विच फिर कोशिश होवेगी।',
+          toastPhotosLoadRetry: 'कुछ फ़ोटो लोड नहीं हो सकीयां। रिफ़्रेश करो या बाद विच देखो।',
+          toastCloudInit: 'क्लाउड सिंक शुरू हो रह्या है, फिर कोशिश करो',
+          toastPopupBlocked: 'पॉपअप रुक गया — चालू करो या Chrome/Safari विच खोलो',
+          toastDomainBlocked: 'इस लिंक ते साइन इन नहीं चलदा। मुख्य पते तों खोलो।',
+          toastNoInternetRetry: 'नेट नहीं है — जांच के फिर कोशिश करो',
+          toastSignInFailed: 'साइन इन नहीं होइआ — फिर कोशिश करो',
+          toastSheetsInit: 'Google Sheets शुरू हो रह्या है, फिर कोशिश करो',
+          toastSheetsAccessDenied: 'Google Sheets दी इजाज़त नहीं मिली। फिर कोशिश करो।',
+          toastSignedOut: 'साइन आउट हो गया',
+          toastSignOutFailed: 'साइन आउट नहीं होइआ',
+          toastCloudSyncComplete: 'क्लाउड सिंक पूरा होइआ',
+          toastLoadMoreFailed: 'होर स्टाफ लोड नहीं होए',
+          toastProfileCreated: 'प्रोफ़ाइल बण गई',
+          toastDeletedStaff: '{name} हटा दिता',
+          toastAddedStaff: '{name} जोड़ दिता',
+          toastUpdatedProfile: 'प्रोफ़ाइल अपडेट हो गई',
+          toastNoSheetExport: 'एक्सपोर्ट लई कोई शीट नहीं',
+          toastExportedCsv: 'CSV एक्सपोर्ट हो गया',
+          toastNoSheetBackup: 'बैकअप लई कोई शीट नहीं',
+          toastSheetsSaving: 'Google Sheets विच सेव हो रह्या है…',
+          toastSheetsSaved: 'Google Sheets विच सेव हो गया',
+          toastSheetsSessionExpired: 'सेशन ख़तम — फिर तों Google Sheets बैकअप दबाओ',
+          toastSheetsAllowPerm: 'Google Sheets दी इजाज़त दे के फिर कोशिश करो',
+          toastSheetsCancelled: 'Google Sheets बैकअप रद्द कीता',
+          toastSheetsNoInternet: 'नेट नहीं है — जोड़ के फिर कोशिश करो',
+          toastSheetsFailed: 'Google Sheets बैकअप फेल होइआ',
+          toastJumpedCurrent: 'चालू महीने ते आ गए',
+          toastSelectOneDay: 'घट तों घट 1 दिन चुणो',
+          toastClearedCycle: 'महीने दी शिफ्ट साफ़ हो गई',
+          toastAllReset: 'सारा रिकॉर्ड रीसेट हो गया',
+          toastReminderSaved: 'रिमाइंडर कैलेंडर फ़ाइल सेव हो गई',
+          toastSyncFailed: 'सिंक फेल होइआ',
+          toastFunOn: 'वधाई ते हिसाब चालू',
+          toastFunOff: 'वधाई ते हिसाब बंद',
+          toastImageTooLarge: '15 MB तों छोटी फ़ोटो चुणो',
+          toastChooseImage: 'कोई फ़ोटो फ़ाइल चुणो',
+          toastImageReadFailed: 'ओह फ़ोटो पढ़ी नहीं गई',
+          toastGooglePhotoSynced: 'Google फ़ोटो लगी (सिंक)',
+          toastGooglePhotoLocal: 'Google फ़ोटो लगी (लोकल)',
+          toastPhotoRemovedSynced: 'फ़ोटो हट गई ते सिंक हो गई',
+          toastPhotoRemovedLocal: 'फ़ोटो लोकल हट गई',
+          toastPhotoRemovedSave: 'फ़ोटो हटी — सेव दबाओ',
+          toastPhotoUpdatedSynced: 'प्रोफ़ाइल फ़ोटो अपडेट ते सिंक',
+          toastPhotoSavedRetry: 'फ़ोन विच सेव — सिंक रुक गया, फिर करो दबाओ',
+          toastPhotoSavedDevice: 'प्रोफ़ाइल फ़ोटो फ़ोन विच सेव',
+          toastPhotoReadySave: 'फ़ोटो तैयार — सेव दबाओ',
+          toastBackupSaved: 'पूरा JSON बैकअप सेव हो गया',
+          toastBackupInvalid: 'गलत बैकअप फ़ाइल फ़ॉर्मैट',
+          toastBackupEmpty: 'बैकअप विच कोई रिकॉर्ड नहीं',
+          toastRestoredProfiles: '{n} प्रोफ़ाइल वापस आ गईयां',
+          toastBackupReadFailed: 'JSON फ़ाइल पढ़ी नहीं गई',
+          toastFileReadFailed: 'फ़ाइल पढ़न विच दिक्कत',
+          toastGoalCleared: 'महीने दा टीचा हट गया',
+          toastGoalSaved: 'महीने दा टीचा सेव हो गया',
+          toastNoSheetShare: 'शेयर करण लई कोई शीट नहीं',
+          toastShareCreateFailed: 'हिसाब फ़ोटो नहीं बणी',
+          toastShareSaved: 'हिसाब फ़ोटो सेव हो गई',
+          toastNoteSaved: 'नोट सेव हो गया',
+          toastOverviewRefreshed: 'लिस्ट रिफ़्रेश हो गई',
+          toastUpdatedDay: 'दिन अपडेट हो गया',
+          toastShiftUpdated: 'शिफ्ट {shift} बदली',
+          toastShiftsUpdated: 'शिफ्ट बदल गईयां',
+          toastDayCleared: 'दिन साफ़ हो गया',
+          toastMarkedTodayOneDuty: 'अज दी 1 ड्यूटी लगी',
+          toastMarkedStdCycle: 'महीने विच शिफ्ट A लगी',
+          toastCopiedPrevCycle: 'पिछले महीने दी कॉपी होई',
+          toastDaysMarked: '{n} दिन लग गए',
+          toastDaysUpdated: '{n} दिन अपडेट होए',
+          toastShiftMarked: 'शिफ्ट {shift} लगी',
+          toastShiftCleared: 'शिफ्ट {shift} हटी',
+          milestoneSalary: 'माइलस्टोन: {amount} पूरे होए!',
+          milestoneDutyDays: 'माइलस्टोन: {n} ड्यूटी दिन!',
+          milestoneFullCycle: 'पूरा महीना दर्ज हो गया!',
+          shareCardHeader: 'हाज़िरी रजिस्टर',
+          shareCardEstSalary: 'अनुमानित तनख्वाह',
+          shareCardRates: 'रेट',
+          shareCardFooter: '26–25 तारीख महीने दा हाज़िरी हिसाब',
+          shareCardBreakdown: '{d} ड्यूटी × {dr}  +  {o} OT × {or}',
+          shareCardRatesPair: 'ड्यूटी {dr}  ·  OT {or}',
+          shareCardText: '{name}: {salary} ({d} ड्यूटी, {o} OT)',
+          icsSummary: 'अज दी हाज़िरी लगाओ',
+          icsDesc: 'आपणी शिफ्ट हाज़िरी लगाण लई हाज़िरी रजिस्टर खोलो।',
+          ariaToggleTheme: 'थीम बदलो (डार्क / लाइट)',
+          ariaOpenProfile: 'प्रोफ़ाइल ते सिंक खोलो',
+          ariaStickySummary: 'वापस महीने दे हिसाब ते जाओ',
+          ariaQuickActions: 'जल्दी हाज़िरी बटन',
+          ariaPrimaryNav: 'मुख्य नेविगेशन',
+          ariaChangeStaffPhoto: 'स्टाफ फ़ोटो बदलो',
+          ariaPrevDay: 'पिछला दिन',
+          ariaNextDay: 'अगला दिन',
+          ariaPrevYear: 'पिछला साल',
+          ariaNextYear: 'अगला साल',
+          ariaCloseProfile: 'प्रोफ़ाइल बंद करो',
+          ariaChangeProfilePhoto: 'प्रोफ़ाइल फ़ोटो बदलो',
+          ariaEditName: 'आपणा नाम बदलो',
+          ariaChooseLang: 'ऐप भाषा चुणो',
+          ariaReminderTime: 'रोज़ रिमाइंडर वेला',
+          ariaZoomPhoto: 'फ़ोटो ज़ूम करो',
+          ariaAuthLoading: 'खाता स्टेटस लोड हो रह्या है',
+          ariaAuthVerify: 'ईमेल वेरिफ़िकेशन ज़रूरी',
+          ariaAuthRequired: 'Google साइन इन ज़रूरी',
+          ariaStaffProfiles: 'स्टाफ प्रोफ़ाइल',
+          ariaEditStaffRates: 'स्टाफ या रेट बदलो',
+          ariaCycleNav: 'महीना नेविगेशन',
+          ariaPrevCycle: 'पिछला महीना',
+          ariaPickCycle: 'महीना ते साल चुणो',
+          ariaNextCycle: 'अगला महीना',
+          ariaJumpToday: 'चालू महीने ते जाओ',
+          ariaCycleActions: 'महीने दे ऑप्शन',
+          ariaCycleInsights: 'महीने दी जाणकारी',
+          ariaViewTrend: 'पिछले 6 महीने दा हिसाब वेखो',
+          ariaHideInsights: 'जाणकारी लुकाओ',
+          ariaCycleCalGrid: 'महीने दा कैलेंडर',
+          ariaCycleSummary: 'महीने दा हिसाब',
+          ariaEditRates: 'स्टाफ रेट बदलो',
+          ariaEditGoal: 'महीने दा टीचा बदलो',
+          ariaQuickToday: 'अज दी जल्दी हाज़िरी',
+          ariaToggleShiftToday: 'अज लई शिफ्ट {s} बदलो',
+          ariaDismissMissed: 'छुटे दिनां दी सूचना बंद करो',
+          ariaViewMode: 'हाज़िरी वेखण दा तरीका',
+          ariaSelectShortcuts: 'चुणन दे शॉर्टकट',
+          ariaDailyCards: 'रोज़ हाज़िरी कार्ड',
+          ariaEditDay: '{date} ({day}) बदलो',
+          ariaShiftDay: 'शिफ्ट {s} {date}',
+          ariaNoteForDay: '{date} दा नोट',
+          ariaSyncedBanner: 'सिंक स्टाफ शीट बैनर',
+          ariaViewPhotoFor: '{name} दी फ़ोटो वेखो',
+          ariaPayrollSummary: 'सारा स्टाफ कुल हिसाब',
+          ariaFilterSort: 'स्टाफ लब्भो ते क्रम लाओ',
+          ariaSortList: 'स्टाफ लिस्ट क्रम',
+          ariaPayrollCards: 'स्टाफ तनख्वाह कार्ड',
           weekdays: ['ऐत', 'सोम', 'मंगल', 'बुध', 'वीर', 'शुक्र', 'शनि'],
           daysFull: ['ऐतवार', 'सोमवार', 'मंगलवार', 'बुधवार', 'वीरवार', 'शुक्रवार', 'शनिवार']
         },
@@ -4450,6 +5199,7 @@
           streakBest: 'सब सूं चोखो: {n} दिन',
           vsLastCycle: 'पाछला महीना सूं',
           vsSameDaysLastCycle: 'पाछला महीना रा इतणा ही दिन',
+          goalReached: 'महीना रो लक्ष्य पूरो हुयो! 🎉',
           noPriorCycle: 'पाछलो डेटा कोनी',
           sameAsLast: 'पाछला जिणो',
           avgPerDuty: 'औसत ड्यूटी',
@@ -4505,24 +5255,202 @@
           openAllStaff: 'सगळो स्टाफ देखो',
           ownerBadge: 'मालिक',
           guestName: 'महिमान',
-          notSignedInLocal: 'साइन इन कोनी · फ़ोन मांय सेव',
-          syncOffline: 'ऑफ़लाइन · फ़ोन मांय सेव',
+          notSignedInLocal: 'साइन इन कोनी',
+          syncOffline: 'ऑफ़लाइन · बदलाव फ़ोन मांय सेव हैं अर पाछे सिंक होवेला',
           syncing: 'सिंक हो रह्यो है…',
           syncFailed: 'सिंक अटक्यो · फेर करो',
           synced: 'सिंक हो ग्यो',
-          localOnlySignIn: 'सिर्फ फ़ोन मांय · सिंक सारू साइन इन करो',
+          localOnlySignIn: 'सिंक सारू साइन इन करो',
+          signInBtn: 'साइन इन',
+          toolsOwnerAccess: '{email} (मालिक / सगलो स्टाफ)',
+          toolsPersonalSync: '{email} (पर्सनल सिंक चालू)',
+          installAppTitle: 'ऐप इंस्टॉल करो',
+          installAppSub: 'हाज़िरी ने होम स्क्रीन पै जोड़ो',
+          installBtn: 'इंस्टॉल',
+          installIosHint: 'Share → Add to Home Screen',
+          staffAccountFallback: 'स्टाफ खातो',
+          ownerSheetSynced: 'थारी शीट (सिंक)',
+          ownerLocalSheet: 'थारी लोकल शीट',
+          syncedStaffFallback: 'सिंक स्टाफ',
+          statusOff: 'छुट्टी',
+          statusOneDuty: '1 ड्यूटी',
+          statusDutyOt: 'ड्यूटी + {ot} OT',
+          modalAddTitle: 'स्टाफ प्रोफ़ाइल जोड़ो',
+          modalEditTitle: 'नाम / रेट बदलो',
+          goalDutyPlaceholder: 'ज्यां 26',
+          goalSalaryPlaceholder: 'ज्यां 20000',
+          profileNamePlaceholder: 'थारो पूरो नाम *',
+          typeToConfirm: 'पक्को करण सारू {word} लिखो',
+          applyToDays: '{n} दिन पै लगाओ',
+          confirmDeleteTitle: 'स्टाफ प्रोफ़ाइल हटाओ',
+          confirmDeleteMsg: '"{name}" अर उण री सेव शिफ्ट हटावां? साइन इन हो तो अनडू टाइम पाछे क्लाउड कॉपी भी हट जावेली।',
+          confirmDeleteBtn: 'स्टाफ हटाओ',
+          confirmClearCycleTitle: 'महीना री शिफ्ट साफ़ करो',
+          confirmClearCycleMsg: '{name} री {cycle} {year} री सगली शिफ्ट साफ़ करां?',
+          confirmClearCycleBtn: 'साफ़ करो',
+          confirmResetTitle: 'सगलो रिकॉर्ड रीसेट करो',
+          confirmResetMsg: 'सगलो हाज़िरी रिकॉर्ड साफ़ करां? साइन इन हो तो अनडू टाइम पाछे क्लाउड कॉपी भी हट जावेली। पेहली बैकअप (.json) ले ल्यो।',
+          confirmResetBtn: 'रीसेट',
+          confirmGSheetTitle: 'Google Sheets मांय बैकअप',
+          confirmGSheetUpdateMsg: 'कनेक्टेड Google Sheet रा "{tab}" टैब मांय {rows} लाइन अपडेट करां?',
+          confirmGSheetNewMsg: 'नई Google Sheet "26th-25th Attendance Backup" बणा "{tab}" मांय {rows} लाइन लिखां?',
+          confirmGSheetBtn: 'Sheets मांय सेव करो',
+          confirmRestoreTitle: 'बैकअप वापस ल्याओ',
+          confirmRestoreMsg: '"{file}" सूं {count} स्टाफ अर {days} दिन रजिस्टर मांय मिलावां? पुरानी तारीखां सुरक्षित रेवेली।',
+          confirmRestoreBtn: 'सुरक्षित वापस ल्याओ',
+          errNameTooLong: 'नाम 100 अक्षरां सूं कम रखो।',
+          errRateRange: 'रेट 0 सूं 1,000,000 रे बीच लिखो।',
+          toastStorageFullSetting: 'फ़ोन री स्टोरेज भरगी — फ़ोटो या सेटिंग सेव कोनी हुई',
+          toastStorageFullBackup: 'फ़ोन री स्टोरेज भरगी — JSON बैकअप कर ल्यो',
+          toastPhotoSyncRetry: 'फ़ोटो अजे सिंक कोनी हुई। पाछे फेर कोशिश होवेली।',
+          toastPhotosLoadRetry: 'कुछ फ़ोटो लोड कोनी हुई। रिफ़्रेश करो या पाछे देखो।',
+          toastCloudInit: 'क्लाउड सिंक शुरू हो रह्यो है, फेर कोशिश करो',
+          toastPopupBlocked: 'पॉपअप रुक ग्यो — चालू करो या Chrome/Safari मांय खोलो',
+          toastDomainBlocked: 'इण लिंक पै साइन इन कोनी। मुख्य पता सूं खोलो।',
+          toastNoInternetRetry: 'नेट कोनी — जांच फेर कोशिश करो',
+          toastSignInFailed: 'साइन इन कोनी हुयो — फेर कोशिश करो',
+          toastSheetsInit: 'Google Sheets शुरू हो रह्यो है, फेर कोशिश करो',
+          toastSheetsAccessDenied: 'Google Sheets री परमिशन कोनी मिली। फेर कोशिश करो।',
+          toastSignedOut: 'साइन आउट हो ग्यो',
+          toastSignOutFailed: 'साइन आउट कोनी हुयो',
+          toastCloudSyncComplete: 'क्लाउड सिंक पूरो हुयो',
+          toastLoadMoreFailed: 'और स्टाफ लोड कोनी हुया',
+          toastProfileCreated: 'प्रोफ़ाइल बण गी',
+          toastDeletedStaff: '{name} हटा दियो',
+          toastAddedStaff: '{name} जोड़ दियो',
+          toastUpdatedProfile: 'प्रोफ़ाइल अपडेट हुई',
+          toastNoSheetExport: 'एक्सपोर्ट सारू कोई शीट कोनी',
+          toastExportedCsv: 'CSV एक्सपोर्ट हो ग्यो',
+          toastNoSheetBackup: 'बैकअप सारू कोई शीट कोनी',
+          toastSheetsSaving: 'Google Sheets मांय सेव हो रह्यो है…',
+          toastSheetsSaved: 'Google Sheets मांय सेव हो ग्यो',
+          toastSheetsSessionExpired: 'सेशन ख़तम — फेर Google Sheets बैकअप दबाओ',
+          toastSheetsAllowPerm: 'Google Sheets री इजाज़त दे फेर कोशिश करो',
+          toastSheetsCancelled: 'Google Sheets बैकअप रद्द कर दियो',
+          toastSheetsNoInternet: 'नेट कोनी — जोड़ फेर कोशिश करो',
+          toastSheetsFailed: 'Google Sheets बैकअप फेल हुयो',
+          toastJumpedCurrent: 'चालू महीना पै आ ग्या',
+          toastSelectOneDay: 'कम सूं कम 1 दिन चुणो',
+          toastClearedCycle: 'महीना री शिफ्ट साफ़ हो गी',
+          toastAllReset: 'सगलो रिकॉर्ड रीसेट हो ग्यो',
+          toastReminderSaved: 'रिमाइंडर कैलेंडर फ़ाइल सेव हो गी',
+          toastSyncFailed: 'सिंक फेल हुयो',
+          toastFunOn: 'बधाई अर हिसाब चालू',
+          toastFunOff: 'बधाई अर हिसाब बंद',
+          toastImageTooLarge: '15 MB सूं छोटी फ़ोटो चुणो',
+          toastChooseImage: 'कोई फ़ोटो फ़ाइल चुणो',
+          toastImageReadFailed: 'फ़ोटो पढ़ी कोनी जा सकी',
+          toastGooglePhotoSynced: 'Google फ़ोटो लगी (सिंक)',
+          toastGooglePhotoLocal: 'Google फ़ोटो लगी (लोकल)',
+          toastPhotoRemovedSynced: 'फ़ोटो हट गी अर सिंक हो गी',
+          toastPhotoRemovedLocal: 'फ़ोटो लोकल हट गी',
+          toastPhotoRemovedSave: 'फ़ोटो हटी — सेव दबाओ',
+          toastPhotoUpdatedSynced: 'प्रोफ़ाइल फ़ोटो अपडेट अर सिंक',
+          toastPhotoSavedRetry: 'फ़ोन मांय सेव — सिंक अटक्यो, फेर करो दबाओ',
+          toastPhotoSavedDevice: 'प्रोफ़ाइल फ़ोटो फ़ोन मांय सेव',
+          toastPhotoReadySave: 'फ़ोटो तैयार — सेव दबाओ',
+          toastBackupSaved: 'पूरो JSON बैकअप सेव हो ग्यो',
+          toastBackupInvalid: 'गलत बैकअप फ़ाइल फ़ॉर्मैट',
+          toastBackupEmpty: 'बैकअप मांय कोई रिकॉर्ड कोनी',
+          toastRestoredProfiles: '{n} प्रोफ़ाइल वापस आ गी',
+          toastBackupReadFailed: 'JSON फ़ाइल पढ़ी कोनी गई',
+          toastFileReadFailed: 'फ़ाइल पढ़ण मांय दिक्कत',
+          toastGoalCleared: 'महीना रो लक्ष्य हट ग्यो',
+          toastGoalSaved: 'महीना रो लक्ष्य सेव हो ग्यो',
+          toastNoSheetShare: 'भेजण सारू कोई शीट कोनी',
+          toastShareCreateFailed: 'हिसाब फ़ोटो कोनी बणी',
+          toastShareSaved: 'हिसाब फ़ोटो सेव हो गी',
+          toastNoteSaved: 'नोट सेव हो ग्यो',
+          toastOverviewRefreshed: 'लिस्ट रिफ़्रेश हो गी',
+          toastUpdatedDay: 'दिन अपडेट हो ग्यो',
+          toastShiftUpdated: 'शिफ्ट {shift} बदली',
+          toastShiftsUpdated: 'शिफ्ट बदल गी',
+          toastDayCleared: 'दिन साफ़ हो ग्यो',
+          toastMarkedTodayOneDuty: 'आज री 1 ड्यूटी लगी',
+          toastMarkedStdCycle: 'महीना मांय शिफ्ट A लगी',
+          toastCopiedPrevCycle: 'पाछला महीना री कॉपी हुई',
+          toastDaysMarked: '{n} दिन लाग ग्या',
+          toastDaysUpdated: '{n} दिन अपडेट हुया',
+          toastShiftMarked: 'शिफ्ट {shift} लगी',
+          toastShiftCleared: 'शिफ्ट {shift} हटी',
+          milestoneSalary: 'माइलस्टोन: {amount} पूरा हुया!',
+          milestoneDutyDays: 'माइलस्टोन: {n} ड्यूटी दिन!',
+          milestoneFullCycle: 'पूरो महीनो दर्ज हुयो!',
+          shareCardHeader: 'हाज़िरी रजिस्टर',
+          shareCardEstSalary: 'अनुमानित पगार',
+          shareCardRates: 'रेट',
+          shareCardFooter: '26–25 तारीख महीना रो हाज़िरी हिसाब',
+          shareCardBreakdown: '{d} ड्यूटी × {dr}  +  {o} OT × {or}',
+          shareCardRatesPair: 'ड्यूटी {dr}  ·  OT {or}',
+          shareCardText: '{name}: {salary} ({d} ड्यूटी, {o} OT)',
+          icsSummary: 'आज री हाज़िरी लगाओ',
+          icsDesc: 'आपणी शिफ्ट हाज़िरी लगाण सारू हाज़िरी रजिस्टर खोलो।',
+          ariaToggleTheme: 'थीम बदलो (डार्क / लाइट)',
+          ariaOpenProfile: 'प्रोफ़ाइल अर सिंक खोलो',
+          ariaStickySummary: 'वापस महीना रा हिसाब पै जाओ',
+          ariaQuickActions: 'जल्दी हाज़िरी बटन',
+          ariaPrimaryNav: 'मुख्य नेविगेशन',
+          ariaChangeStaffPhoto: 'स्टाफ फ़ोटो बदलो',
+          ariaPrevDay: 'पाछलो दिन',
+          ariaNextDay: 'अगलो दिन',
+          ariaPrevYear: 'पाछलो साल',
+          ariaNextYear: 'अगलो साल',
+          ariaCloseProfile: 'प्रोफ़ाइल बंद करो',
+          ariaChangeProfilePhoto: 'प्रोफ़ाइल फ़ोटो बदलो',
+          ariaEditName: 'आपणो नाम बदलो',
+          ariaChooseLang: 'ऐप भाषा चुणो',
+          ariaReminderTime: 'रोज़ रिमाइंडर टैम',
+          ariaZoomPhoto: 'फ़ोटो ज़ूम करो',
+          ariaAuthLoading: 'खाता स्टेटस लोड हो रह्यो है',
+          ariaAuthVerify: 'ईमेल वेरिफ़िकेशन ज़रूरी',
+          ariaAuthRequired: 'Google साइन इन ज़रूरी',
+          ariaStaffProfiles: 'स्टाफ प्रोफ़ाइल',
+          ariaEditStaffRates: 'स्टाफ या रेट बदलो',
+          ariaCycleNav: 'महीनो नेविगेशन',
+          ariaPrevCycle: 'पाछलो महीनो',
+          ariaPickCycle: 'महीनो अर साल चुणो',
+          ariaNextCycle: 'अगलो महीनो',
+          ariaJumpToday: 'चालू महीना पै जाओ',
+          ariaCycleActions: 'महीना रा ऑप्शन',
+          ariaCycleInsights: 'महीना री जाणकारी',
+          ariaViewTrend: 'पाछला 6 महीना रो हिसाब देखो',
+          ariaHideInsights: 'जाणकारी छुपाओ',
+          ariaCycleCalGrid: 'महीना रो कैलेंडर',
+          ariaCycleSummary: 'महीना रो हिसाब',
+          ariaEditRates: 'स्टाफ रेट बदलो',
+          ariaEditGoal: 'महीना रो लक्ष्य बदलो',
+          ariaQuickToday: 'आज री जल्दी हाज़िरी',
+          ariaToggleShiftToday: 'आज सारू शिफ्ट {s} बदलो',
+          ariaDismissMissed: 'छूट्या दिनां री सूचना बंद करो',
+          ariaViewMode: 'हाज़िरी देखण रो तरीको',
+          ariaSelectShortcuts: 'चुणन रा शॉर्टकट',
+          ariaDailyCards: 'रोज़ हाज़िरी कार्ड',
+          ariaEditDay: '{date} ({day}) बदलो',
+          ariaShiftDay: 'शिफ्ट {s} {date}',
+          ariaNoteForDay: '{date} रो नोट',
+          ariaSyncedBanner: 'सिंक स्टाफ शीट बैनर',
+          ariaViewPhotoFor: '{name} री फ़ोटो देखो',
+          ariaPayrollSummary: 'सगला स्टाफ कुल हिसाब',
+          ariaFilterSort: 'स्टाफ ढूंढो अर क्रम लगाओ',
+          ariaSortList: 'स्टाफ लिस्ट क्रम',
+          ariaPayrollCards: 'स्टाफ पगार कार्ड',
           weekdays: ['रवि', 'सोम', 'मंगल', 'बुध', 'गुरु', 'शुक्र', 'शनि'],
           daysFull: ['रविवार', 'सोमवार', 'मंगलवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार']
         }
       };
 
+      let cachedLang = null;
+      let deferredInstallPrompt = null;
+
       function getLang() {
+        if (cachedLang && I18N[cachedLang]) return cachedLang;
         const stored = uiStoreGet(UI_LANG_KEY, 'en');
-        return I18N[stored] ? stored : 'en';
+        cachedLang = I18N[stored] ? stored : 'en';
+        return cachedLang;
       }
 
       function t(key, vars) {
-        const lang = getLang();
+        const lang = cachedLang || getLang();
         const dict = I18N[lang] || I18N.en;
         let val = dict[key];
         if (val === undefined) val = I18N.en[key];
@@ -4555,10 +5483,28 @@
           const txt = t(k);
           if (typeof txt === 'string') el.textContent = txt;
         });
+        document.querySelectorAll('[data-i18n-aria]').forEach(el => {
+          const k = el.getAttribute('data-i18n-aria');
+          if (!k) return;
+          const txt = t(k);
+          if (typeof txt === 'string') el.setAttribute('aria-label', txt);
+        });
+        document.querySelectorAll('[data-i18n-title]').forEach(el => {
+          const k = el.getAttribute('data-i18n-title');
+          if (!k) return;
+          const txt = t(k);
+          if (typeof txt === 'string') el.setAttribute('title', txt);
+        });
         const dsNote = document.getElementById('dsNoteInput');
         if (dsNote) dsNote.placeholder = t('notePlaceholder');
         const mName = document.getElementById('modalName');
         if (mName) mName.placeholder = t('namePlaceholder');
+        const gDuty = document.getElementById('goalDutyInput');
+        if (gDuty) gDuty.placeholder = t('goalDutyPlaceholder');
+        const gSal = document.getElementById('goalSalaryInput');
+        if (gSal) gSal.placeholder = t('goalSalaryPlaceholder');
+        const pName = document.getElementById('profileNameInput');
+        if (pName) pName.placeholder = t('profileNamePlaceholder');
         const subEl = document.getElementById('profileLangSub');
         if (subEl) subEl.textContent = meta.sub;
         document.querySelectorAll('#profileLangGrid [data-lang-choice]').forEach(btn => {
@@ -4566,10 +5512,12 @@
           btn.classList.toggle('is-active', active);
           btn.setAttribute('aria-checked', active ? 'true' : 'false');
         });
+        if (typeof syncInstallAppUI === 'function') syncInstallAppUI();
       }
 
       function setLang(code) {
         if (!I18N[code]) return;
+        cachedLang = code;
         uiStoreSet(UI_LANG_KEY, code);
         applyLanguageUI();
         syncAuthUI();
@@ -4810,7 +5758,7 @@
           return true;
         } catch (err) {
           if (err && (err.name === 'QuotaExceededError' || err.code === 22 || err.code === 1014)) {
-            showToast('Device storage is full — photo or setting could not be saved');
+            showToast(t('toastStorageFullSetting'));
           }
           return false;
         }
@@ -4927,7 +5875,7 @@
         } catch (err) {
           console.warn('Profile photo sync skipped:', err && err.message ? err.message : err);
           if (err && err.code === 'permission-denied') {
-            showToast('Profile photo sync blocked by Firestore rules');
+            showToast(t('toastPhotoSyncRetry'));
           }
           return false;
         }
@@ -4964,7 +5912,7 @@
         } catch (err) {
           console.warn('Staff photo sync skipped:', err && err.message ? err.message : err);
           if (err && err.code === 'permission-denied') {
-            showToast('Staff photo sync blocked by Firestore rules');
+            showToast(t('toastPhotoSyncRetry'));
           }
           return false;
         }
@@ -5096,7 +6044,8 @@
         ]);
         if (permError && !adminPhotoPermWarned) {
           adminPhotoPermWarned = true;
-          showToast('Publish firestore.rules in Firebase Console to load staff photos');
+          console.warn('Firestore rules prevented loading remote staff photos.');
+          showToast(t('toastPhotosLoadRetry'));
         }
         if (updated && state.viewMode === 'overview') {
           render();
@@ -5107,7 +6056,7 @@
         const bodyEl = document.getElementById('photoViewerBody');
         const subEl = document.getElementById('photoViewerSub');
         if (!bodyEl) return;
-        if (titleEl) titleEl.textContent = title || 'Profile Photo';
+        if (titleEl) titleEl.textContent = title || t('photoTitle');
         if (subEl) subEl.textContent = sub || '';
         if (src) {
           bodyEl.innerHTML = `<img src="${escapeHTML(src)}" alt="" class="photo-viewer-img" referrerpolicy="no-referrer" />`;
@@ -5145,37 +6094,37 @@
           }
           if (offline) {
             headerBtn.classList.add('is-offline');
-            headerLabel.textContent = 'Offline';
+            headerLabel.textContent = t('syncOffline');
           } else if (uiSyncState === 'syncing') {
             headerBtn.classList.add('is-syncing');
-            headerLabel.textContent = 'Syncing';
+            headerLabel.textContent = t('syncing');
           } else if (uiSyncState === 'failed') {
             headerBtn.classList.add('is-failed');
-            headerLabel.textContent = 'Sync failed';
+            headerLabel.textContent = t('syncFailed');
           } else if (authUser && authUser.emailVerified) {
             if (isCurrentUserAdmin()) {
               headerBtn.classList.add('is-admin');
-              headerLabel.textContent = 'Owner';
+              headerLabel.textContent = t('ownerBadge');
             } else {
               headerBtn.classList.add('is-signed-in');
-              headerLabel.textContent = 'Synced';
+              headerLabel.textContent = t('synced');
             }
           } else {
             headerBtn.classList.add('is-offline');
-            headerLabel.textContent = 'Sign In';
+            headerLabel.textContent = t('signInBtn');
           }
         }
 
         if (toolsEmail && toolsSignIn && toolsSyncNow && toolsSignOut) {
           if (authUser && authUser.emailVerified) {
             toolsEmail.textContent = isCurrentUserAdmin()
-              ? `${authUser.email} (Owner / All Staff Access)`
-              : `${authUser.email} (Personal Sync Active)`;
+              ? t('toolsOwnerAccess', { email: authUser.email })
+              : t('toolsPersonalSync', { email: authUser.email });
             toolsSignIn.style.display = 'none';
             toolsSyncNow.style.display = '';
             toolsSignOut.style.display = '';
           } else {
-            toolsEmail.textContent = 'Local only (Sign in with Google to sync your attendance)';
+            toolsEmail.textContent = `${t('notSignedInLocal')} · ${t('localOnlySignIn')}`;
             toolsSignIn.style.display = '';
             toolsSyncNow.style.display = 'none';
             toolsSignOut.style.display = 'none';
@@ -5201,7 +6150,7 @@
         }
         uiSyncState = 'syncing';
         syncAuthUI();
-        syncAllLocalStaffToCloud(false).catch(() => {
+        syncAllLocalStaffToCloud(false, { pullPhotos: true }).catch(() => {
           uiSyncState = (typeof navigator !== 'undefined' && navigator.onLine === false) ? 'offline' : 'failed';
           syncAuthUI();
         });
@@ -5263,7 +6212,7 @@
 
       async function signInWithGoogle() {
         if (!fbAuth || !fbGoogleProvider) {
-          showToast('Cloud sync initializing, try again');
+          showToast(t('toastCloudInit'));
           return null;
         }
         try {
@@ -5277,13 +6226,14 @@
             return null;
           }
           if (code === 'auth/popup-blocked') {
-            showToast('Popup blocked — allow popups or open in Chrome/Safari');
+            showToast(t('toastPopupBlocked'));
           } else if (code === 'auth/unauthorized-domain') {
-            showToast('This domain is not authorized in Firebase Authentication');
+            console.warn('Sign-in domain not authorized in Firebase Authentication:', location.hostname);
+            showToast(t('toastDomainBlocked'));
           } else if (code === 'auth/network-request-failed' || (typeof navigator !== 'undefined' && !navigator.onLine)) {
-            showToast('No internet connection — check network and retry');
+            showToast(t('toastNoInternetRetry'));
           } else {
-            showToast('Sign-in failed — please try again');
+            showToast(t('toastSignInFailed'));
           }
           return null;
         }
@@ -5291,7 +6241,7 @@
 
       async function requestSheetsAccessToken() {
         if (!fbAuth || !fbSheetsProvider) {
-          showToast('Google Sheets initializing, try again');
+          showToast(t('toastSheetsInit'));
           return null;
         }
         try {
@@ -5312,13 +6262,15 @@
             return null;
           }
           if (code === 'auth/popup-blocked') {
-            showToast('Popup blocked — allow popups or open in Chrome/Safari');
+            showToast(t('toastPopupBlocked'));
           } else if (code === 'auth/unauthorized-domain') {
-            showToast('This domain is not authorized in Firebase Authentication');
+            console.warn('Sheets auth domain not authorized in Firebase Authentication:', location.hostname);
+            showToast(t('toastDomainBlocked'));
           } else if (code === 'auth/network-request-failed' || (typeof navigator !== 'undefined' && !navigator.onLine)) {
-            showToast('No internet connection — check network and retry');
+            showToast(t('toastNoInternetRetry'));
           } else {
-            showToast('Google Sheets access denied — check OAuth test users or permissions');
+            console.warn('Google Sheets OAuth denied:', code || err);
+            showToast(t('toastSheetsAccessDenied'));
           }
           return null;
         }
@@ -5327,7 +6279,7 @@
       async function logOutGoogle() {
         if (!fbAuth) return;
         try {
-          ['confirmSheetBackdrop', 'daySheetBackdrop', 'profileModal', 'toolsSheetBackdrop', 'profileSheetBackdrop', 'photoActionBackdrop', 'photoCropBackdrop'].forEach(closeSheet);
+          ['confirmSheetBackdrop', 'daySheetBackdrop', 'profileModal', 'toolsSheetBackdrop', 'profileSheetBackdrop', 'photoActionBackdrop', 'photoCropBackdrop', 'goalSheetBackdrop', 'photoViewerBackdrop'].forEach(closeSheet);
           clearTimeout(syncTimer);
           syncTimer = null;
           cachedAccessToken = null;
@@ -5337,9 +6289,9 @@
           uiLastSyncAt = 0;
           unsubscribeAdminOverview();
           await signOut(fbAuth);
-          showToast('Signed out');
+          showToast(t('toastSignedOut'));
         } catch {
-          showToast('Sign-out failed');
+          showToast(t('toastSignOutFailed'));
         }
       }
 
@@ -5394,12 +6346,13 @@
         }
       }
 
-      async function syncAllLocalStaffToCloud(showNotice) {
+      async function syncAllLocalStaffToCloud(showNotice, opts) {
         if (!fbDb || !authUser || !authUser.emailVerified) return;
+        const pullPhotos = !!(opts && opts.pullPhotos);
         uiSyncState = (typeof navigator !== 'undefined' && navigator.onLine === false) ? 'offline' : 'syncing';
         syncAuthUI();
         try {
-          await loadOwnCloudPhotos(authUser);
+          if (pullPhotos) await loadOwnCloudPhotos(authUser);
           await syncUserProfileToCloud(authUser);
           for (const staff of state.staff) {
             await syncSingleStaffToCloud(staff);
@@ -5411,7 +6364,7 @@
           uiLastSyncAt = Date.now();
           syncAuthUI();
           render();
-          if (showNotice) showToast('Cloud sync complete');
+          if (showNotice) showToast(t('toastCloudSyncComplete'));
         } catch (err) {
           uiSyncState = (typeof navigator !== 'undefined' && navigator.onLine === false) ? 'offline' : 'failed';
           syncAuthUI();
@@ -5425,6 +6378,30 @@
         syncTimer = setTimeout(() => {
           syncAllLocalStaffToCloud(false).catch(() => {});
         }, 1500);
+      }
+
+      function getPendingDeletes() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(UI_PENDING_DELETES_KEY) || '[]');
+          return Array.isArray(parsed) ? parsed.map(sanitizeStaffId).filter(Boolean) : [];
+        } catch {
+          return [];
+        }
+      }
+      function setPendingDeletes(ids) {
+        try {
+          const unique = Array.from(new Set((Array.isArray(ids) ? ids : []).map(sanitizeStaffId).filter(Boolean)));
+          if (unique.length) localStorage.setItem(UI_PENDING_DELETES_KEY, JSON.stringify(unique));
+          else localStorage.removeItem(UI_PENDING_DELETES_KEY);
+        } catch {}
+      }
+      function addPendingDeletes(ids) {
+        const cur = getPendingDeletes();
+        setPendingDeletes(cur.concat(ids || []));
+      }
+      function removePendingDeletes(ids) {
+        const drop = new Set((ids || []).map(sanitizeStaffId));
+        setPendingDeletes(getPendingDeletes().filter(id => !drop.has(id)));
       }
 
       async function deleteCloudSheet(staffId) {
@@ -5515,12 +6492,7 @@
             safePersistState();
           }
           await loadOwnCloudPhotos(user);
-          await syncUserProfileToCloud(user);
           await syncAllLocalStaffToCloud(false);
-          for (const s of state.staff) {
-            const p = getStaffPhotoSrc(s);
-            if (p) await syncStaffPhotoToCloud(s.id, p);
-          }
         } catch (error) {
           handleFirestoreError(error, OperationType.LIST, path);
         }
@@ -5680,7 +6652,7 @@
           adminOverviewHasMore = snap.docs.length === ADMIN_PAGE_SIZE;
           hydrateAdminRemotePhotos(extra);
         } catch (err) {
-          showToast('Could not load more staff');
+          showToast(t('toastLoadMoreFailed'));
         } finally {
           adminOverviewLoadingMore = false;
           if (state.viewMode === 'overview') render();
@@ -5724,10 +6696,22 @@
               if (prevUid && prevUid !== user.uid) {
                 clearTimeout(syncTimer);
                 syncTimer = null;
+                saveRecoverySnapshot('account_switch');
                 state = defaultState();
                 try {
                   localStorage.removeItem(STORAGE_KEY);
                   localStorage.removeItem(LOCAL_TS_KEY);
+                  for (let i = localStorage.length - 1; i >= 0; i--) {
+                    const k = localStorage.key(i);
+                    if (k && k.startsWith('hajri_ui_photo_staff_')) {
+                      localStorage.removeItem(k);
+                    }
+                  }
+                  localStorage.removeItem(UI_GOALS_KEY);
+                  localStorage.removeItem(UI_MILESTONES_KEY);
+                  localStorage.removeItem(UI_MISSED_DISMISS_KEY);
+                  localStorage.removeItem(UI_INSIGHTS_DISMISS_KEY);
+                  localStorage.removeItem(UI_PENDING_DELETES_KEY);
                 } catch {}
                 unsubscribeAdminOverview();
                 inspectedRemoteStaff = null;
@@ -5752,6 +6736,48 @@
               uiSyncState = (typeof navigator !== 'undefined' && navigator.onLine === false) ? 'offline' : 'syncing';
               syncAuthUI();
               try {
+                const pendingIds = getPendingDeletes();
+                if (pendingIds.length && fbDb) {
+                  const remaining = [];
+                  let droppedLocal = false;
+                  for (const rawId of pendingIds) {
+                    const sid = sanitizeStaffId(rawId);
+                    const docId = getCloudDocId(user.uid, sid);
+                    let ok = true;
+                    try {
+                      const sheetRef = doc(fbDb, 'staff_sheets', docId);
+                      const sheetSnap = await getDoc(sheetRef);
+                      if (sheetSnap.exists()) await deleteDoc(sheetRef);
+                      knownCloudDocs.delete(docId);
+                      lastSyncedHash.delete(docId);
+                    } catch {
+                      ok = false;
+                    }
+                    try {
+                      const photoRef = doc(fbDb, 'staff_photos', docId);
+                      const photoSnap = await getDoc(photoRef);
+                      if (photoSnap.exists()) await deleteDoc(photoRef);
+                      knownPhotoDocs.delete(docId);
+                      lastSyncedPhotoHash.delete(docId);
+                    } catch {
+                      ok = false;
+                    }
+                    if (ok) {
+                      const prevLen = state.staff.length;
+                      state.staff = state.staff.filter(s => sanitizeStaffId(s.id) !== sid);
+                      if (state.staff.length !== prevLen) droppedLocal = true;
+                    } else {
+                      remaining.push(sid);
+                    }
+                  }
+                  setPendingDeletes(remaining);
+                  if (droppedLocal) {
+                    if (!state.staff.some(s => s.id === state.activeStaffId)) {
+                      state.activeStaffId = state.staff.length ? state.staff[0].id : null;
+                    }
+                    safePersistState();
+                  }
+                }
                 await loadOwnCloudSheets(user);
                 uiSyncState = 'synced';
                 hasPendingCloudChanges = false;
@@ -5787,7 +6813,7 @@
           return true;
         } catch (err) {
           if (err && (err.name === 'QuotaExceededError' || err.code === 22 || err.code === 1014)) {
-            showToast('Device storage full — export JSON backup to stay safe');
+            showToast(t('toastStorageFullBackup'));
           }
           return false;
         }
@@ -5884,10 +6910,12 @@
         document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
         const toggle = document.getElementById('themeToggle');
         if (toggle) toggle.setAttribute('aria-checked', isDark ? 'true' : 'false');
-        localStorage.setItem(THEME_KEY, theme);
+        try { localStorage.setItem(THEME_KEY, theme); } catch {}
         if (typeof syncProfileSheetUI === 'function') syncProfileSheetUI();
       }
-      applyTheme(localStorage.getItem(THEME_KEY) || 'dark');
+      let _initialTheme = 'dark';
+      try { _initialTheme = localStorage.getItem(THEME_KEY) || 'dark'; } catch {}
+      applyTheme(_initialTheme);
 
       document.getElementById('themeToggle').addEventListener('click', () => {
         const isDark = document.documentElement.classList.contains('dark');
@@ -6186,7 +7214,7 @@
           const selTitle = document.getElementById('selectModeTitle');
           if (selTitle) {
             selTitle.textContent = selectedKeys.size > 0
-              ? t('daysSelected', { n: selectedKeys.size, s: selectedKeys.size === 1 ? '' : 's' })
+              ? t('daysSelected', { n: selectedKeys.size, s: getLang() === 'en' && selectedKeys.size !== 1 ? 's' : '' })
               : t('selectDaysHint');
           }
           const todayInfo = getTodayKeyAndCycle();
@@ -6350,6 +7378,8 @@
       setupSheetBehavior('photoCropBackdrop', () => {
         if (typeof cleanupCropSource === 'function') cleanupCropSource();
       });
+      setupSheetBehavior('goalSheetBackdrop');
+      setupSheetBehavior('photoViewerBackdrop');
 
       function getTopmostOpenSheet() {
         for (let i = openSheetStack.length - 1; i >= 0; i--) {
@@ -6424,10 +7454,10 @@
       let confirmHandler = null;
       let activeConfirmRequireText = '';
       function openConfirmSheet({ title, message, confirmLabel, isDanger = true, requireText = '', onConfirm }) {
-        document.getElementById('confirmTitle').textContent = title || 'Confirm Action';
+        document.getElementById('confirmTitle').textContent = title || t('confirmTitle');
         document.getElementById('confirmMessage').textContent = message || '';
         const proceedBtn = document.getElementById('confirmProceedBtn');
-        proceedBtn.textContent = confirmLabel || 'Confirm';
+        proceedBtn.textContent = confirmLabel || t('confirm');
         proceedBtn.className = isDanger ? 'btn-danger' : 'btn-primary';
         activeConfirmRequireText = typeof requireText === 'string' ? requireText : '';
         const typeWrap = document.getElementById('confirmTypeWrap');
@@ -6437,7 +7467,7 @@
           typeInput.value = '';
           if (activeConfirmRequireText) {
             typeWrap.style.display = '';
-            typeLabel.textContent = `Type ${activeConfirmRequireText} to confirm`;
+            typeLabel.textContent = t('typeToConfirm', { word: activeConfirmRequireText });
             typeInput.placeholder = activeConfirmRequireText;
             proceedBtn.disabled = true;
           } else {
@@ -6477,12 +7507,12 @@
       /* Status badge formatter (Icon + Letter, never color alone) */
       function getStatusChipMarkup(duty, ot) {
         if (duty === 0) {
-          return `<span class="day-status-chip">&mdash; Off</span>`;
+          return `<span class="day-status-chip">&mdash; ${escapeHTML(t('statusOff'))}</span>`;
         }
         if (ot > 0) {
-          return `<span class="day-status-chip is-ot">&#10003; D + ${ot} OT</span>`;
+          return `<span class="day-status-chip is-ot">&#10003; ${escapeHTML(t('statusDutyOt', { ot }))}</span>`;
         }
-        return `<span class="day-status-chip is-duty">&#10003; 1 Duty</span>`;
+        return `<span class="day-status-chip is-duty">&#10003; ${escapeHTML(t('statusOneDuty'))}</span>`;
       }
 
       /* Mandatory Google Sign-In Gate */
@@ -6492,7 +7522,7 @@
         syncChrome();
         if (!authReady) {
           root.innerHTML = `
-            <section class="onboarding view-stage" aria-label="Loading account status">
+            <section class="onboarding view-stage" aria-label="${escapeHTML(t('ariaAuthLoading'))}">
               <div class="onboarding-illustration" aria-hidden="true">
                 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <rect x="3" y="11" width="18" height="11" rx="2"></rect>
@@ -6512,7 +7542,7 @@
 
         if (authUser && !authUser.emailVerified) {
           root.innerHTML = `
-            <section class="onboarding view-stage" aria-label="Email verification required">
+            <section class="onboarding view-stage" aria-label="${escapeHTML(t('ariaAuthVerify'))}">
               <div class="onboarding-illustration" aria-hidden="true">
                 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <rect x="3" y="11" width="18" height="11" rx="2"></rect>
@@ -6529,7 +7559,7 @@
         }
 
         root.innerHTML = `
-          <section class="onboarding view-stage" aria-label="Google Sign-In Required">
+          <section class="onboarding view-stage" aria-label="${escapeHTML(t('ariaAuthRequired'))}">
             <div class="onboarding-illustration" aria-hidden="true">
               <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="3" y="11" width="18" height="11" rx="2"></rect>
@@ -6642,7 +7672,7 @@
           if (!isValidRequiredName(name)) {
             nameInput.classList.add('is-invalid');
             nameErr.textContent = name.length > 100
-              ? 'Name must be 100 characters or fewer.'
+              ? t('errNameTooLong')
               : t('nameRequiredErr');
             nameErr.classList.add('visible');
             valid = false;
@@ -6654,7 +7684,7 @@
           const otNum = Number(otRaw);
           if (dutyRaw === '' || !Number.isFinite(dutyNum) || dutyNum < 0 || dutyNum > 1000000) {
             dutyInput.classList.add('is-invalid');
-            dutyErr.textContent = 'Enter a rate between 0 and 1,000,000.';
+            dutyErr.textContent = t('errRateRange');
             dutyErr.classList.add('visible');
             valid = false;
           } else {
@@ -6663,7 +7693,7 @@
           }
           if (otRaw === '' || !Number.isFinite(otNum) || otNum < 0 || otNum > 1000000) {
             otInput.classList.add('is-invalid');
-            otErr.textContent = 'Enter a rate between 0 and 1,000,000.';
+            otErr.textContent = t('errRateRange');
             otErr.classList.add('visible');
             valid = false;
           } else {
@@ -6681,7 +7711,7 @@
           haptic(15);
           syncAuthUI();
           render();
-          showToast('Profile created');
+          showToast(t('toastProfileCreated'));
         });
       }
 
@@ -6716,7 +7746,7 @@
         pendingStaffPhoto = undefined;
         clearModalValidation();
         const staff = getActiveStaff();
-        document.getElementById('modalTitle').textContent = mode === 'rename' ? 'Rename / Edit Rates' : 'Add Staff Profile';
+        document.getElementById('modalTitle').textContent = mode === 'rename' ? t('modalEditTitle') : t('modalAddTitle');
         const initName = mode === 'rename' && staff ? staff.name : '';
         document.getElementById('modalName').value = initName;
         document.getElementById('modalDutyRate').value = mode === 'rename' && staff ? staff.dutyRate : 690;
@@ -6745,9 +7775,9 @@
         if (!staff) return;
         closeSheet('profileModal');
         openConfirmSheet({
-          title: 'Delete Staff Profile',
-          message: `Remove "${staff.name}" and their saved shifts? If signed in, the synced cloud copy will also be deleted after the undo window expires.`,
-          confirmLabel: 'Delete Staff',
+          title: t('confirmDeleteTitle'),
+          message: t('confirmDeleteMsg', { name: staff.name }),
+          confirmLabel: t('confirmDeleteBtn'),
           onConfirm: () => {
             saveRecoverySnapshot('delete_staff');
             const idx = state.staff.findIndex(s => s.id === staff.id);
@@ -6756,17 +7786,22 @@
             const prevActiveId = state.activeStaffId;
             state.staff.splice(idx, 1);
             state.activeStaffId = state.staff.length ? state.staff[0].id : null;
+            addPendingDeletes([removedStaff.id]);
             saveState();
             const pendingDeleteTimer = setTimeout(() => {
               uiStoreRemove(getStaffPhotoKey(removedStaff.id));
               uiStoreRemove(getLegacyStaffPhotoKey(removedStaff.id));
               uiStoreRemove(getStaffPhotoTsKey(removedStaff.id));
-              deleteCloudSheet(removedStaff.id).catch(() => {});
+              saveStaffGoal(removedStaff.id, 0, 0);
+              deleteCloudSheet(removedStaff.id)
+                .then(() => removePendingDeletes([removedStaff.id]))
+                .catch(() => {});
             }, 4200);
             haptic(20);
             render();
-            showToast(`Deleted ${removedStaff.name}`, () => {
+            showToast(t('toastDeletedStaff', { name: removedStaff.name }), () => {
               clearTimeout(pendingDeleteTimer);
+              removePendingDeletes([removedStaff.id]);
               state.staff.splice(idx, 0, removedStaff);
               state.activeStaffId = prevActiveId || removedStaff.id;
               saveState();
@@ -6794,7 +7829,7 @@
         let valid = true;
         if (!isValidRequiredName(name)) {
           nameEl.classList.add('is-invalid');
-          nameErr.textContent = name.length > 100 ? 'Keep name under 100 characters.' : t('nameRequiredErr');
+          nameErr.textContent = name.length > 100 ? t('errNameTooLong') : t('nameRequiredErr');
           nameErr.classList.add('visible');
           valid = false;
         } else {
@@ -6803,7 +7838,7 @@
         }
         if (dutyRaw === '' || Number(dutyRaw) < 0 || Number(dutyRaw) > 1000000 || Number.isNaN(Number(dutyRaw))) {
           dutyEl.classList.add('is-invalid');
-          dutyErr.textContent = 'Enter a value between 0 and 10,00,000.';
+          dutyErr.textContent = t('errRateRange');
           dutyErr.classList.add('visible');
           valid = false;
         } else {
@@ -6812,7 +7847,7 @@
         }
         if (otRaw === '' || Number(otRaw) < 0 || Number(otRaw) > 1000000 || Number.isNaN(Number(otRaw))) {
           otEl.classList.add('is-invalid');
-          otErr.textContent = 'Enter a value between 0 and 10,00,000.';
+          otErr.textContent = t('errRateRange');
           otErr.classList.add('visible');
           valid = false;
         } else {
@@ -6837,7 +7872,7 @@
           saveState();
           haptic(12);
           render();
-          showToast('Added ' + name, () => {
+          showToast(t('toastAddedStaff', { name }), () => {
             uiStoreRemove(getStaffPhotoKey(id));
             state.staff = state.staff.filter(s => s.id !== id);
             state.activeStaffId = prevActiveId;
@@ -6867,7 +7902,7 @@
             syncUserProfileToCloud();
             haptic(12);
             render();
-            showToast('Updated profile', () => {
+            showToast(t('toastUpdatedProfile'), () => {
               staff.name = prev.name;
               staff.dutyRate = prev.dutyRate;
               staff.otRate = prev.otRate;
@@ -6914,8 +7949,8 @@
         const staff = getActiveStaff();
         if (!staff) return;
         activeDayContext = dateObj;
-        document.getElementById('daySheetTitle').textContent = `${dateObj.dayNum} ${dateObj.monthShort}${dateObj.isToday ? ' · Today' : ''}`;
-        document.getElementById('daySheetSub').textContent = dateObj.dayName;
+        document.getElementById('daySheetTitle').textContent = `${dateObj.dayNum} ${dateObj.monthShort}${dateObj.isToday ? ` · ${t('todayWord')}` : ''}`;
+        document.getElementById('daySheetSub').textContent = getDayNameLoc(dateObj.dayName);
         syncDaySheetUI();
         openSheet('daySheetBackdrop');
       }
@@ -6965,7 +8000,7 @@
         syncDaySheetUI();
         syncRowAndTotals(staff, key);
         const nextTotals = calcCycleTotals(staff, state.activeYear, state.activeCycle);
-        handlePostMutationFeedback(staff, prevTotals, nextTotals, label || 'Updated day', () => {
+        handlePostMutationFeedback(staff, prevTotals, nextTotals, label || t('toastUpdatedDay'), () => {
           setEntry(staff, key, prev);
           syncDaySheetUI();
           syncRowAndTotals(staff, key);
@@ -6979,7 +8014,7 @@
           if (!staff) return;
           const shift = btn.dataset.dsShift;
           const cur = getEntry(staff, activeDayContext.key);
-          applyDayPatchWithUndo(staff, activeDayContext.key, { [shift]: !cur[shift] }, `Shift ${shift.toUpperCase()} updated`);
+          applyDayPatchWithUndo(staff, activeDayContext.key, { [shift]: !cur[shift] }, t('toastShiftUpdated', { shift: shift.toUpperCase() }));
         });
       });
 
@@ -6996,7 +8031,7 @@
               : preset === 2
                 ? { a: true, b: true, c: false }
                 : { a: true, b: true, c: true };
-          applyDayPatchWithUndo(staff, activeDayContext.key, patch, 'Shifts updated');
+          applyDayPatchWithUndo(staff, activeDayContext.key, patch, t('toastShiftsUpdated'));
         });
       });
 
@@ -7008,7 +8043,7 @@
         const nextNote = noteEl.value.trim();
         const cur = getEntry(staff, activeDayContext.key);
         if (nextNote !== (cur.note || '')) {
-          applyDayPatchWithUndo(staff, activeDayContext.key, { note: nextNote }, 'Note saved');
+          applyDayPatchWithUndo(staff, activeDayContext.key, { note: nextNote }, t('toastNoteSaved'));
         }
       }
 
@@ -7027,7 +8062,7 @@
         if (!activeDayContext) return;
         const staff = getActiveStaff();
         if (!staff) return;
-        applyDayPatchWithUndo(staff, activeDayContext.key, { a: false, b: false, c: false, note: '' }, 'Day cleared');
+        applyDayPatchWithUndo(staff, activeDayContext.key, { a: false, b: false, c: false, note: '' }, t('toastDayCleared'));
       });
 
       document.getElementById('dsDoneBtn').addEventListener('click', () => {
@@ -7187,7 +8222,7 @@
       function exportCSV() {
         const data = buildExportDataset();
         if (!data) {
-          showToast('No attendance sheet to export');
+          showToast(t('toastNoSheetExport'));
           return;
         }
         const csv = '\uFEFF' + data.rows.map(r => r.map(v => csvEscape(sheetTextCell(v))).join(',')).join('\n');
@@ -7201,7 +8236,7 @@
         a.click();
         document.body.removeChild(a);
         setTimeout(() => URL.revokeObjectURL(url), 1000);
-        showToast('Exported CSV');
+        showToast(t('toastExportedCsv'));
       }
 
       function sheetTextCell(val) {
@@ -7321,40 +8356,40 @@
       function backupToGoogleSheets() {
         const dataset = buildExportDataset();
         if (!dataset) {
-          showToast('No attendance sheet to back up');
+          showToast(t('toastNoSheetBackup'));
           return;
         }
         const existingId = getSavedGSheetId();
         openConfirmSheet({
-          title: 'Backup to Google Sheets',
+          title: t('confirmGSheetTitle'),
           message: existingId
-            ? `Update tab "${dataset.tabTitle}" in your connected Google Sheet with ${dataset.rows.length} rows?`
-            : `Create a new Google Sheet "26th-25th Attendance Backup" and write ${dataset.rows.length} rows into tab "${dataset.tabTitle}"?`,
-          confirmLabel: 'Save to Sheets',
+            ? t('confirmGSheetUpdateMsg', { tab: dataset.tabTitle, rows: dataset.rows.length })
+            : t('confirmGSheetNewMsg', { tab: dataset.tabTitle, rows: dataset.rows.length }),
+          confirmLabel: t('confirmGSheetBtn'),
           isDanger: false,
           onConfirm: async () => {
-            showToast('Saving to Google Sheets...');
+            showToast(t('toastSheetsSaving'));
             try {
               await writeDatasetToGoogleSheet(dataset);
               haptic(15);
               syncGSheetLinkUI();
-              showToast('Saved to Google Sheets');
+              showToast(t('toastSheetsSaved'));
             } catch (err) {
               const code = err && err.message;
               if (code === 'AUTH_EXPIRED') {
-                showToast('Session expired — tap Backup to Google Sheets again');
+                showToast(t('toastSheetsSessionExpired'));
               } else if (code === 'PERMISSION_DENIED') {
                 sheetsRequireConsent = true;
                 if (fbSheetsProvider) {
                   fbSheetsProvider.setCustomParameters({ prompt: 'consent' });
                 }
-                showToast('Please allow Google Sheets permission and try again');
+                showToast(t('toastSheetsAllowPerm'));
               } else if (code === 'PERMISSION_CANCELLED') {
-                showToast('Google Sheets backup cancelled');
+                showToast(t('toastSheetsCancelled'));
               } else if (typeof navigator !== 'undefined' && !navigator.onLine) {
-                showToast('No internet connection — connect and try again');
+                showToast(t('toastSheetsNoInternet'));
               } else {
-                showToast('Google Sheets backup failed');
+                showToast(t('toastSheetsFailed'));
               }
             }
           }
@@ -7377,7 +8412,7 @@
         saveState();
         haptic(10);
         render();
-        if (!silent) showToast('Jumped to current cycle');
+        if (!silent) showToast(t('toastJumpedCurrent'));
       }
 
       /* Step Cycle prev/next across year boundary */
@@ -7479,7 +8514,7 @@
           saveState();
           haptic(10);
           render();
-          showToast('Jumped to current cycle');
+          showToast(t('toastJumpedCurrent'));
         } else {
           jumpToCurrentCycle();
         }
@@ -7547,7 +8582,7 @@
       function applyBatchPatch(patch) {
         const staff = getActiveStaff();
         if (!staff || selectedKeys.size === 0) {
-          showToast('Select at least 1 day');
+          showToast(t('toastSelectOneDay'));
           return;
         }
         const keys = Array.from(selectedKeys);
@@ -7562,8 +8597,8 @@
         render();
         const nextTotals = calcCycleTotals(staff, state.activeYear, state.activeCycle);
         const label = nextTotals.salary > prevTotals.salary
-          ? `${count} day${count === 1 ? '' : 's'} marked`
-          : `Updated ${count} day${count === 1 ? '' : 's'}`;
+          ? t('toastDaysMarked', { n: count, s: getLang() === 'en' && count !== 1 ? 's' : '' })
+          : t('toastDaysUpdated', { n: count, s: getLang() === 'en' && count !== 1 ? 's' : '' });
         handlePostMutationFeedback(staff, prevTotals, nextTotals, label, () => {
           keys.forEach(k => setEntry(staff, k, prevMap[k], true));
           saveState();
@@ -7598,11 +8633,11 @@
         document.getElementById('csShiftB').classList.toggle('is-active', !!customBatchState.b);
         document.getElementById('csShiftC').classList.toggle('is-active', !!customBatchState.c);
         const n = selectedKeys.size;
-        document.getElementById('csApplyBtn').textContent = `Apply to ${n} day${n === 1 ? '' : 's'}`;
+        document.getElementById('csApplyBtn').textContent = t('applyToDays', { n, s: getLang() === 'en' && n !== 1 ? 's' : '' });
       }
       document.getElementById('batchCustomBtn').addEventListener('click', () => {
         if (selectedKeys.size === 0) {
-          showToast('Select at least 1 day');
+          showToast(t('toastSelectOneDay'));
           return;
         }
         customBatchState.a = true;
@@ -7660,7 +8695,7 @@
           syncRowAndTotals(staff, todayInfo.key);
         }
         const nextTotals = calcCycleTotals(staff, state.activeYear, state.activeCycle);
-        handlePostMutationFeedback(staff, prevTotals, nextTotals, 'Marked Today (1 Duty)', () => {
+        handlePostMutationFeedback(staff, prevTotals, nextTotals, t('toastMarkedTodayOneDuty'), () => {
           setEntry(staff, todayInfo.key, prev);
           if (document.querySelector(`.cal-cell[data-key="${todayInfo.key}"]`)) {
             syncRowAndTotals(staff, todayInfo.key);
@@ -7685,7 +8720,7 @@
         haptic(15);
         render();
         const nextTotals = calcCycleTotals(staff, state.activeYear, state.activeCycle);
-        handlePostMutationFeedback(staff, prevTotals, nextTotals, 'Marked Shift A for cycle', () => {
+        handlePostMutationFeedback(staff, prevTotals, nextTotals, t('toastMarkedStdCycle'), () => {
           dates.forEach(d => setEntry(staff, d.key, prevMap[d.key], true));
           saveState();
           render();
@@ -7712,7 +8747,7 @@
         haptic(15);
         render();
         const nextTotals = calcCycleTotals(staff, state.activeYear, state.activeCycle);
-        handlePostMutationFeedback(staff, prevTotals, nextTotals, 'Copied previous cycle', () => {
+        handlePostMutationFeedback(staff, prevTotals, nextTotals, t('toastCopiedPrevCycle'), () => {
           dates.forEach(d => setEntry(staff, d.key, prevMap[d.key], true));
           saveState();
           render();
@@ -7727,9 +8762,9 @@
         closeSheet('cycleActionsBackdrop');
         const dates = getCycleDates(state.activeYear, state.activeCycle);
         openConfirmSheet({
-          title: 'Clear Cycle Shifts',
-          message: `Clear all shifts for ${staff.name} in ${CYCLES[state.activeCycle].label} ${state.activeYear}?`,
-          confirmLabel: 'Clear Cycle',
+          title: t('confirmClearCycleTitle'),
+          message: t('confirmClearCycleMsg', { name: staff.name, cycle: CYCLES[state.activeCycle].label, year: state.activeYear }),
+          confirmLabel: t('confirmClearCycleBtn'),
           onConfirm: () => {
             saveRecoverySnapshot('clear_cycle');
             const prevMap = {};
@@ -7738,7 +8773,7 @@
             saveState();
             haptic(15);
             render();
-            showToast('Cleared cycle shifts', () => {
+            showToast(t('toastClearedCycle'), () => {
               dates.forEach(d => setEntry(staff, d.key, prevMap[d.key], true));
               saveState();
               render();
@@ -7750,28 +8785,33 @@
       /* Reset with Confirmation Sheet + Recovery Snapshot + Undo */
       function confirmResetAll() {
         openConfirmSheet({
-          title: 'Reset All Records',
-          message: 'Clear all saved attendance records? If signed in, synced cloud copies will also be deleted after the undo window expires. Tip: Download a Full Backup (.json) first so nothing is lost.',
-          confirmLabel: 'Reset',
+          title: t('confirmResetTitle'),
+          message: t('confirmResetMsg'),
+          confirmLabel: t('confirmResetBtn'),
           requireText: 'RESET',
           onConfirm: () => {
             saveRecoverySnapshot('reset_all');
             const prevSnapshot = JSON.stringify(state);
             const oldStaffIds = state.staff.map(s => s.id);
             state = defaultState();
+            addPendingDeletes(oldStaffIds);
             safePersistState();
             const pendingDeleteTimer = setTimeout(() => {
               oldStaffIds.forEach(sid => {
                 uiStoreRemove(getStaffPhotoKey(sid));
                 uiStoreRemove(getLegacyStaffPhotoKey(sid));
                 uiStoreRemove(getStaffPhotoTsKey(sid));
-                deleteCloudSheet(sid).catch(() => {});
+                saveStaffGoal(sid, 0, 0);
+                deleteCloudSheet(sid)
+                  .then(() => removePendingDeletes([sid]))
+                  .catch(() => {});
               });
             }, 4200);
             haptic(20);
             render();
-            showToast('All records reset', () => {
+            showToast(t('toastAllReset'), () => {
               clearTimeout(pendingDeleteTimer);
+              removePendingDeletes(oldStaffIds);
               state = JSON.parse(prevSnapshot);
               saveState();
               render();
@@ -7865,11 +8905,11 @@
           `DTSTART:${dtStart}`,
           'DURATION:PT5M',
           'RRULE:FREQ=DAILY',
-          "SUMMARY:Mark today's attendance",
-          'DESCRIPTION:Open Hajri Register to mark your shift attendance.',
+          `SUMMARY:${t('icsSummary')}`,
+          `DESCRIPTION:${t('icsDesc')}`,
           'BEGIN:VALARM',
           'ACTION:DISPLAY',
-          "DESCRIPTION:Mark today's attendance",
+          `DESCRIPTION:${t('icsSummary')}`,
           'TRIGGER:PT0M',
           'END:VALARM',
           'END:VEVENT',
@@ -7885,7 +8925,7 @@
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
         haptic(12);
-        showToast('Daily reminder calendar file saved');
+        showToast(t('toastReminderSaved'));
       }
 
       document.getElementById('profileSheetCloseX').addEventListener('click', () => closeSheet('profileSheetBackdrop'));
@@ -7895,7 +8935,7 @@
       });
       document.getElementById('profileSyncRetryBtn').addEventListener('click', () => {
         haptic(8);
-        syncAllLocalStaffToCloud(true).catch(() => showToast('Sync failed'));
+        syncAllLocalStaffToCloud(true, { pullPhotos: true }).catch(() => showToast(t('toastSyncFailed')));
       });
       document.getElementById('profileReminderTime').addEventListener('change', e => {
         const val = /^\d{2}:\d{2}$/.test(e.target.value) ? e.target.value : '20:00';
@@ -7916,7 +8956,7 @@
         haptic(8);
         syncProfileSheetUI();
         render();
-        showToast(next === '1' ? 'Celebrations & insights on' : 'Celebrations & insights off');
+        showToast(next === '1' ? t('toastFunOn') : t('toastFunOff'));
       });
       document.querySelectorAll('#profileLangGrid [data-lang-choice]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -7965,7 +9005,7 @@
         if (!isValidRequiredName(val)) {
           inp.classList.add('is-invalid');
           if (errEl) {
-            errEl.textContent = val.length > 100 ? 'Keep name under 100 characters.' : t('nameRequiredErr');
+            errEl.textContent = val.length > 100 ? t('errNameTooLong') : t('nameRequiredErr');
             errEl.classList.add('visible');
           }
           return;
@@ -8071,11 +9111,11 @@
       async function handlePhotoFileChosen(file) {
         if (!file) return;
         if (file.size > 15 * 1024 * 1024) {
-          showToast('Please choose an image under 15 MB');
+          showToast(t('toastImageTooLarge'));
           return;
         }
         if (file.type && !file.type.startsWith('image/')) {
-          showToast('Please choose an image file');
+          showToast(t('toastChooseImage'));
           return;
         }
         closeSheet('photoActionBackdrop');
@@ -8098,7 +9138,7 @@
         };
         img.onerror = () => {
           URL.revokeObjectURL(objUrl);
-          showToast('Could not read that image');
+          showToast(t('toastImageReadFailed'));
         };
         img.src = objUrl;
       }
@@ -8126,7 +9166,7 @@
         syncAuthUI();
         render();
         const synced = await syncUserProfileToCloud();
-        showToast(synced ? 'Using Google photo (synced)' : 'Using Google photo (local only)');
+        showToast(synced ? t('toastGooglePhotoSynced') : t('toastGooglePhotoLocal'));
       });
       document.getElementById('photoRemoveBtn').addEventListener('click', async () => {
         if (photoTarget.kind === 'account') {
@@ -8140,12 +9180,12 @@
           syncAuthUI();
           render();
           const synced = await syncUserProfileToCloud();
-          showToast(synced ? 'Photo removed & synced' : 'Photo removed locally');
+          showToast(synced ? t('toastPhotoRemovedSynced') : t('toastPhotoRemovedLocal'));
         } else {
           pendingStaffPhoto = null;
           syncModalAvatarUI(document.getElementById('modalName').value, null);
           closeSheet('photoActionBackdrop');
-          showToast('Photo removed — tap Save');
+          showToast(t('toastPhotoRemovedSave'));
         }
       });
 
@@ -8259,16 +9299,16 @@
             render();
             if (authUser && authUser.emailVerified) {
               const synced = await syncUserProfileToCloud();
-              showToast(synced ? 'Profile photo updated & synced' : 'Saved on device — cloud sync failed, tap Retry');
+              showToast(synced ? t('toastPhotoUpdatedSynced') : t('toastPhotoSavedRetry'));
             } else {
-              showToast('Profile photo saved on device');
+              showToast(t('toastPhotoSavedDevice'));
             }
           }
         } else {
           pendingStaffPhoto = dataUrl;
           syncModalAvatarUI(document.getElementById('modalName').value, dataUrl);
           haptic(12);
-          showToast('Photo ready — tap Save');
+          showToast(t('toastPhotoReadySave'));
         }
       });
       document.getElementById('photoViewerCloseX')?.addEventListener('click', () => closeSheet('photoViewerBackdrop'));
@@ -8284,7 +9324,7 @@
         signInWithGoogle();
       });
       document.getElementById('toolsSyncNowBtn').addEventListener('click', () => {
-        syncAllLocalStaffToCloud(true).catch(() => showToast('Sync failed'));
+        syncAllLocalStaffToCloud(true, { pullPhotos: true }).catch(() => showToast(t('toastSyncFailed')));
       });
       document.getElementById('toolsSignOutBtn').addEventListener('click', () => {
         closeSheet('toolsSheetBackdrop');
@@ -8320,7 +9360,6 @@
       document.getElementById('toolsSheetCloseBtn').addEventListener('click', () => closeSheet('toolsSheetBackdrop'));
 
       /* Install App (Android/Chrome beforeinstallprompt + iOS hint) */
-      let deferredInstallPrompt = null;
       function isStandaloneMode() {
         return (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
           || (typeof window !== 'undefined' && window.navigator && window.navigator.standalone === true);
@@ -8341,11 +9380,11 @@
         }
         if (deferredInstallPrompt) {
           row.style.display = 'flex';
-          sub.textContent = 'Add Hajri to your home screen';
+          sub.textContent = t('installAppSub');
           btn.style.display = '';
         } else if (isIosDevice()) {
           row.style.display = 'flex';
-          sub.textContent = 'Share → Add to Home Screen';
+          sub.textContent = t('installIosHint');
           btn.style.display = 'none';
         } else {
           row.style.display = 'none';
@@ -8379,7 +9418,8 @@
           version: 2,
           exportedAt: new Date().toISOString(),
           ownerEmail: authUser?.email || '',
-          state
+          state,
+          goals: getGoalsMap()
         };
         const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
@@ -8392,7 +9432,7 @@
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
         haptic(12);
-        showToast('Full JSON backup saved');
+        showToast(t('toastBackupSaved'));
       }
 
       function handleRestoreJsonFile(file) {
@@ -8403,7 +9443,7 @@
             const parsed = JSON.parse(String(reader.result || ''));
             const incomingState = parsed && parsed.state && Array.isArray(parsed.state.staff) ? parsed.state : (parsed && Array.isArray(parsed.staff) ? parsed : null);
             if (!incomingState) {
-              showToast('Invalid backup file format');
+              showToast(t('toastBackupInvalid'));
               return;
             }
             const cleanStaff = incomingState.staff
@@ -8416,44 +9456,71 @@
                 records: sanitizeRecordsForCloud(s.records)
               }));
             if (!cleanStaff.length) {
-              showToast('Backup file has no staff records');
+              showToast(t('toastBackupEmpty'));
               return;
             }
             const totalDays = cleanStaff.reduce((sum, s) => sum + Object.keys(s.records).length, 0);
             openConfirmSheet({
-              title: 'Restore Backup',
-              message: `Merge ${cleanStaff.length} staff profile(s) and ${totalDays} attendance day(s) from "${file.name}" into your register? Existing dates stay safe.`,
-              confirmLabel: 'Restore Safely',
+              title: t('confirmRestoreTitle'),
+              message: t('confirmRestoreMsg', { count: cleanStaff.length, days: totalDays, file: file.name }),
+              confirmLabel: t('confirmRestoreBtn'),
               isDanger: false,
               onConfirm: () => {
                 saveRecoverySnapshot('before_restore');
                 const prevSnapshot = JSON.stringify(state);
+                const prevGoalsRaw = uiStoreGet(UI_GOALS_KEY, '{}');
+                const idMap = {};
                 cleanStaff.forEach(imp => {
                   const match = state.staff.find(s => sanitizeStaffId(s.id) === imp.id || s.name.toLowerCase() === imp.name.toLowerCase());
                   if (match) {
+                    idMap[imp.id] = sanitizeStaffId(match.id);
                     match.records = mergeRecordsSafe(match.records, imp.records, false);
                     if (!match.dutyRate && imp.dutyRate) match.dutyRate = imp.dutyRate;
                     if (!match.otRate && imp.otRate) match.otRate = imp.otRate;
                   } else {
+                    idMap[imp.id] = sanitizeStaffId(imp.id);
                     state.staff.push(imp);
                   }
                 });
+                if (parsed.goals && typeof parsed.goals === 'object' && !Array.isArray(parsed.goals)) {
+                  const goalsMap = getGoalsMap();
+                  let goalsChanged = false;
+                  Object.keys(parsed.goals).forEach(rawKey => {
+                    const srcKey = sanitizeStaffId(rawKey);
+                    const targetId = idMap[srcKey];
+                    if (!targetId) return;
+                    const existing = goalsMap[targetId];
+                    if (existing && typeof existing === 'object' && (Number(existing.duty) > 0 || Number(existing.salary) > 0)) return;
+                    const g = parsed.goals[rawKey];
+                    if (!g || typeof g !== 'object') return;
+                    const duty = Math.max(0, Math.min(31, Number(g.duty) || 0));
+                    const salary = Math.max(0, Math.min(1000000, Number(g.salary) || 0));
+                    if (duty > 0 || salary > 0) {
+                      goalsMap[targetId] = { duty, salary };
+                      goalsChanged = true;
+                    }
+                  });
+                  if (goalsChanged) {
+                    uiStoreSet(UI_GOALS_KEY, JSON.stringify(goalsMap));
+                  }
+                }
                 if (!state.activeStaffId && state.staff.length) state.activeStaffId = state.staff[0].id;
                 saveState();
                 haptic(16);
                 render();
-                showToast(`Restored ${cleanStaff.length} profile(s)`, () => {
+                showToast(t('toastRestoredProfiles', { n: cleanStaff.length, s: getLang() === 'en' && cleanStaff.length !== 1 ? 's' : '' }), () => {
                   state = JSON.parse(prevSnapshot);
+                  uiStoreSet(UI_GOALS_KEY, prevGoalsRaw || '{}');
                   saveState();
                   render();
                 });
               }
             });
           } catch {
-            showToast('Could not read JSON backup file');
+            showToast(t('toastBackupReadFailed'));
           }
         };
-        reader.onerror = () => showToast('Failed to read file');
+        reader.onerror = () => showToast(t('toastFileReadFailed'));
         reader.readAsText(file);
       }
 
@@ -8495,7 +9562,7 @@
         saveStaffGoal(staff.id, 0, 0);
         closeSheet('goalSheetBackdrop');
         render();
-        showToast('Monthly goal cleared');
+        showToast(t('toastGoalCleared'));
       });
       document.getElementById('goalForm')?.addEventListener('submit', e => {
         e.preventDefault();
@@ -8507,7 +9574,7 @@
         closeSheet('goalSheetBackdrop');
         haptic(10);
         render();
-        showToast(duty || salary ? 'Monthly goal saved' : 'Monthly goal cleared');
+        showToast(duty || salary ? t('toastGoalSaved') : t('toastGoalCleared'));
       });
 
       document.getElementById('sheetExportCsvBtn').addEventListener('click', () => { closeSheet('toolsSheetBackdrop'); exportCSV(); });
@@ -8533,7 +9600,7 @@
       /* Shared Single-Row Staff Chip Bar */
       function renderStaffAndNavBar(staff) {
         return `
-          <div class="staff-bar" aria-label="Staff profiles">
+          <div class="staff-bar" aria-label="${escapeHTML(t('ariaStaffProfiles'))}">
             <div class="staff-scroller">
               ${state.staff.map(s => `
                 <button type="button" class="staff-chip ${staff && s.id === staff.id ? 'is-active' : ''}" data-staff-chip="${s.id}" aria-pressed="${staff && s.id === staff.id ? 'true' : 'false'}">
@@ -8543,7 +9610,7 @@
               `).join('')}
               <button type="button" id="addStaffBtn" class="staff-add-chip">${escapeHTML(t('addName'))}</button>
             </div>
-            ${staff && !inspectedRemoteStaff ? `<button type="button" id="renameStaffBtn" class="staff-edit-btn" aria-label="Edit staff or rates">${escapeHTML(t('edit'))}</button>` : ''}
+            ${staff && !inspectedRemoteStaff ? `<button type="button" id="renameStaffBtn" class="staff-edit-btn" aria-label="${escapeHTML(t('ariaEditStaffRates'))}">${escapeHTML(t('edit'))}</button>` : ''}
           </div>
         `;
       }
@@ -8556,17 +9623,17 @@
           ? `${dates[0].dayNum} ${dates[0].monthShort} – ${dates[dates.length - 1].dayNum} ${dates[dates.length - 1].monthShort}`
           : CYCLES[state.activeCycle].label;
         return `
-          <div class="cycle-nav-row" aria-label="Cycle navigation">
+          <div class="cycle-nav-row" aria-label="${escapeHTML(t('ariaCycleNav'))}">
             <div class="cycle-nav-pill">
-              <button type="button" id="cyclePrevBtn" class="cycle-step-btn" aria-label="Previous cycle">&lsaquo;</button>
-              <button type="button" id="cyclePickerBtn" class="cycle-label-btn" aria-label="Pick cycle and year">
+              <button type="button" id="cyclePrevBtn" class="cycle-step-btn" aria-label="${escapeHTML(t('ariaPrevCycle'))}">&lsaquo;</button>
+              <button type="button" id="cyclePickerBtn" class="cycle-label-btn" aria-label="${escapeHTML(t('ariaPickCycle'))}">
                 <span class="cycle-range-main">${escapeHTML(rangeMain)}</span>
                 <span class="cycle-range-year">${state.activeYear}</span>
               </button>
-              <button type="button" id="cycleNextBtn" class="cycle-step-btn" aria-label="Next cycle">&rsaquo;</button>
+              <button type="button" id="cycleNextBtn" class="cycle-step-btn" aria-label="${escapeHTML(t('ariaNextCycle'))}">&rsaquo;</button>
             </div>
-            ${isCurrent ? '' : `<button type="button" id="cycleTodayChip" class="cycle-today-chip" aria-label="Jump to current cycle">${escapeHTML(t('todayWord'))}</button>`}
-            ${isReadOnlyRemote || hideMoreBtn ? '' : `<button type="button" id="cycleActionsBtn" class="cycle-more-btn" aria-label="Cycle actions">&hellip;</button>`}
+            ${isCurrent ? '' : `<button type="button" id="cycleTodayChip" class="cycle-today-chip" aria-label="${escapeHTML(t('ariaJumpToday'))}">${escapeHTML(t('todayWord'))}</button>`}
+            ${isReadOnlyRemote || hideMoreBtn ? '' : `<button type="button" id="cycleActionsBtn" class="cycle-more-btn" aria-label="${escapeHTML(t('ariaCycleActions'))}">&hellip;</button>`}
           </div>
         `;
       }
@@ -8796,11 +9863,12 @@
 
       function renderStreakMarkup(streak) {
         if (!streak) return '';
+        const isEn = getLang() === 'en';
         const text = streak.current > 0
-          ? t('streakRun', { n: streak.current, s: streak.current === 1 ? '' : 's' })
+          ? t('streakRun', { n: streak.current, s: isEn && streak.current !== 1 ? 's' : '' })
           : t('streakStart');
         const bestText = streak.best > 0
-          ? `<span class="streak-best">${escapeHTML(t('streakBest', { n: streak.best, s: streak.best === 1 ? '' : 's' }))}</span>`
+          ? `<span class="streak-best">${escapeHTML(t('streakBest', { n: streak.best, s: isEn && streak.best !== 1 ? 's' : '' }))}</span>`
           : '';
         return `
           <div class="streak-row" id="streakRow">
@@ -8836,7 +9904,7 @@
         const mixPctB = mix.total > 0 ? Math.round((mix.b / mix.total) * 100) : 0;
         const mixPctC = mix.total > 0 ? Math.max(0, 100 - mixPctA - mixPctB) : 0;
         return `
-          <div class="insights-wrap" id="insightsWrap" role="region" aria-label="Cycle insights">
+          <div class="insights-wrap" id="insightsWrap" role="region" aria-label="${escapeHTML(t('ariaCycleInsights'))}">
             <div class="insights-scroller">
               <div class="insight-card">
                 <div class="insight-head">
@@ -8875,7 +9943,7 @@
                 <div class="insight-val amt-nowrap">${insights.bestCycle ? formatINR(insights.bestCycle.salary) : '—'}</div>
                 <div class="insight-sub">${insights.bestCycle ? `${escapeHTML(insights.bestCycle.label)} ${insights.bestCycle.year}` : escapeHTML(t('noHistory'))}</div>
               </div>
-              <button type="button" class="insight-spark-btn" id="insightSparkBtn" aria-label="View 6 cycle salary trend and pick cycle">
+              <button type="button" class="insight-spark-btn" id="insightSparkBtn" aria-label="${escapeHTML(t('ariaViewTrend'))}">
                 <div class="insight-head">
                   <span class="insight-icon" aria-hidden="true">▥</span>
                   <span>${escapeHTML(t('last6Cycles'))}</span>
@@ -8888,7 +9956,7 @@
                 </div>
               </button>
             </div>
-            <button type="button" id="dismissInsightsBtn" class="insights-dismiss-btn" aria-label="Hide insights">✕</button>
+            <button type="button" id="dismissInsightsBtn" class="insights-dismiss-btn" aria-label="${escapeHTML(t('ariaHideInsights'))}">✕</button>
           </div>
         `;
       }
@@ -8955,12 +10023,12 @@
         const newlyReached = [];
         const prevTier = Math.floor((Number(prevTotals.salary) || 0) / 5000);
         const nextTier = Math.floor((Number(nextTotals.salary) || 0) / 5000);
-        for (let t = prevTier + 1; t <= nextTier; t++) {
-          if (t >= 1) {
-            const key = `sal_${t * 5000}`;
+        for (let tTier = prevTier + 1; tTier <= nextTier; tTier++) {
+          if (tTier >= 1) {
+            const key = `sal_${tTier * 5000}`;
             if (!hit[key]) {
               hit[key] = true;
-              newlyReached.push(`Milestone: ${formatINR(t * 5000)} reached!`);
+              newlyReached.push(t('milestoneSalary', { amount: formatINR(tTier * 5000) }));
             }
           }
         }
@@ -8969,7 +10037,7 @@
             const key = `duty_${d}`;
             if (!hit[key]) {
               hit[key] = true;
-              newlyReached.push(`Milestone: ${d} duty days!`);
+              newlyReached.push(t('milestoneDutyDays', { n: d }));
             }
           }
         });
@@ -8977,8 +10045,15 @@
         if (cycleLen > 0 && nextTotals.activeDays === cycleLen && prevTotals.activeDays < cycleLen) {
           if (!hit.cycle_full) {
             hit.cycle_full = true;
-            newlyReached.push('Full cycle marked!');
+            newlyReached.push(t('milestoneFullCycle'));
           }
+        }
+        const goal = getStaffGoal(staff.id);
+        const salaryGoalHit = goal.salary > 0 && nextTotals.salary >= goal.salary && prevTotals.salary < goal.salary;
+        const dutyGoalHit = goal.duty > 0 && nextTotals.totalDuty >= goal.duty && prevTotals.totalDuty < goal.duty;
+        if ((salaryGoalHit || dutyGoalHit) && !hit.goal_done) {
+          hit.goal_done = true;
+          newlyReached.push(t('goalReached'));
         }
 
         if (!newlyReached.length) return null;
@@ -8994,7 +10069,7 @@
         if (delta > 0) {
           spawnFloatingGain(delta);
         }
-        const milestoneMsg = (delta > 0 || (nextTotals && prevTotals && nextTotals.activeDays > prevTotals.activeDays))
+        const milestoneMsg = (delta > 0 || (nextTotals && prevTotals && (nextTotals.activeDays > prevTotals.activeDays || nextTotals.totalDuty > prevTotals.totalDuty)))
           ? evaluateAndCelebrateMilestones(staff, prevTotals, nextTotals)
           : null;
         const toastMsg = milestoneMsg ? `${baseLabel} · ${milestoneMsg}` : baseLabel;
@@ -9025,12 +10100,16 @@
       async function shareCycleSummary() {
         const staff = inspectedRemoteStaff || getActiveStaff();
         if (!staff) {
-          showToast('No attendance sheet to share');
+          showToast(t('toastNoSheetShare'));
           return;
         }
         closeSheet('cycleActionsBackdrop');
         haptic(10);
 
+        const lang = getLang();
+        const cardFont = lang !== 'en'
+          ? '"Noto Sans Devanagari", "Plus Jakarta Sans", sans-serif'
+          : '"Plus Jakarta Sans", "Noto Sans Devanagari", sans-serif';
         const totals = calcCycleTotals(staff, state.activeYear, state.activeCycle);
         const rangeLabel = getCycleRangeLabel(state.activeYear, state.activeCycle);
         const canvas = document.createElement('canvas');
@@ -9049,13 +10128,15 @@
 
         /* Header */
         ctx.fillStyle = '#B9A6FF';
-        ctx.font = '700 28px "Plus Jakarta Sans", sans-serif';
-        ctx.fillText('HAJRI REGISTER', 76, 104);
-        ctx.fillStyle = 'rgba(255,255,255,0.62)';
-        ctx.font = '500 26px "Noto Sans Devanagari", sans-serif';
-        ctx.textAlign = 'right';
-        ctx.fillText('हाज़िरी रजिस्टर', 1004, 104);
-        ctx.textAlign = 'left';
+        ctx.font = `700 28px ${cardFont}`;
+        ctx.fillText(t('shareCardHeader'), 76, 104);
+        if (lang === 'en') {
+          ctx.fillStyle = 'rgba(255,255,255,0.62)';
+          ctx.font = '500 26px "Noto Sans Devanagari", sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillText('हाज़िरी रजिस्टर', 1004, 104);
+          ctx.textAlign = 'left';
+        }
 
         /* Purple Hero Block */
         drawRoundedRect(ctx, 72, 160, 936, 560, 44);
@@ -9091,7 +10172,7 @@
           ctx.fillStyle = '#2B1670';
           ctx.fillRect(ax, ay, ar * 2, ar * 2);
           ctx.fillStyle = '#FFFFFF';
-          ctx.font = '800 40px "Plus Jakarta Sans", sans-serif';
+          ctx.font = `800 40px ${cardFont}`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText(getInitials(staff.name), ax + ar, ay + ar + 2);
@@ -9107,16 +10188,16 @@
 
         /* Staff Name & Cycle */
         ctx.fillStyle = '#FFFFFF';
-        ctx.font = '800 46px "Plus Jakarta Sans", sans-serif';
+        ctx.font = `800 46px ${cardFont}`;
         ctx.fillText(String(staff.name || 'Staff').slice(0, 24), 252, 256);
         ctx.fillStyle = 'rgba(255,255,255,0.75)';
-        ctx.font = '600 28px "Plus Jakarta Sans", sans-serif';
+        ctx.font = `600 28px ${cardFont}`;
         ctx.fillText(rangeLabel, 252, 300);
 
         /* Estimated Salary */
         ctx.fillStyle = 'rgba(255,255,255,0.72)';
-        ctx.font = '600 28px "Plus Jakarta Sans", sans-serif';
-        ctx.fillText('ESTIMATED SALARY', 120, 412);
+        ctx.font = `600 28px ${cardFont}`;
+        ctx.fillText(t('shareCardEstSalary'), 120, 412);
 
         const salaryNum = Number(totals.salary || 0).toLocaleString('en-IN');
         ctx.fillStyle = 'rgba(255,255,255,0.70)';
@@ -9135,8 +10216,8 @@
         ctx.lineTo(960, 608);
         ctx.stroke();
         ctx.fillStyle = 'rgba(255,255,255,0.78)';
-        ctx.font = '500 28px "Plus Jakarta Sans", sans-serif';
-        ctx.fillText(`${totals.totalDuty} duty × ${formatINR(staff.dutyRate)}  +  ${totals.totalOt} OT × ${formatINR(staff.otRate)}`, 120, 668);
+        ctx.font = `500 28px ${cardFont}`;
+        ctx.fillText(t('shareCardBreakdown', { d: totals.totalDuty, dr: formatINR(staff.dutyRate), o: totals.totalOt, or: formatINR(staff.otRate) }), 120, 668);
 
         /* Stats Neutral Charcoal Card */
         drawRoundedRect(ctx, 72, 764, 936, 260, 36);
@@ -9147,9 +10228,9 @@
         ctx.stroke();
 
         const stats = [
-          { label: 'Total Duty', value: String(totals.totalDuty), dot: '#3DDC84' },
-          { label: 'Total OT', value: String(totals.totalOt), dot: '#F5C542' },
-          { label: 'Active Days', value: `${totals.activeDays} / ${totals.dates.length}`, dot: '#FFFFFF' }
+          { label: t('totalDuty'), value: String(totals.totalDuty), dot: '#3DDC84' },
+          { label: t('totalOt'), value: String(totals.totalOt), dot: '#F5C542' },
+          { label: t('activeDays'), value: `${totals.activeDays} / ${totals.dates.length}`, dot: '#FFFFFF' }
         ];
         stats.forEach((st, idx) => {
           const sx = 124 + idx * 300;
@@ -9165,7 +10246,7 @@
           ctx.fillStyle = st.dot;
           ctx.fill();
           ctx.fillStyle = '#A0A0AA';
-          ctx.font = '600 26px "Plus Jakarta Sans", sans-serif';
+          ctx.font = `600 26px ${cardFont}`;
           ctx.fillText(st.label, sx + 28, 857);
           ctx.fillStyle = '#FFFFFF';
           ctx.font = '800 56px "Plus Jakarta Sans", sans-serif';
@@ -9179,22 +10260,22 @@
         ctx.strokeStyle = 'rgba(255,255,255,0.08)';
         ctx.stroke();
         ctx.fillStyle = '#A0A0AA';
-        ctx.font = '600 28px "Plus Jakarta Sans", sans-serif';
-        ctx.fillText('Rates', 120, 1126);
+        ctx.font = `600 28px ${cardFont}`;
+        ctx.fillText(t('shareCardRates'), 120, 1126);
         ctx.fillStyle = '#FFFFFF';
         ctx.textAlign = 'right';
-        ctx.fillText(`Duty ${formatINR(staff.dutyRate)}  ·  OT ${formatINR(staff.otRate)}`, 960, 1126);
+        ctx.fillText(t('shareCardRatesPair', { dr: formatINR(staff.dutyRate), or: formatINR(staff.otRate) }), 960, 1126);
         ctx.textAlign = 'left';
 
         ctx.fillStyle = '#6C6C76';
-        ctx.font = '500 24px "Plus Jakarta Sans", sans-serif';
+        ctx.font = `500 24px ${cardFont}`;
         ctx.textAlign = 'center';
-        ctx.fillText('26th–25th Cycle Attendance Summary', 540, 1272);
+        ctx.fillText(t('shareCardFooter'), 540, 1272);
         ctx.textAlign = 'left';
 
         canvas.toBlob(async blob => {
           if (!blob) {
-            showToast('Could not create summary image');
+            showToast(t('toastShareCreateFailed'));
             return;
           }
           const fileName = `${staff.name.replace(/\s+/g, '_')}_${CYCLES[state.activeCycle].label}_${state.activeYear}.png`;
@@ -9203,7 +10284,7 @@
             if (navigator.canShare && navigator.canShare({ files: [file] }) && typeof navigator.share === 'function') {
               await navigator.share({
                 title: `${staff.name} · ${rangeLabel}`,
-                text: `${staff.name}: ${formatINR(totals.salary)} (${totals.totalDuty} Duty, ${totals.totalOt} OT)`,
+                text: t('shareCardText', { name: staff.name, salary: formatINR(totals.salary), d: totals.totalDuty, o: totals.totalOt }),
                 files: [file]
               });
               return;
@@ -9219,7 +10300,7 @@
           a.click();
           a.remove();
           setTimeout(() => URL.revokeObjectURL(url), 1000);
-          showToast('Cycle summary image saved');
+          showToast(t('toastShareSaved'));
         }, 'image/png');
       }
 
@@ -9258,7 +10339,7 @@
           const isWeekend = d.dayName === 'Saturday' || d.dayName === 'Sunday';
           const isFuture = d.key > todayInfo.key;
           const isSel = selectMode && selectedKeys.has(d.key);
-          const statusText = duty === 0 ? 'Off' : (ot > 0 ? `Duty + ${ot} OT` : '1 Duty');
+          const statusText = duty === 0 ? t('statusOff') : (ot > 0 ? t('statusDutyOt', { ot }) : t('statusOneDuty'));
           const cls = [
             'cal-cell',
             isWeekend ? 'is-weekend' : '',
@@ -9273,7 +10354,7 @@
               class="${cls}"
               style="--cal-i:${idx};"
               data-key="${d.key}"
-              aria-label="${d.dayNum} ${d.monthShort}, ${d.dayName}, ${statusText}"
+              aria-label="${escapeHTML(`${d.dayNum} ${d.monthShort}, ${getDayNameLoc(d.dayName)}, ${statusText}`)}"
               ${isReadOnlyRemote && !selectMode ? 'data-readonly="1"' : ''}
             >
               ${isSel ? '<span class="cal-sel-check" aria-hidden="true">✓</span>' : ''}
@@ -9286,7 +10367,7 @@
         }).join('');
 
         return `
-          <section class="calendar-wrap" aria-label="Cycle calendar grid">
+          <section class="calendar-wrap" aria-label="${escapeHTML(t('ariaCycleCalGrid'))}">
             <div class="cal-weekdays" aria-hidden="true">
               ${(t('weekdays')).map(wd => `<span class="cal-weekday">${escapeHTML(wd)}</span>`).join('')}
             </div>
@@ -9326,7 +10407,7 @@
         const breakdownText = `${totals.totalDuty} ${t('dutyWord')} × ${formatINR(staff.dutyRate)} + ${totals.totalOt} ${t('otWord')} × ${formatINR(staff.otRate)}`;
 
         const heroHtml = `
-          <section class="hero-card" id="heroCard" aria-label="Cycle Summary">
+          <section class="hero-card" id="heroCard" aria-label="${escapeHTML(t('ariaCycleSummary'))}">
             ${funOn && progressMeta ? `
               <div class="hero-greet-row">
                 <span class="hero-greet">${escapeHTML(getTimeGreeting(staff.name))}</span>
@@ -9343,7 +10424,7 @@
                   <div class="hero-amount" id="kpiSalary"><span class="hero-currency">₹</span>${escapeHTML(formatINR(startSalary).slice(1))}</div>
                 </div>
               </div>
-              <button type="button" id="heroRatesChip" class="hero-rates-chip" ${isReadOnlyRemote ? 'disabled' : ''} aria-label="Edit staff rates">
+              <button type="button" id="heroRatesChip" class="hero-rates-chip" ${isReadOnlyRemote ? 'disabled' : ''} aria-label="${escapeHTML(t('ariaEditRates'))}">
                 ${escapeHTML(t('dutyWord'))} ${formatINR(staff.dutyRate)} &middot; ${escapeHTML(t('otWord'))} ${formatINR(staff.otRate)}${isReadOnlyRemote ? '' : ' <span aria-hidden="true">✎</span>'}
               </button>
             </div>
@@ -9378,7 +10459,7 @@
                     ? `${formatINR(totals.salary)} / ${formatINR(g.salary)}`
                     : `${totals.totalDuty} / ${g.duty} ${t('dutyWord')}`));
               return `
-                <button type="button" id="heroGoalBtn" class="hero-goal-row" aria-label="Edit monthly goal">
+                <button type="button" id="heroGoalBtn" class="hero-goal-row" aria-label="${escapeHTML(t('ariaEditGoal'))}">
                   <div class="hero-goal-copy">
                     <span class="hero-goal-title" id="heroGoalTitle">${escapeHTML(goalTitle)}</span>
                     ${hasGoal ? `<div class="hero-goal-bar" aria-hidden="true"><div class="hero-goal-fill" id="heroGoalFill" style="width:${mainPct}%;"></div></div>` : ''}
@@ -9397,14 +10478,14 @@
           const { duty: tDuty, ot: tOt } = calcRow(tEn);
           const tSub = tDuty === 0 ? t('tapShiftToday') : (tOt > 0 ? `${t('loggedPrefix')}: ${tDuty} ${t('dutyWord')} + ${tOt} ${t('otWord')}` : `${t('loggedPrefix')}: ${tDuty} ${t('dutyWord')}`);
           return `
-            <div class="today-quick-card" id="todayQuickCard" role="region" aria-label="Quick mark today's attendance">
+            <div class="today-quick-card" id="todayQuickCard" role="region" aria-label="${escapeHTML(t('ariaQuickToday'))}">
               <div class="today-quick-meta">
                 <div class="today-quick-title">${escapeHTML(t('todayWord'))} · ${escapeHTML(`${todayObj.dayNum} ${todayObj.monthShort}`)}</div>
                 <div class="today-quick-sub" id="todayQuickSub">${escapeHTML(tSub)}</div>
               </div>
               <div class="today-quick-btns">
                 ${['a', 'b', 'c'].map(s => `
-                  <button type="button" class="today-pill-btn ${tEn[s] ? 'is-on' : ''}" data-today-shift="${s}" data-today-key="${todayObj.key}" aria-pressed="${tEn[s] ? 'true' : 'false'}" aria-label="Toggle Shift ${s.toUpperCase()} for today">
+                  <button type="button" class="today-pill-btn ${tEn[s] ? 'is-on' : ''}" data-today-shift="${s}" data-today-key="${todayObj.key}" aria-pressed="${tEn[s] ? 'true' : 'false'}" aria-label="${escapeHTML(t('ariaToggleShiftToday', { s: s.toUpperCase() }))}">
                     ${s.toUpperCase()}
                   </button>
                 `).join('')}
@@ -9414,15 +10495,15 @@
         })() : '';
 
         const missedHtml = showMissed ? `
-          <div class="missed-banner" id="missedBanner" role="region" aria-label="Not marked past days">
+          <div class="missed-banner" id="missedBanner" role="region" aria-label="${escapeHTML(t('notMarkedPast'))}">
             <button type="button" id="fillMissedBtn" class="missed-banner-btn"><span class="missed-banner-text">${escapeHTML(formatMissedDaysLabel(missedDays))}</span></button>
-            <button type="button" id="dismissMissedBtn" class="missed-banner-dismiss" aria-label="Dismiss not marked days reminder">✕</button>
+            <button type="button" id="dismissMissedBtn" class="missed-banner-dismiss" aria-label="${escapeHTML(t('ariaDismissMissed'))}">✕</button>
           </div>
         ` : '';
 
         const viewSwitchHtml = `
           <div class="view-switch-row">
-            <div class="view-switch-seg" role="tablist" aria-label="Attendance view mode">
+            <div class="view-switch-seg" role="tablist" aria-label="${escapeHTML(t('ariaViewMode'))}">
               <button type="button" role="tab" class="view-seg-btn ${uiView === 'calendar' ? 'is-active' : ''}" data-ui-view="calendar" aria-selected="${uiView === 'calendar' ? 'true' : 'false'}">${escapeHTML(t('calendar'))}</button>
               <button type="button" role="tab" class="view-seg-btn ${uiView === 'list' ? 'is-active' : ''}" data-ui-view="list" aria-selected="${uiView === 'list' ? 'true' : 'false'}">${escapeHTML(t('list'))}</button>
             </div>
@@ -9431,7 +10512,7 @@
         `;
 
         const shortcutsHtml = selectMode ? `
-          <div class="select-shortcuts-bar" aria-label="Selection shortcuts">
+          <div class="select-shortcuts-bar" aria-label="${escapeHTML(t('ariaSelectShortcuts'))}">
             <button type="button" class="shortcut-chip" data-sel-shortcut="unmarked-past">${escapeHTML(t('notMarkedPast'))}</button>
             <button type="button" class="shortcut-chip" data-sel-shortcut="this-week">${escapeHTML(t('thisWeek'))}</button>
             <button type="button" class="shortcut-chip" data-sel-shortcut="all">${escapeHTML(t('allDays'))}</button>
@@ -9441,7 +10522,7 @@
 
         const listHtml = `
           <!-- Mobile-First Day Cards -->
-          <section class="day-cards-list" aria-label="Daily attendance cards">
+          <section class="day-cards-list" aria-label="${escapeHTML(t('ariaDailyCards'))}">
             ${totals.dates.map(d => {
               const en = getEntry(staff, d.key);
               const { duty, ot } = calcRow(en);
@@ -9451,7 +10532,7 @@
               return `
                 <article class="${cls}" data-key="${d.key}">
                   <div class="day-card-top">
-                    <button type="button" class="day-card-date-btn" data-open-day="${d.key}" ${isReadOnlyRemote ? 'disabled' : ''} aria-label="Edit ${d.dayNum} ${d.monthShort} (${d.dayName})">
+                    <button type="button" class="day-card-date-btn" data-open-day="${d.key}" ${isReadOnlyRemote ? 'disabled' : ''} aria-label="${escapeHTML(t('ariaEditDay', { date: `${d.dayNum} ${d.monthShort}`, day: getDayNameLoc(d.dayName) }))}">
                       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                         <span class="day-date-main">${d.dayNum} ${d.monthShort}</span>
                         <span class="day-name-sub">${escapeHTML(getDayNameLoc(d.dayName))}</span>
@@ -9462,17 +10543,17 @@
                   </div>
                   <div class="day-card-bottom">
                     <div class="shift-chips-group">
-                      <button type="button" class="shift-toggle-btn ${en.a ? 'is-on' : ''}" data-shift="a" ${isReadOnlyRemote ? 'disabled' : ''} aria-pressed="${en.a ? 'true' : 'false'}" aria-label="Shift A ${d.dayNum} ${d.monthShort}">
+                      <button type="button" class="shift-toggle-btn ${en.a ? 'is-on' : ''}" data-shift="a" ${isReadOnlyRemote ? 'disabled' : ''} aria-pressed="${en.a ? 'true' : 'false'}" aria-label="${escapeHTML(t('ariaShiftDay', { s: 'A', date: `${d.dayNum} ${d.monthShort}` }))}">
                         <span class="shift-mark-icon">${en.a ? '✓' : ''}</span><span>A</span>
                       </button>
-                      <button type="button" class="shift-toggle-btn ${en.b ? 'is-on' : ''}" data-shift="b" ${isReadOnlyRemote ? 'disabled' : ''} aria-pressed="${en.b ? 'true' : 'false'}" aria-label="Shift B ${d.dayNum} ${d.monthShort}">
+                      <button type="button" class="shift-toggle-btn ${en.b ? 'is-on' : ''}" data-shift="b" ${isReadOnlyRemote ? 'disabled' : ''} aria-pressed="${en.b ? 'true' : 'false'}" aria-label="${escapeHTML(t('ariaShiftDay', { s: 'B', date: `${d.dayNum} ${d.monthShort}` }))}">
                         <span class="shift-mark-icon">${en.b ? '✓' : ''}</span><span>B</span>
                       </button>
-                      <button type="button" class="shift-toggle-btn ${en.c ? 'is-on' : ''}" data-shift="c" ${isReadOnlyRemote ? 'disabled' : ''} aria-pressed="${en.c ? 'true' : 'false'}" aria-label="Shift C ${d.dayNum} ${d.monthShort}">
+                      <button type="button" class="shift-toggle-btn ${en.c ? 'is-on' : ''}" data-shift="c" ${isReadOnlyRemote ? 'disabled' : ''} aria-pressed="${en.c ? 'true' : 'false'}" aria-label="${escapeHTML(t('ariaShiftDay', { s: 'C', date: `${d.dayNum} ${d.monthShort}` }))}">
                         <span class="shift-mark-icon">${en.c ? '✓' : ''}</span><span>C</span>
                       </button>
                     </div>
-                    <button type="button" class="day-note-trigger ${en.note ? 'has-note' : ''}" data-open-day="${d.key}" ${isReadOnlyRemote ? 'disabled' : ''} aria-label="Note for ${d.dayNum} ${d.monthShort}">
+                    <button type="button" class="day-note-trigger ${en.note ? 'has-note' : ''}" data-open-day="${d.key}" ${isReadOnlyRemote ? 'disabled' : ''} aria-label="${escapeHTML(t('ariaNoteForDay', { date: `${d.dayNum} ${d.monthShort}` }))}">
                       <span class="day-note-text">${en.note ? escapeHTML(en.note) : escapeHTML(isReadOnlyRemote ? t('noNote') : t('addNotePrompt'))}</span>
                     </button>
                   </div>
@@ -9522,9 +10603,9 @@
                         </button>
                       </td>
                       <td>${escapeHTML(getDayNameLoc(d.dayName))}</td>
-                      <td class="center"><label class="shift-label"><input type="checkbox" class="shift-cb" data-shift="a" ${en.a ? 'checked' : ''} ${isReadOnlyRemote ? 'disabled' : ''} aria-label="Shift A ${d.dayNum} ${d.monthShort}" /></label></td>
-                      <td class="center"><label class="shift-label"><input type="checkbox" class="shift-cb" data-shift="b" ${en.b ? 'checked' : ''} ${isReadOnlyRemote ? 'disabled' : ''} aria-label="Shift B ${d.dayNum} ${d.monthShort}" /></label></td>
-                      <td class="center"><label class="shift-label"><input type="checkbox" class="shift-cb" data-shift="c" ${en.c ? 'checked' : ''} ${isReadOnlyRemote ? 'disabled' : ''} aria-label="Shift C ${d.dayNum} ${d.monthShort}" /></label></td>
+                      <td class="center"><label class="shift-label"><input type="checkbox" class="shift-cb" data-shift="a" ${en.a ? 'checked' : ''} ${isReadOnlyRemote ? 'disabled' : ''} aria-label="${escapeHTML(t('ariaShiftDay', { s: 'A', date: `${d.dayNum} ${d.monthShort}` }))}" /></label></td>
+                      <td class="center"><label class="shift-label"><input type="checkbox" class="shift-cb" data-shift="b" ${en.b ? 'checked' : ''} ${isReadOnlyRemote ? 'disabled' : ''} aria-label="${escapeHTML(t('ariaShiftDay', { s: 'B', date: `${d.dayNum} ${d.monthShort}` }))}" /></label></td>
+                      <td class="center"><label class="shift-label"><input type="checkbox" class="shift-cb" data-shift="c" ${en.c ? 'checked' : ''} ${isReadOnlyRemote ? 'disabled' : ''} aria-label="${escapeHTML(t('ariaShiftDay', { s: 'C', date: `${d.dayNum} ${d.monthShort}` }))}" /></label></td>
                       <td class="right mono duty-cell">${duty}</td>
                       <td class="right mono ot-cell">${ot}</td>
                       <td><input type="text" class="note-input" data-note="1" value="${escapeHTML(en.note || '')}" ${isReadOnlyRemote ? 'disabled' : ''} placeholder="—" /></td>
@@ -9549,14 +10630,14 @@
             ${isReadOnlyRemote ? (() => {
               const rPhoto = getRemoteStaffPhotoSrc(staff);
               return `
-                <div class="remote-banner" role="region" aria-label="Synced staff sheet banner">
+                <div class="remote-banner" role="region" aria-label="${escapeHTML(t('ariaSyncedBanner'))}">
                   <div class="remote-banner-left">
-                    <button type="button" id="remoteBannerAvatarBtn" class="remote-banner-avatar" aria-label="View profile photo for ${escapeHTML(staff.name)}">
+                    <button type="button" id="remoteBannerAvatarBtn" class="remote-banner-avatar" aria-label="${escapeHTML(t('ariaViewPhotoFor', { name: staff.name }))}">
                       ${renderAvatarMarkup(rPhoto, getInitials(staff.name))}
                     </button>
                     <div>
                       <div class="remote-banner-text">${escapeHTML(staff.name)} · ${escapeHTML(t('syncedReadOnly'))}</div>
-                      <div class="remote-banner-sub">${escapeHTML(t('fromLabel'))} ${escapeHTML(staff.ownerEmail || 'Staff account')}</div>
+                      <div class="remote-banner-sub">${escapeHTML(t('fromLabel'))} ${escapeHTML(staff.ownerEmail || t('staffAccountFallback'))}</div>
                     </div>
                   </div>
                   <button type="button" id="backToOverviewBtn" class="btn-primary" style="min-height:40px;padding:6px 14px;">${escapeHTML(t('backToOverview'))}</button>
@@ -9610,7 +10691,7 @@
           render();
         });
         document.getElementById('remoteBannerAvatarBtn')?.addEventListener('click', () => {
-          openPhotoViewer(getRemoteStaffPhotoSrc(staff), staff.name, staff.ownerEmail || 'Staff account');
+          openPhotoViewer(getRemoteStaffPhotoSrc(staff), staff.name, staff.ownerEmail || t('staffAccountFallback'));
         });
         document.getElementById('heroGoalBtn')?.addEventListener('click', () => {
           if (!isReadOnlyRemote) openGoalSheet(staff);
@@ -9799,7 +10880,7 @@
             haptic(10);
             syncRowAndTotals(staff, key);
             const nextTotals = calcCycleTotals(staff, state.activeYear, state.activeCycle);
-            handlePostMutationFeedback(staff, prevTotals, nextTotals, `Shift ${shift.toUpperCase()} ${!prev[shift] ? 'marked' : 'cleared'}`, () => {
+            handlePostMutationFeedback(staff, prevTotals, nextTotals, t(!prev[shift] ? 'toastShiftMarked' : 'toastShiftCleared', { shift: shift.toUpperCase() }), () => {
               setEntry(staff, key, prev);
               syncRowAndTotals(staff, key);
             });
@@ -9830,7 +10911,7 @@
             haptic(10);
             syncRowAndTotals(staff, key);
             const nextTotals = calcCycleTotals(staff, state.activeYear, state.activeCycle);
-            handlePostMutationFeedback(staff, prevTotals, nextTotals, `Shift ${shift.toUpperCase()} ${cb.checked ? 'marked' : 'cleared'}`, () => {
+            handlePostMutationFeedback(staff, prevTotals, nextTotals, t(cb.checked ? 'toastShiftMarked' : 'toastShiftCleared', { shift: shift.toUpperCase() }), () => {
               setEntry(staff, key, prev);
               syncRowAndTotals(staff, key);
             });
@@ -9843,7 +10924,7 @@
             const prev = Object.assign({}, getEntry(staff, key));
             setEntry(staff, key, { note: inp.value.trim() });
             syncRowAndTotals(staff, key);
-            showToast('Note saved', () => {
+            showToast(t('toastNoteSaved'), () => {
               setEntry(staff, key, prev);
               syncRowAndTotals(staff, key);
             });
@@ -9941,10 +11022,10 @@
           const prof = adminProfileCache.get(rs.ownerUid);
           const ownerDisp = prof && prof.displayName ? prof.displayName.trim() : '';
           const ownerLabel = isOwnLocal
-            ? 'Your Sheet (Synced)'
+            ? t('ownerSheetSynced')
             : (ownerDisp && ownerDisp.toLowerCase() !== String(rs.name || '').trim().toLowerCase()
-              ? `${ownerDisp} · ${rs.ownerEmail || 'Synced Staff'}`
-              : (rs.ownerEmail || 'Synced Staff'));
+              ? `${ownerDisp} · ${rs.ownerEmail || t('syncedStaffFallback')}`
+              : (rs.ownerEmail || t('syncedStaffFallback')));
           merged.push({
             staff: isOwnLocal || rs,
             localId: isOwnLocal ? isOwnLocal.id : null,
@@ -9960,7 +11041,7 @@
             staff: ls,
             localId: ls.id,
             remoteStaff: null,
-            ownerLabel: 'Your Local Sheet',
+            ownerLabel: t('ownerLocalSheet'),
             keyId: ls.id
           });
         });
@@ -10035,7 +11116,7 @@
             ${renderStaffAndNavBar(activeStaff)}
             ${renderCycleNavigator(false, true)}
 
-            <section class="hero-card" id="heroCard" aria-label="All Staff Payroll Summary">
+            <section class="hero-card" id="heroCard" aria-label="${escapeHTML(t('ariaPayrollSummary'))}">
               <div class="hero-top">
                 <div>
                   <div class="hero-label">${escapeHTML(t('totalEstPayroll'))} (${CYCLES[state.activeCycle].label} ${state.activeYear})</div>
@@ -10061,12 +11142,12 @@
               </div>
             </section>
 
-            <div class="ov-controls-bar" role="region" aria-label="Filter and sort staff">
+            <div class="ov-controls-bar" role="region" aria-label="${escapeHTML(t('ariaFilterSort'))}">
               <div class="ov-search-row">
                 <input id="ovSearchInput" type="search" class="ov-search-input" value="${escapeHTML(adminSearchQuery)}" placeholder="${escapeHTML(t('searchPlaceholder'))}" aria-label="${escapeHTML(t('searchPlaceholder'))}" />
                 <button type="button" id="ovRefreshBtn" class="ov-sort-chip" style="min-height:44px;padding:6px 14px;" aria-label="${escapeHTML(t('refresh'))}">${escapeHTML(t('refresh'))}</button>
               </div>
-              <div class="ov-sort-scroller" role="group" aria-label="Sort staff list">
+              <div class="ov-sort-scroller" role="group" aria-label="${escapeHTML(t('ariaSortList'))}">
                 ${[
                   { id: 'salary', label: t('sortSalary') },
                   { id: 'duty', label: t('sortDuty') },
@@ -10090,12 +11171,12 @@
               </section>
             ` : `
               <!-- Mobile Overview Cards -->
-              <section class="overview-cards" aria-label="Staff payroll cards">
+              <section class="overview-cards" aria-label="${escapeHTML(t('ariaPayrollCards'))}">
                 ${rows.map((r, idx) => `
                   <div class="overview-card">
                     <div class="overview-card-head">
                       <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
-                        <button type="button" class="ov-avatar-btn" data-ov-photo="${idx}" aria-label="View profile photo for ${escapeHTML(r.staff.name)}">
+                        <button type="button" class="ov-avatar-btn" data-ov-photo="${idx}" aria-label="${escapeHTML(t('ariaViewPhotoFor', { name: r.staff.name }))}">
                           <span class="staff-avatar" aria-hidden="true">${renderAvatarMarkup(r.photoSrc, getInitials(r.staff.name))}</span>
                         </button>
                         <button type="button" class="btn-quiet open-staff-btn" data-ov-idx="${idx}" style="padding:0;min-height:auto;text-align:left;min-width:0;flex:1;justify-content:flex-start;">
@@ -10148,7 +11229,7 @@
                       <tr>
                         <td>
                           <div style="display:flex;align-items:center;gap:10px;">
-                            <button type="button" class="ov-avatar-btn" data-ov-photo="${idx}" aria-label="View profile photo for ${escapeHTML(r.staff.name)}">
+                            <button type="button" class="ov-avatar-btn" data-ov-photo="${idx}" aria-label="${escapeHTML(t('ariaViewPhotoFor', { name: r.staff.name }))}">
                               <span class="staff-avatar" style="width:32px;height:32px;font-size:0.75rem;" aria-hidden="true">${renderAvatarMarkup(r.photoSrc, getInitials(r.staff.name))}</span>
                             </button>
                             <button type="button" class="btn-quiet open-staff-btn" data-ov-idx="${idx}" style="padding-left:0;color:var(--ink);font-weight:600;">${escapeHTML(r.staff.name)}${r.markedToday ? `<span class="today-badge">${escapeHTML(t('todayWord'))}</span>` : ''}</button>
@@ -10205,7 +11286,7 @@
           unsubscribeAdminOverview();
           ensureAdminOverviewListener();
           renderOverview(root, activeStaff);
-          showToast('Overview refreshed');
+          showToast(t('toastOverviewRefreshed'));
         });
 
         root.querySelectorAll('[data-ov-sort]').forEach(btn => {
@@ -10296,6 +11377,7 @@
       syncAuthUI();
       applyLanguageUI();
       render();
+      window.__hajriBooted = true;
       initFirebase();
     })();
   </script>

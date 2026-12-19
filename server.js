@@ -25,7 +25,12 @@ app.get('/', (_req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
-app.use((_req, res) => {
+app.use((req, res) => {
+  if (req.method === 'GET' && /\.[a-zA-Z0-9]{1,8}$/.test(req.path)) {
+    res.setHeader('Cache-Control', 'no-store');
+    res.status(404).end();
+    return;
+  }
   res.setHeader('Cache-Control', 'no-cache');
   res.sendFile(path.join(__dirname, 'index.html'));
 });
