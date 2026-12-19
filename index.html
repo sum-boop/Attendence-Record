@@ -40,11 +40,12 @@
       --purple-500: #5B2ED0;
       --purple-300: #7B52E8;
       --purple-soft: rgba(91, 46, 208, 0.14);
+      --purple-border: rgba(91, 46, 208, 0.34);
 
       /* Single restrained accent (focus ring offset + small icons + top glow) */
       --accent: var(--purple-300);
       --accent-soft: var(--purple-soft);
-      --glow: rgba(70, 80, 220, 0.10);
+      --glow: rgba(25, 100, 190, 0.10);
 
       /* Primary CTA (Light theme: black pill with white text) */
       --primary-bg: #0E0E10;
@@ -131,10 +132,11 @@
       --purple-500: #6C3FE0;
       --purple-300: #B9A6FF;
       --purple-soft: rgba(108, 63, 224, 0.18);
+      --purple-border: rgba(185, 166, 255, 0.30);
 
       --accent: var(--purple-300);
       --accent-soft: var(--purple-soft);
-      --glow: rgba(70, 80, 220, 0.42);
+      --glow: rgba(25, 100, 190, 0.42);
 
       /* Primary CTA (Dark theme: white pill with black text) */
       --primary-bg: #FFFFFF;
@@ -166,10 +168,12 @@
       --shadow-toast: 0 12px 32px rgba(0, 0, 0, 0.56);
     }
 
-    html.dark body[data-view="overview"] {
+    html.dark body[data-view="overview"],
+    html.dark body[data-view="sheet"] {
       --glow: rgba(25, 100, 190, 0.42);
     }
-    html:not(.dark) body[data-view="overview"] {
+    html:not(.dark) body[data-view="overview"],
+    html:not(.dark) body[data-view="sheet"] {
       --glow: rgba(25, 100, 190, 0.10);
     }
 
@@ -823,7 +827,7 @@
       bottom: 10px;
       width: 3px;
       border-radius: 0 3px 3px 0;
-      background: var(--ok);
+      background: var(--purple-300);
     }
     .day-card.is-today {
       border: 2px solid var(--ink);
@@ -895,9 +899,9 @@
       flex-shrink: 0;
     }
     .day-status-chip.is-duty {
-      background: var(--ok-soft);
-      color: var(--ok);
-      border-color: var(--ok-border);
+      background: var(--purple-soft);
+      color: var(--purple-300);
+      border-color: var(--purple-border);
     }
     .day-status-chip.is-ot {
       background: var(--ot-soft);
@@ -931,9 +935,9 @@
       gap: 2px;
     }
     .shift-toggle-btn.is-on {
-      background: var(--ok-soft);
-      border-color: var(--ok-border);
-      color: var(--ok);
+      background: var(--purple-soft);
+      border-color: var(--purple-border);
+      color: var(--purple-300);
     }
     .day-note-trigger {
       flex: 1;
@@ -995,7 +999,7 @@
       transition: background var(--dur-fast) var(--ease-out);
     }
     table.ledger tbody tr.is-weekend { background: var(--weekend-bg); }
-    table.ledger tbody tr.is-marked { background: var(--ok-soft); }
+    table.ledger tbody tr.is-marked { background: var(--purple-soft); }
     table.ledger tbody tr.is-today { background: var(--surface-high); }
     @media (hover: hover) {
       table.ledger tbody tr:hover {
@@ -1037,8 +1041,8 @@
       transition: background var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
     }
     .shift-cb:checked {
-      border-color: var(--ok);
-      background: var(--ok);
+      border-color: var(--purple-300);
+      background: var(--purple-500);
     }
     .shift-cb:checked::after {
       content: "✓";
@@ -1349,8 +1353,8 @@
     }
     .seg-btn.is-active,
     .seg-btn.is-accent.is-active {
-      background: var(--ok-soft);
-      border: 2px solid var(--ink);
+      background: var(--purple-soft);
+      border: 2px solid var(--purple-300);
       color: var(--ink);
       box-shadow: none;
     }
@@ -1935,15 +1939,15 @@
       opacity: 0.48;
     }
     .cal-cell.is-marked {
-      background: var(--ok-soft);
-      border-color: var(--ok-border);
+      background: var(--purple-soft);
+      border-color: var(--purple-border);
       color: var(--ink);
     }
     .cal-cell.is-today {
       border: 2px solid var(--ink);
     }
     .cal-cell.is-today.is-marked {
-      background: var(--ok-soft);
+      background: var(--purple-soft);
       border: 2px solid var(--ink);
     }
     .cal-cell.is-selected,
@@ -1991,7 +1995,7 @@
     .cal-badge-ok {
       font-size: 0.75rem;
       font-weight: 800;
-      color: var(--ok);
+      color: var(--purple-300);
       display: inline-block;
     }
     .cal-cell.is-pop .cal-badge-ok {
@@ -2053,13 +2057,13 @@
       line-height: 1.15;
     }
     .action-main-btn.is-done-today {
-      background: var(--ok-soft);
-      border: 1px solid var(--ok-border);
-      color: var(--ok);
+      background: var(--purple-soft);
+      border: 1px solid var(--purple-border);
+      color: var(--purple-300);
       box-shadow: none;
     }
     .action-main-btn.is-done-today:active {
-      background: var(--ok-soft);
+      background: var(--purple-soft);
       transform: scale(0.97);
     }
     .action-sec-btn {
