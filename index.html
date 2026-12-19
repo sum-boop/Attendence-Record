@@ -198,8 +198,8 @@
     .topbar-inner {
       max-width: 1120px;
       margin: 0 auto;
-      min-height: var(--header-h);
-      padding: 8px var(--sp-3);
+      min-height: 54px;
+      padding: 4px var(--sp-3);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -291,8 +291,11 @@
       width: 100%;
       max-width: 1120px;
       margin: 0 auto;
-      padding: 6px var(--sp-3) calc(var(--bottom-nav-h) + var(--safe-bottom) + 42px);
+      padding: 4px var(--sp-3) calc(var(--bottom-nav-h) + var(--safe-bottom) + 32px);
       flex: 1;
+    }
+    body.has-action-bar .container {
+      padding-bottom: calc(var(--bottom-nav-h) + var(--safe-bottom) + 104px);
     }
 
     /* Buttons & Interactive Feedback */
@@ -435,18 +438,18 @@
     .staff-bar {
       display: flex;
       align-items: center;
-      gap: var(--sp-2);
-      margin-bottom: var(--sp-3);
+      gap: 6px;
+      margin-bottom: 5px;
     }
     .staff-scroller {
       display: flex;
       align-items: center;
-      gap: var(--sp-2);
+      gap: 6px;
       overflow-x: auto;
       scroll-snap-type: x proximity;
       scrollbar-width: none;
       -ms-overflow-style: none;
-      padding: 4px 2px;
+      padding: 1px;
       flex: 1;
     }
     .staff-scroller::-webkit-scrollbar {
@@ -454,28 +457,28 @@
     }
     .staff-chip {
       scroll-snap-align: start;
-      min-height: 44px;
-      padding: 6px 14px 6px 6px;
+      min-height: 34px;
+      padding: 3px 10px 3px 4px;
       border-radius: var(--radius-pill);
       background: var(--surface-elevated);
       border: 1px solid var(--rule);
       color: var(--ink);
       font-weight: 600;
-      font-size: 0.875rem;
+      font-size: 0.8125rem;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-shrink: 0;
     }
     .staff-chip.is-active {
       background: var(--brand-gradient);
       color: #FFFFFF;
       border-color: transparent;
-      box-shadow: 0 6px 18px rgba(123, 77, 255, 0.30);
+      box-shadow: 0 5px 15px rgba(123, 77, 255, 0.30);
     }
     .staff-avatar {
-      width: 32px;
-      height: 32px;
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
       background: var(--accent-soft);
       color: var(--accent-text);
@@ -493,27 +496,29 @@
     }
     .staff-add-chip {
       scroll-snap-align: start;
-      min-height: 44px;
-      padding: 0 14px;
+      min-height: 34px;
+      padding: 0 10px;
       border-radius: var(--radius-pill);
       border: 1px dashed var(--rule-strong);
       background: transparent;
       color: var(--muted);
+      font-size: 0.8125rem;
       font-weight: 600;
     }
     .staff-edit-btn {
       min-width: 44px;
-      min-height: 44px;
-      padding: 0 12px;
+      min-height: 34px;
+      padding: 0 11px;
+      font-size: 0.8125rem;
       border-radius: var(--radius-pill);
     }
 
-    /* Full Brand-Gradient Hero Summary Card */
+    /* Full Brand-Gradient Hero Summary Card (Compact Phone Layout) */
     .hero-card {
       position: relative;
-      border-radius: var(--radius-xl);
-      padding: 20px;
-      margin-bottom: var(--sp-3);
+      border-radius: var(--radius-lg);
+      padding: 10px 14px;
+      margin-bottom: 6px;
       background: var(--hero-gradient);
       border: 1px solid rgba(255, 255, 255, 0.16);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), var(--shadow-hero);
@@ -523,23 +528,23 @@
     .hero-card::before {
       content: "";
       position: absolute;
-      width: 240px;
-      height: 240px;
+      width: 220px;
+      height: 220px;
       border-radius: 50%;
-      top: -110px;
-      right: -70px;
+      top: -115px;
+      right: -75px;
       background: radial-gradient(circle, rgba(255, 255, 255, 0.20) 0%, rgba(178, 107, 255, 0.08) 55%, transparent 72%);
       pointer-events: none;
     }
     .hero-card::after {
       content: "";
       position: absolute;
-      width: 180px;
-      height: 180px;
+      width: 160px;
+      height: 160px;
       border-radius: 50%;
-      bottom: -95px;
+      bottom: -90px;
       left: -55px;
-      border: 24px solid rgba(255, 255, 255, 0.06);
+      border: 22px solid rgba(255, 255, 255, 0.06);
       pointer-events: none;
     }
     .hero-top {
@@ -548,64 +553,49 @@
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
-      gap: var(--sp-2);
-      margin-bottom: 18px;
+      flex-wrap: wrap;
+      gap: 6px 8px;
+      margin-bottom: 6px;
     }
     .hero-label {
-      font-size: 0.8125rem;
+      font-size: 0.75rem;
       color: rgba(255, 255, 255, 0.88);
       font-weight: 500;
+      line-height: 1.2;
     }
     .hero-amount {
       font-family: var(--font-display);
       font-variant-numeric: tabular-nums;
-      font-size: clamp(2.45rem, 8.5vw, 2.75rem);
+      font-size: clamp(1.75rem, 7vw, 2.3rem);
       font-weight: 800;
-      line-height: 1.05;
+      line-height: 1.04;
       letter-spacing: -0.03em;
       color: #FFFFFF;
-      margin-top: 6px;
-    }
-    .hero-card [data-action="current-cycle"] {
-      background: rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      color: #FFFFFF;
-      min-height: 38px;
-      padding: 6px 12px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      border-radius: var(--radius-pill);
-      backdrop-filter: blur(8px);
-    }
-    @media (hover: hover) {
-      .hero-card [data-action="current-cycle"]:hover {
-        background: rgba(255, 255, 255, 0.24);
-        border-color: rgba(255, 255, 255, 0.34);
-        color: #FFFFFF;
-      }
+      margin-top: 2px;
     }
     .hero-metrics {
       position: relative;
       z-index: 1;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
+      gap: 6px;
     }
     .hero-card .hero-metric {
       background: rgba(255, 255, 255, 0.14);
       border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 16px;
-      padding: 10px 12px;
+      border-radius: 12px;
+      padding: 5px 8px;
     }
     .hero-metric {
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 1px;
     }
     .hero-metric-label {
       font-size: 0.75rem;
       font-weight: 500;
       color: var(--muted);
+      line-height: 1.15;
     }
     .hero-card .hero-metric-label {
       color: rgba(255, 255, 255, 0.88);
@@ -613,13 +603,45 @@
     .hero-metric-val {
       font-family: var(--font-display);
       font-variant-numeric: tabular-nums;
-      font-size: 1.3125rem;
+      font-size: 1.05rem;
       font-weight: 700;
       letter-spacing: -0.02em;
       color: var(--ink);
+      line-height: 1.15;
     }
     .hero-card .hero-metric-val {
       color: #FFFFFF;
+    }
+    .hero-meta-row {
+      position: relative;
+      z-index: 1;
+      margin-top: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+    }
+    .hero-rates-chip {
+      min-height: 28px;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.20);
+      color: #FFFFFF;
+      font-size: 0.75rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .hero-rates-chip:disabled {
+      opacity: 0.85;
+      cursor: default;
+    }
+    .hero-breakdown {
+      font-size: 0.75rem;
+      line-height: 1.2;
+      color: rgba(255, 255, 255, 0.86);
+      font-variant-numeric: tabular-nums;
     }
 
     /* Cycle, Year & Rate Controls Card */
@@ -722,6 +744,11 @@
       background: linear-gradient(var(--surface-elevated), var(--surface-elevated)) padding-box, var(--brand-gradient) border-box;
       border: 1.5px solid transparent;
       box-shadow: 0 8px 24px rgba(123, 77, 255, 0.16);
+    }
+    .day-card.is-selected {
+      background: var(--accent-soft);
+      border: 2px solid var(--accent);
+      box-shadow: 0 0 0 2px rgba(123, 77, 255, 0.24);
     }
     .day-card-top {
       display: flex;
@@ -1101,7 +1128,7 @@
     /* Floating Glass Bottom Navigation */
     .bottom-nav {
       position: fixed;
-      bottom: calc(12px + var(--safe-bottom));
+      bottom: calc(8px + var(--safe-bottom));
       left: max(12px, calc(var(--safe-left) + 12px));
       right: max(12px, calc(var(--safe-right) + 12px));
       max-width: 540px;
@@ -1113,27 +1140,27 @@
       border: 1px solid var(--rule);
       border-radius: var(--radius-xl);
       box-shadow: var(--shadow-nav);
-      padding: 6px;
+      padding: 5px;
     }
     .bottom-nav-inner {
       width: 100%;
-      height: calc(var(--bottom-nav-h) - 12px);
+      height: 48px;
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       align-items: center;
       gap: 4px;
     }
     .bottom-nav-inner.is-admin-nav {
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(3, 1fr);
     }
     .nav-tab {
       background: transparent;
       border: none;
       border-radius: 20px;
-      min-height: 48px;
-      padding: 4px 6px;
+      min-height: 44px;
+      padding: 3px 6px;
       flex-direction: column;
-      gap: 2px;
+      gap: 1px;
       color: var(--muted);
       font-size: 0.75rem;
       font-weight: 600;
@@ -1307,12 +1334,14 @@
       pointer-events: auto;
       transform: translate(-50%, 0);
     }
-    body:has(.sheet-backdrop.open) .toast {
+    body:has(.sheet-backdrop.open) .toast,
+    body.is-select-mode .toast {
       bottom: auto;
       top: calc(var(--safe-top) + 14px);
       transform: translate(-50%, -14px);
     }
-    body:has(.sheet-backdrop.open) .toast.show {
+    body:has(.sheet-backdrop.open) .toast.show,
+    body.is-select-mode .toast.show {
       transform: translate(-50%, 0);
     }
     .toast-undo {
@@ -1484,6 +1513,532 @@
       .sheet-backdrop {
         align-items: center;
       }
+      .sheet-cal-layout {
+        display: grid;
+        grid-template-columns: minmax(290px, 340px) minmax(0, 1fr);
+        gap: 20px;
+        align-items: start;
+      }
+      .sheet-cal-sidebar {
+        position: sticky;
+        top: calc(var(--header-h) + var(--safe-top) + 12px);
+      }
+      .calendar-wrap {
+        max-width: 560px;
+        margin: 0 auto;
+        width: 100%;
+      }
+    }
+
+    /* New Cycle Navigator, Sticky Mini-Summary, Calendar Grid, Select Mode & Action Bar */
+    .topbar-select-bar {
+      display: none;
+      max-width: 1120px;
+      margin: 0 auto;
+      min-height: var(--header-h);
+      padding: 8px var(--sp-3);
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-2);
+    }
+    body.is-select-mode .topbar-inner {
+      display: none;
+    }
+    body.is-select-mode .topbar-select-bar {
+      display: flex;
+    }
+    .select-bar-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.0625rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .sticky-summary-bar {
+      display: none;
+      width: 100%;
+      border: none;
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+      border-radius: 0;
+      background: var(--nav-glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      padding: 6px var(--sp-3);
+      min-height: 36px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--ink);
+      justify-content: center;
+      gap: 10px;
+    }
+    .sticky-summary-bar.is-visible {
+      display: flex;
+    }
+    .sticky-summary-bar strong {
+      font-family: var(--font-display);
+      font-weight: 800;
+      color: var(--accent-text);
+    }
+
+    .cycle-nav-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 5px;
+    }
+    .cycle-nav-pill {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      background: var(--surface-elevated);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-pill);
+      padding: 1px 2px;
+      min-height: 36px;
+    }
+    .cycle-step-btn {
+      width: 34px;
+      min-width: 34px;
+      height: 34px;
+      min-height: 34px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 1.125rem;
+      border-radius: 50%;
+    }
+    .cycle-label-btn {
+      flex: 1;
+      min-width: 0;
+      min-height: 34px;
+      padding: 2px 6px;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-display);
+      font-size: 0.875rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .cycle-today-chip {
+      min-height: 36px;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: var(--accent-soft);
+      border-color: rgba(123, 77, 255, 0.28);
+      color: var(--accent-text);
+    }
+    .cycle-today-chip.is-current {
+      background: var(--surface-elevated);
+      border-color: var(--rule);
+      color: var(--muted);
+    }
+    .cycle-more-btn {
+      width: 36px;
+      min-width: 36px;
+      min-height: 36px;
+      padding: 0;
+      border-radius: 50%;
+      font-size: 1.125rem;
+    }
+
+    .missed-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2px;
+      flex: 1;
+      min-width: 0;
+      background: var(--status-ot-soft);
+      border: 1px solid rgba(255, 184, 77, 0.34);
+      border-radius: var(--radius-pill);
+      padding: 1px 4px 1px 10px;
+      margin-bottom: 0;
+    }
+    .missed-banner-btn {
+      flex: 1;
+      min-width: 0;
+      min-height: 28px;
+      padding: 2px 4px 2px 0;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-size: 0.75rem;
+      font-weight: 600;
+      justify-content: flex-start;
+      text-align: left;
+      overflow: hidden;
+    }
+    .missed-banner-text {
+      display: block;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .missed-banner-dismiss {
+      width: 28px;
+      min-width: 28px;
+      height: 28px;
+      min-height: 28px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.875rem;
+    }
+
+    .view-switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+    .view-switch-seg {
+      display: inline-grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface-elevated);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-pill);
+      padding: 2px;
+      gap: 2px;
+    }
+    .view-seg-btn {
+      min-height: 28px;
+      padding: 3px 13px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+      border-radius: var(--radius-pill);
+    }
+    .view-seg-btn.is-active {
+      background: var(--brand-gradient);
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(123, 77, 255, 0.28);
+    }
+
+    .select-shortcuts-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 1px 0 5px;
+    }
+    .select-shortcuts-bar::-webkit-scrollbar {
+      display: none;
+    }
+    .shortcut-chip {
+      min-height: 32px;
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: var(--surface-elevated);
+      border: 1px solid var(--rule);
+      color: var(--ink);
+    }
+
+    /* 7-Column Cycle Calendar Grid */
+    .calendar-wrap {
+      background: var(--surface-elevated);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-lg);
+      padding: 6px;
+    }
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 3px;
+      margin-bottom: 3px;
+    }
+    .cal-weekday {
+      text-align: center;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      line-height: 1.15;
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 3px;
+    }
+    .cal-grid.is-select-mode {
+      touch-action: none;
+    }
+    .cal-empty {
+      min-height: 44px;
+    }
+    @keyframes calCellIn {
+      from { opacity: 0; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes cellPop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+    .cal-cell {
+      position: relative;
+      min-width: 0;
+      min-height: 44px;
+      height: 44px;
+      padding: 2px;
+      border-radius: 12px;
+      background: var(--surface-muted);
+      border: 1px solid var(--rule);
+      color: var(--ink);
+      flex-direction: column;
+      justify-content: center;
+      gap: 1px;
+      animation: calCellIn var(--dur-fast) var(--ease-out) both;
+      animation-delay: calc(min(var(--cal-i, 0), 30) * 8ms);
+    }
+    .cal-cell.is-pop {
+      animation: cellPop 240ms var(--ease-out);
+    }
+    .cal-cell.is-weekend {
+      background: linear-gradient(0deg, var(--weekend-bg), var(--weekend-bg)), var(--surface-muted);
+    }
+    .cal-cell.is-future {
+      opacity: 0.62;
+    }
+    .cal-cell.is-marked {
+      background: var(--status-ok-soft);
+      border-color: rgba(61, 220, 151, 0.42);
+      color: var(--status-ok);
+    }
+    .cal-cell.is-today {
+      background: linear-gradient(var(--surface-elevated), var(--surface-elevated)) padding-box, var(--brand-gradient) border-box;
+      border: 2px solid transparent;
+      box-shadow: 0 0 0 1px rgba(123, 77, 255, 0.25);
+    }
+    .cal-cell.is-today.is-marked {
+      background:
+        linear-gradient(var(--status-ok-soft), var(--status-ok-soft)) padding-box,
+        linear-gradient(var(--surface-elevated), var(--surface-elevated)) padding-box,
+        var(--brand-gradient) border-box;
+    }
+    .cal-cell.is-selected,
+    .cal-cell.is-today.is-selected,
+    .cal-cell.is-today.is-marked.is-selected {
+      background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--surface-elevated);
+      border: 2px solid var(--accent);
+      box-shadow: 0 0 0 2px rgba(123, 77, 255, 0.24);
+      opacity: 1;
+    }
+    .cal-day-num {
+      font-family: var(--font-display);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.875rem;
+      font-weight: 700;
+      line-height: 1.05;
+    }
+    .cal-cell.is-today .cal-day-num {
+      color: var(--accent-text);
+    }
+    .cal-cell.is-marked .cal-day-num,
+    .cal-cell.is-selected .cal-day-num {
+      color: var(--ink);
+    }
+    .cal-badges {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-height: 14px;
+      line-height: 1;
+    }
+    .cal-badge-ok {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--status-ok);
+    }
+    .cal-badge-ot {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--status-ot);
+    }
+    .cal-note-dot {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent-text);
+    }
+    .cal-sel-check {
+      position: absolute;
+      top: 2px;
+      left: 3px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--accent-text);
+      line-height: 1;
+    }
+
+    /* Sticky Action Bar Above Bottom Nav */
+    .sticky-action-bar {
+      position: fixed;
+      bottom: calc(var(--bottom-nav-h) + var(--safe-bottom) + 8px);
+      left: max(12px, calc(var(--safe-left) + 12px));
+      right: max(12px, calc(var(--safe-right) + 12px));
+      max-width: 540px;
+      margin: 0 auto;
+      z-index: 34;
+      background: var(--nav-glass);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-nav);
+      padding: 5px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .action-main-btn {
+      flex: 1.35;
+      min-height: 42px;
+      padding: 4px 10px;
+      flex-direction: column;
+      gap: 0;
+      line-height: 1.15;
+    }
+    .action-main-btn.is-done-today {
+      background: var(--status-ok-soft);
+      border: 1px solid rgba(61, 220, 151, 0.42);
+      color: var(--status-ok);
+      box-shadow: none;
+    }
+    .action-sec-btn {
+      flex: 1;
+      min-height: 42px;
+      padding: 4px 10px;
+      flex-direction: column;
+      gap: 0;
+      line-height: 1.15;
+    }
+    .action-btn-title {
+      font-size: 0.8125rem;
+      font-weight: 700;
+    }
+    .action-btn-sub {
+      font-size: 0.75rem;
+      font-weight: 500;
+      opacity: 0.88;
+    }
+    .batch-bar-grid {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .batch-btn {
+      flex: 1 1 28%;
+      min-height: 36px;
+      padding: 5px 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border-radius: var(--radius-pill);
+    }
+
+    /* Cycle Picker 12-Cell Sheet */
+    .picker-year-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .picker-year-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-muted);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-pill);
+      padding: 3px;
+    }
+    .picker-year-val {
+      min-width: 56px;
+      text-align: center;
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 800;
+    }
+    .cycle-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .cycle-picker-cell {
+      min-height: 60px;
+      padding: 8px 6px;
+      border-radius: 16px;
+      background: var(--surface-muted);
+      border: 1px solid var(--rule);
+      flex-direction: column;
+      gap: 3px;
+      white-space: normal;
+      text-align: center;
+    }
+    .cycle-picker-cell.is-current {
+      border-color: var(--status-ok);
+    }
+    .cycle-picker-cell.is-selected {
+      background: var(--brand-gradient);
+      border-color: transparent;
+      color: #FFFFFF;
+      box-shadow: 0 6px 18px rgba(123, 77, 255, 0.30);
+    }
+    .cp-label {
+      font-family: var(--font-display);
+      font-size: 0.8125rem;
+      font-weight: 700;
+    }
+    .cp-salary {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .cycle-picker-cell.is-selected .cp-salary {
+      color: rgba(255, 255, 255, 0.90);
+    }
+
+    /* Day Sheet Prev/Next Header Controls */
+    .day-sheet-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .day-nav-btn {
+      min-height: 36px;
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      border-radius: var(--radius-pill);
+    }
+    .day-nav-btn:disabled {
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    body.has-action-bar .toast {
+      bottom: calc(var(--bottom-nav-h) + var(--safe-bottom) + 74px);
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -1497,13 +2052,14 @@
     @media print {
       .app-shell::before { display: none !important; }
       body { background: #ffffff !important; color: #000000 !important; }
-      .topbar, .bottom-nav, .staff-bar, .controls-card, .utility-card, .toast, .sheet-backdrop { display: none !important; }
+      .topbar, .bottom-nav, .staff-bar, .cycle-nav-row, .missed-banner, .view-switch-row, .sticky-action-bar, .sticky-summary-bar, .controls-card, .utility-card, .toast, .sheet-backdrop, .calendar-wrap { display: none !important; }
       .day-cards-list { display: none !important; }
       .desktop-ledger-wrap { display: block !important; border: 1px solid #000; background: #fff !important; }
       .hero-card { border: 1px solid #000; background: #fff !important; color: #000 !important; box-shadow: none !important; }
       .hero-card::before, .hero-card::after { display: none !important; }
-      .hero-amount, .hero-label, .hero-card .hero-metric-label, .hero-card .hero-metric-val { color: #000 !important; }
+      .hero-amount, .hero-label, .hero-card .hero-metric-label, .hero-card .hero-metric-val, .hero-breakdown { color: #000 !important; }
       .hero-card .hero-metric { background: #fff !important; border: 1px solid #000 !important; }
+      .hero-rates-chip { color: #000 !important; border: 1px solid #000 !important; background: #fff !important; }
     }
   </style>
 </head>
@@ -1535,9 +2091,41 @@
           </button>
         </div>
       </div>
+      <div class="topbar-select-bar" id="topbarSelectBar">
+        <span class="select-bar-title" id="selectModeTitle">0 days selected</span>
+        <button type="button" id="exitSelectModeBtn" class="btn-quiet" style="min-height:38px;">✕ Cancel</button>
+      </div>
+      <button type="button" id="stickySummaryBar" class="sticky-summary-bar" aria-label="Scroll back to cycle summary">
+        <strong id="stickySalary">₹0</strong>
+        <span aria-hidden="true">&middot;</span>
+        <span>Duty <span id="stickyDuty">0</span></span>
+        <span aria-hidden="true">&middot;</span>
+        <span>OT <span id="stickyOt">0</span></span>
+      </button>
     </header>
 
     <main id="appRoot" class="container"></main>
+  </div>
+
+  <!-- Sticky Action Bar (just above bottom nav) -->
+  <div id="stickyActionBar" class="sticky-action-bar" style="display:none;" role="region" aria-label="Quick attendance actions">
+    <div id="normalActionRow" style="display:flex;align-items:center;gap:6px;width:100%;">
+      <button type="button" id="markTodayBtn" class="btn-primary action-main-btn">
+        <span class="action-btn-title" id="markTodayLabel">Mark Today</span>
+        <span class="action-btn-sub hindi-text" id="markTodaySub">आज की हाज़िरी</span>
+      </button>
+      <button type="button" id="enterSelectModeBtn" class="action-sec-btn">
+        <span class="action-btn-title">Select Days</span>
+        <span class="action-btn-sub hindi-text">कई दिन चुनें</span>
+      </button>
+    </div>
+    <div id="batchActionRow" class="batch-bar-grid" style="display:none;">
+      <button type="button" class="batch-btn" data-batch-preset="0">Off</button>
+      <button type="button" class="batch-btn btn-primary" data-batch-preset="1">Duty</button>
+      <button type="button" class="batch-btn" data-batch-preset="2">Duty + 1 OT</button>
+      <button type="button" class="batch-btn" data-batch-preset="3">Duty + 2 OT</button>
+      <button type="button" class="batch-btn" id="batchCustomBtn">Custom shifts</button>
+    </div>
   </div>
 
   <!-- Fixed Thumb-Friendly Bottom Navigation -->
@@ -1557,13 +2145,6 @@
           <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path>
         </svg>
         <span>Overview</span>
-      </button>
-      <button type="button" class="nav-tab" data-nav="current" aria-label="Current Cycle">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="9"></circle>
-          <path d="M12 7v5l3 2"></path>
-        </svg>
-        <span>Current Cycle</span>
       </button>
       <button type="button" class="nav-tab" data-nav="tools" aria-label="Backup and Tools">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1623,7 +2204,11 @@
           <h3 id="daySheetTitle" class="sheet-title mono">Date</h3>
           <div id="daySheetSub" class="day-name-sub">Day</div>
         </div>
-        <button id="daySheetCloseX" type="button" class="btn-quiet" aria-label="Close">✕</button>
+        <div class="day-sheet-nav">
+          <button id="dsPrevDayBtn" type="button" class="day-nav-btn" aria-label="Previous day">&lsaquo; Prev</button>
+          <button id="dsNextDayBtn" type="button" class="day-nav-btn" aria-label="Next day">Next &rsaquo;</button>
+          <button id="daySheetCloseX" type="button" class="btn-quiet" aria-label="Close">✕</button>
+        </div>
       </div>
       <div class="sheet-body form-stack">
         <div>
@@ -1714,6 +2299,75 @@
       </div>
       <div class="sheet-footer">
         <button id="toolsSheetCloseBtn" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pick Cycle Bottom Sheet -->
+  <div id="cyclePickerBackdrop" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="cyclePickerTitle">
+    <div class="sheet" id="cyclePickerSheet">
+      <div class="sheet-drag-zone" data-drag-close="cyclePickerBackdrop"><span class="sheet-handle"></span></div>
+      <div class="sheet-header">
+        <h3 id="cyclePickerTitle" class="sheet-title">Pick Cycle</h3>
+        <button id="cyclePickerCloseX" type="button" class="btn-quiet" aria-label="Close">✕</button>
+      </div>
+      <div class="sheet-body">
+        <div class="picker-year-bar">
+          <div class="picker-year-stepper">
+            <button type="button" id="cpPrevYearBtn" class="cycle-step-btn" aria-label="Previous year">&lsaquo;</button>
+            <span id="cpYearLabel" class="picker-year-val">2026</span>
+            <button type="button" id="cpNextYearBtn" class="cycle-step-btn" aria-label="Next year">&rsaquo;</button>
+          </div>
+          <button type="button" id="cpTodayBtn" class="cycle-today-chip">Today</button>
+        </div>
+        <div id="cyclePickerGrid" class="cycle-picker-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cycle Actions Bottom Sheet -->
+  <div id="cycleActionsBackdrop" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="cycleActionsTitle">
+    <div class="sheet" id="cycleActionsSheet">
+      <div class="sheet-drag-zone" data-drag-close="cycleActionsBackdrop"><span class="sheet-handle"></span></div>
+      <div class="sheet-header">
+        <h3 id="cycleActionsTitle" class="sheet-title">Cycle Actions</h3>
+        <button id="cycleActionsCloseX" type="button" class="btn-quiet" aria-label="Close">✕</button>
+      </div>
+      <div class="sheet-body form-stack">
+        <button type="button" id="markShiftABtn" class="btn-primary">Mark Standard Shift A</button>
+        <button type="button" id="copyPrevBtn">Copy Prev Cycle</button>
+        <button type="button" id="clearCycleBtn" class="btn-danger">Clear Cycle</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Batch Custom Shifts Bottom Sheet -->
+  <div id="customShiftsBackdrop" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="customShiftsTitle">
+    <div class="sheet" id="customShiftsSheet">
+      <div class="sheet-drag-zone" data-drag-close="customShiftsBackdrop"><span class="sheet-handle"></span></div>
+      <div class="sheet-header">
+        <h3 id="customShiftsTitle" class="sheet-title">Custom Shifts</h3>
+        <button id="customShiftsCloseX" type="button" class="btn-quiet" aria-label="Close">✕</button>
+      </div>
+      <div class="sheet-body form-stack">
+        <div class="seg-grid-3">
+          <button type="button" class="seg-btn" id="csShiftA" data-cs-shift="a">
+            <span class="mono">Shift A</span>
+            <span class="seg-sub">Morning</span>
+          </button>
+          <button type="button" class="seg-btn" id="csShiftB" data-cs-shift="b">
+            <span class="mono">Shift B</span>
+            <span class="seg-sub">Evening</span>
+          </button>
+          <button type="button" class="seg-btn" id="csShiftC" data-cs-shift="c">
+            <span class="mono">Shift C</span>
+            <span class="seg-sub">Night</span>
+          </button>
+        </div>
+      </div>
+      <div class="sheet-footer">
+        <button id="csCancelBtn" type="button">Cancel</button>
+        <button id="csApplyBtn" type="button" class="btn-primary">Apply</button>
       </div>
     </div>
   </div>
@@ -2481,12 +3135,113 @@
         el._raf = requestAnimationFrame(step);
       }
 
+      /* UI-only State (Calendar/List switch, Select Mode, History Back Stack) */
+      const UI_VIEW_KEY = 'hajri_ui_view';
+      const UI_MISSED_DISMISS_KEY = 'hajri_ui_missed_dismissed';
+      let uiView = localStorage.getItem(UI_VIEW_KEY) === 'list' ? 'list' : 'calendar';
+      let selectMode = false;
+      const selectedKeys = new Set();
+      let activeCycleDates = [];
+      let heroObserver = null;
+      let pickerYear = state.activeYear;
+      const sheetOrder = ['confirmSheetBackdrop', 'customShiftsBackdrop', 'daySheetBackdrop', 'cycleActionsBackdrop', 'cyclePickerBackdrop', 'profileModal', 'toolsSheetBackdrop'];
+      let openSheetStack = [];
+      let popstateSuppressCount = 0;
+
+      function getTodayKeyAndCycle() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = now.getMonth();
+        const d = now.getDate();
+        const key = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        let cy = y;
+        let cm = m;
+        if (d >= 26) {
+          cm = (cm + 1) % 12;
+          if (cm === 0) cy += 1;
+        }
+        if (!YEARS.includes(cy)) cy = state.activeYear;
+        return { key, year: cy, cycle: cm };
+      }
+
+      function getCycleRangeLabel(year, cycleIndex) {
+        const dates = getCycleDates(year, cycleIndex);
+        if (!dates.length) return `${CYCLES[cycleIndex].label} ${year}`;
+        const first = dates[0];
+        const last = dates[dates.length - 1];
+        return `${first.dayNum} ${first.monthShort} – ${last.dayNum} ${last.monthShort} ${year}`;
+      }
+
+      const uiHistoryTokens = [];
+      let pendingBackSteps = 0;
+      let pendingBackQueued = false;
+
+      function getHistoryToken(marker) {
+        if (!marker) return null;
+        if (marker.hajriSheet) return `sheet:${marker.hajriSheet}`;
+        if (marker.hajriSelect) return 'select';
+        return null;
+      }
+
+      function pushUiHistory(marker) {
+        const token = getHistoryToken(marker);
+        try {
+          if (window.history && typeof window.history.pushState === 'function') {
+            if (token) uiHistoryTokens.push(token);
+            const payload = Object.assign({ hajriNav: true }, marker);
+            if (pendingBackSteps > 0) {
+              pendingBackSteps -= 1;
+              window.history.replaceState(payload, '');
+            } else {
+              window.history.pushState(payload, '');
+            }
+          }
+        } catch {}
+      }
+
+      function popUiHistoryIfMatched(predicate) {
+        try {
+          const st = window.history && window.history.state;
+          let matched = false;
+          if (uiHistoryTokens.length) {
+            const top = uiHistoryTokens[uiHistoryTokens.length - 1];
+            const synthetic = top.startsWith('sheet:')
+              ? { hajriSheet: top.slice(6) }
+              : (top === 'select' ? { hajriSelect: true } : {});
+            if (predicate(synthetic)) {
+              uiHistoryTokens.pop();
+              matched = true;
+            }
+          } else if (st && st.hajriNav && predicate(st)) {
+            matched = true;
+          }
+          if (matched) {
+            pendingBackSteps += 1;
+            if (!pendingBackQueued) {
+              pendingBackQueued = true;
+              Promise.resolve().then(() => {
+                pendingBackQueued = false;
+                if (pendingBackSteps > 0) {
+                  const steps = pendingBackSteps;
+                  pendingBackSteps = 0;
+                  popstateSuppressCount += 1;
+                  window.history.go(-steps);
+                }
+              });
+            }
+          }
+        } catch {}
+      }
+
       /* Update Sticky Header Cycle Range & Bottom Nav Active State */
       function syncChrome() {
         const rangeEl = document.getElementById('headerCycleRange');
         const bottomNav = document.getElementById('bottomNav');
         const bottomNavInner = bottomNav ? bottomNav.querySelector('.bottom-nav-inner') : null;
         const overviewTab = document.getElementById('navOverviewTab');
+        const actionBar = document.getElementById('stickyActionBar');
+        const normalRow = document.getElementById('normalActionRow');
+        const batchRow = document.getElementById('batchActionRow');
         const signedIn = isAuthenticatedUser();
         const adminMode = isCurrentUserAdmin();
 
@@ -2496,6 +3251,9 @@
         if (!signedIn) {
           if (rangeEl) rangeEl.textContent = authReady ? 'Sign in required' : 'Checking account...';
           if (bottomNav) bottomNav.style.display = 'none';
+          if (actionBar) actionBar.style.display = 'none';
+          document.body.classList.remove('has-action-bar');
+          exitSelectMode(true);
           return;
         }
 
@@ -2503,36 +3261,83 @@
         if (!staff && !(adminMode && state.viewMode === 'overview')) {
           if (rangeEl) rangeEl.textContent = 'Local browser register';
           if (bottomNav) bottomNav.style.display = adminMode ? '' : 'none';
+          if (actionBar) actionBar.style.display = 'none';
+          document.body.classList.remove('has-action-bar');
+          exitSelectMode(true);
           return;
         }
+
         if (bottomNav) bottomNav.style.display = '';
-        const dates = getCycleDates(state.activeYear, state.activeCycle);
-        if (rangeEl && dates.length) {
-          const first = dates[0];
-          const last = dates[dates.length - 1];
-          rangeEl.textContent = `${first.dayNum} ${first.monthShort} – ${last.dayNum} ${last.monthShort} ${state.activeYear}`;
+        if (rangeEl) rangeEl.textContent = getCycleRangeLabel(state.activeYear, state.activeCycle);
+
+        const showSheetActions = !!(staff && !inspectedRemoteStaff && state.viewMode === 'sheet');
+        if (actionBar) {
+          actionBar.style.display = showSheetActions ? 'flex' : 'none';
         }
+        document.body.classList.toggle('has-action-bar', showSheetActions);
+
+        if (showSheetActions) {
+          document.body.classList.toggle('is-select-mode', selectMode);
+          if (normalRow) normalRow.style.display = selectMode ? 'none' : 'flex';
+          if (batchRow) batchRow.style.display = selectMode ? 'flex' : 'none';
+          const selTitle = document.getElementById('selectModeTitle');
+          if (selTitle) {
+            selTitle.textContent = selectedKeys.size > 0
+              ? `${selectedKeys.size} day${selectedKeys.size === 1 ? '' : 's'} selected`
+              : 'Select days';
+          }
+          const todayInfo = getTodayKeyAndCycle();
+          const todayMarked = calcRow(getEntry(staff, todayInfo.key)).duty > 0;
+          const isCurrentCycleShown = state.activeYear === todayInfo.year && state.activeCycle === todayInfo.cycle;
+          const markBtn = document.getElementById('markTodayBtn');
+          const markLabel = document.getElementById('markTodayLabel');
+          const markSub = document.getElementById('markTodaySub');
+          if (markBtn && markLabel && markSub) {
+            markBtn.classList.toggle('is-done-today', todayMarked && isCurrentCycleShown);
+            if (todayMarked && isCurrentCycleShown) {
+              markLabel.textContent = '✓ Marked Today';
+              markSub.textContent = 'आज की हाज़िरी · Edit';
+            } else {
+              markLabel.textContent = 'Mark Today';
+              markSub.textContent = 'आज की हाज़िरी';
+            }
+          }
+        } else {
+          document.body.classList.remove('is-select-mode');
+          document.getElementById('stickySummaryBar')?.classList.remove('is-visible');
+        }
+
         document.querySelectorAll('.nav-tab[data-nav]').forEach(tab => {
           const nav = tab.dataset.nav;
           tab.classList.toggle('is-active', nav === state.viewMode);
         });
       }
 
-      /* Bottom Sheet Controls: Tap Outside, Swipe Down, Keyboard Viewport */
-      function closeSheet(backdropId) {
+      /* Bottom Sheet Controls: Tap Outside, Swipe Down, Android Back History, Keyboard Viewport */
+      function closeSheet(backdropId, fromHistoryPop) {
         const backdrop = document.getElementById(backdropId);
-        if (!backdrop) return;
+        if (!backdrop || !backdrop.classList.contains('open')) return;
         const sheet = backdrop.querySelector('.sheet');
         if (sheet) sheet.style.transform = '';
         backdrop.classList.remove('open');
+        openSheetStack = openSheetStack.filter(id => id !== backdropId);
+        if (!fromHistoryPop) {
+          popUiHistoryIfMatched(st => st.hajriSheet === backdropId);
+        }
       }
 
       function openSheet(backdropId) {
         const backdrop = document.getElementById(backdropId);
         if (!backdrop) return;
+        const wasOpen = backdrop.classList.contains('open');
         const sheet = backdrop.querySelector('.sheet');
         if (sheet) sheet.style.transform = '';
         backdrop.classList.add('open');
+        if (!wasOpen) {
+          openSheetStack = openSheetStack.filter(id => id !== backdropId);
+          openSheetStack.push(backdropId);
+          pushUiHistory({ hajriSheet: backdropId });
+        }
       }
 
       function setupSheetBehavior(backdropId, onBeforeClose) {
@@ -2589,11 +3394,54 @@
         if (typeof flushDaySheetNote === 'function') flushDaySheetNote();
       });
       setupSheetBehavior('toolsSheetBackdrop');
+      setupSheetBehavior('cyclePickerBackdrop');
+      setupSheetBehavior('cycleActionsBackdrop');
+      setupSheetBehavior('customShiftsBackdrop');
       setupSheetBehavior('confirmSheetBackdrop');
+
+      function getTopmostOpenSheet() {
+        for (let i = openSheetStack.length - 1; i >= 0; i--) {
+          const id = openSheetStack[i];
+          if (document.getElementById(id)?.classList.contains('open')) return id;
+        }
+        return sheetOrder.find(id => document.getElementById(id)?.classList.contains('open')) || null;
+      }
+
+      window.addEventListener('popstate', () => {
+        if (popstateSuppressCount > 0) {
+          popstateSuppressCount -= 1;
+          return;
+        }
+        const topSheet = getTopmostOpenSheet();
+        if (topSheet) {
+          const idx = uiHistoryTokens.lastIndexOf(`sheet:${topSheet}`);
+          if (idx !== -1) uiHistoryTokens.splice(idx, 1);
+          if (topSheet === 'daySheetBackdrop' && typeof flushDaySheetNote === 'function') {
+            flushDaySheetNote();
+          }
+          closeSheet(topSheet, true);
+          return;
+        }
+        if (selectMode) {
+          const idx = uiHistoryTokens.lastIndexOf('select');
+          if (idx !== -1) uiHistoryTokens.splice(idx, 1);
+          exitSelectMode(false, true);
+        }
+      });
 
       document.addEventListener('keydown', e => {
         if (e.key === 'Escape') {
-          ['confirmSheetBackdrop', 'daySheetBackdrop', 'profileModal', 'toolsSheetBackdrop'].forEach(closeSheet);
+          const topSheet = getTopmostOpenSheet();
+          if (topSheet) {
+            if (topSheet === 'daySheetBackdrop' && typeof flushDaySheetNote === 'function') {
+              flushDaySheetNote();
+            }
+            closeSheet(topSheet);
+            return;
+          }
+          if (selectMode) {
+            exitSelectMode(false);
+          }
         }
       });
 
@@ -2969,6 +3817,15 @@
       /* Day Entry Bottom Sheet Logic (wraps setEntry & calcRow without modifying them) */
       let activeDayContext = null;
 
+      function syncDaySheetNavButtons() {
+        const prevBtn = document.getElementById('dsPrevDayBtn');
+        const nextBtn = document.getElementById('dsNextDayBtn');
+        if (!prevBtn || !nextBtn || !activeDayContext || !activeCycleDates.length) return;
+        const idx = activeCycleDates.findIndex(d => d.key === activeDayContext.key);
+        prevBtn.disabled = idx <= 0;
+        nextBtn.disabled = idx === -1 || idx >= activeCycleDates.length - 1;
+      }
+
       function syncDaySheetUI() {
         if (!activeDayContext) return;
         const staff = getActiveStaff();
@@ -2986,6 +3843,7 @@
         document.querySelectorAll('[data-ds-preset]').forEach(btn => {
           btn.classList.toggle('is-active', Number(btn.dataset.dsPreset) === totalShifts);
         });
+        syncDaySheetNavButtons();
       }
 
       function openDaySheet(dateObj) {
@@ -2997,6 +3855,43 @@
         syncDaySheetUI();
         openSheet('daySheetBackdrop');
       }
+
+      function stepDaySheet(delta) {
+        if (!activeDayContext || !activeCycleDates.length) return;
+        const idx = activeCycleDates.findIndex(d => d.key === activeDayContext.key);
+        const target = activeCycleDates[idx + delta];
+        if (!target) return;
+        flushDaySheetNote();
+        haptic(8);
+        openDaySheet(target);
+      }
+
+      document.getElementById('dsPrevDayBtn').addEventListener('click', () => stepDaySheet(-1));
+      document.getElementById('dsNextDayBtn').addEventListener('click', () => stepDaySheet(1));
+
+      (function setupDaySheetSwipe() {
+        const sheetEl = document.getElementById('daySheet');
+        if (!sheetEl) return;
+        let sx = 0;
+        let sy = 0;
+        let tracking = false;
+        sheetEl.addEventListener('touchstart', e => {
+          if (e.touches.length !== 1) return;
+          if (e.target && e.target.closest('input, textarea, .sheet-drag-zone')) return;
+          sx = e.touches[0].clientX;
+          sy = e.touches[0].clientY;
+          tracking = true;
+        }, { passive: true });
+        sheetEl.addEventListener('touchend', e => {
+          if (!tracking || !e.changedTouches.length) return;
+          tracking = false;
+          const dx = e.changedTouches[0].clientX - sx;
+          const dy = e.changedTouches[0].clientY - sy;
+          if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+            stepDaySheet(dx < 0 ? 1 : -1);
+          }
+        }, { passive: true });
+      })();
 
       function applyDayPatchWithUndo(staff, key, patch, label) {
         const prev = Object.assign({}, getEntry(staff, key));
@@ -3078,9 +3973,41 @@
         closeSheet('daySheetBackdrop');
       });
 
+      function getCalendarBadgesMarkup(duty, ot) {
+        if (duty === 0) return '';
+        if (ot > 0) {
+          return `<span class="cal-badge-ok" aria-hidden="true">✓</span><span class="cal-badge-ot" aria-hidden="true">+${ot}</span>`;
+        }
+        return `<span class="cal-badge-ok" aria-hidden="true">✓</span>`;
+      }
+
       function syncRowAndTotals(staff, key) {
         const en = getEntry(staff, key);
         const { duty, ot } = calcRow(en);
+
+        const cell = document.querySelector(`.cal-cell[data-key="${key}"]`);
+        if (cell) {
+          cell.classList.toggle('is-marked', duty > 0);
+          const badges = cell.querySelector('.cal-badges');
+          if (badges) badges.innerHTML = getCalendarBadgesMarkup(duty, ot);
+          let dot = cell.querySelector('.cal-note-dot');
+          if (en.note && !dot) {
+            dot = document.createElement('span');
+            dot.className = 'cal-note-dot';
+            dot.setAttribute('aria-hidden', 'true');
+            cell.appendChild(dot);
+          } else if (!en.note && dot) {
+            dot.remove();
+          }
+          const dObj = activeCycleDates.find(d => d.key === key);
+          if (dObj) {
+            const statusText = duty === 0 ? 'Off' : (ot > 0 ? `Duty + ${ot} OT` : '1 Duty');
+            cell.setAttribute('aria-label', `${dObj.dayNum} ${dObj.monthShort}, ${dObj.dayName}, ${statusText}`);
+          }
+          cell.classList.remove('is-pop');
+          void cell.offsetWidth;
+          cell.classList.add('is-pop');
+        }
 
         const card = document.querySelector(`.day-card[data-key="${key}"]`);
         if (card) {
@@ -3114,6 +4041,7 @@
         }
 
         updateLiveTotals(staff);
+        syncChrome();
       }
 
       /* Exports: CSV & Google Sheets Backup */
@@ -3363,7 +4291,7 @@
       }
 
       /* Jump to Current Cycle action */
-      function jumpToCurrentCycle() {
+      function jumpToCurrentCycle(silent) {
         const now = new Date();
         const d = now.getDate();
         let y = now.getFullYear();
@@ -3374,12 +4302,356 @@
         }
         if (YEARS.includes(y)) state.activeYear = y;
         state.activeCycle = m;
-        state.viewMode = 'sheet';
+        if (!inspectedRemoteStaff) state.viewMode = 'sheet';
         saveState();
         haptic(10);
         render();
-        showToast('Jumped to current cycle');
+        if (!silent) showToast('Jumped to current cycle');
       }
+
+      /* Step Cycle prev/next across year boundary */
+      function stepCycle(delta, isReadOnlyRemote) {
+        let nextCycle = state.activeCycle + delta;
+        let nextYear = state.activeYear;
+        if (nextCycle < 0) {
+          if (!YEARS.includes(nextYear - 1)) return;
+          nextYear -= 1;
+          nextCycle = 11;
+        } else if (nextCycle > 11) {
+          if (!YEARS.includes(nextYear + 1)) return;
+          nextYear += 1;
+          nextCycle = 0;
+        }
+        state.activeYear = nextYear;
+        state.activeCycle = nextCycle;
+        exitSelectMode(true);
+        if (!isReadOnlyRemote) saveState();
+        haptic(8);
+        render();
+      }
+
+      /* Pick Cycle Bottom Sheet */
+      function renderCyclePickerGrid() {
+        const grid = document.getElementById('cyclePickerGrid');
+        const yearLbl = document.getElementById('cpYearLabel');
+        const prevBtn = document.getElementById('cpPrevYearBtn');
+        const nextBtn = document.getElementById('cpNextYearBtn');
+        if (!grid || !yearLbl) return;
+
+        yearLbl.textContent = String(pickerYear);
+        if (prevBtn) prevBtn.disabled = !YEARS.includes(pickerYear - 1);
+        if (nextBtn) nextBtn.disabled = !YEARS.includes(pickerYear + 1);
+
+        const todayInfo = getTodayKeyAndCycle();
+        const isOv = isCurrentUserAdmin() && state.viewMode === 'overview' && !inspectedRemoteStaff;
+        const staff = inspectedRemoteStaff || getActiveStaff();
+        const ovList = isOv ? buildAdminOverviewList() : null;
+
+        grid.innerHTML = CYCLES.map(c => {
+          let salary = 0;
+          if (isOv && ovList) {
+            salary = ovList.reduce((sum, item) => sum + calcCycleTotals(item.staff, pickerYear, c.index).salary, 0);
+          } else if (staff) {
+            salary = calcCycleTotals(staff, pickerYear, c.index).salary;
+          }
+          const isCur = pickerYear === todayInfo.year && c.index === todayInfo.cycle;
+          const isSel = pickerYear === state.activeYear && c.index === state.activeCycle;
+          const cls = ['cycle-picker-cell', isCur ? 'is-current' : '', isSel ? 'is-selected' : ''].filter(Boolean).join(' ');
+          return `
+            <button type="button" class="${cls}" data-pick-cycle="${c.index}">
+              <span class="cp-label">${c.label}</span>
+              <span class="cp-salary">${formatINR(salary)}</span>
+            </button>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('[data-pick-cycle]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.activeYear = pickerYear;
+            state.activeCycle = Number(btn.dataset.pickCycle);
+            exitSelectMode(true);
+            closeSheet('cyclePickerBackdrop');
+            if (!inspectedRemoteStaff) saveState();
+            haptic(10);
+            render();
+          });
+        });
+      }
+
+      function openCyclePickerSheet() {
+        pickerYear = state.activeYear;
+        renderCyclePickerGrid();
+        openSheet('cyclePickerBackdrop');
+      }
+
+      document.getElementById('cyclePickerCloseX').addEventListener('click', () => closeSheet('cyclePickerBackdrop'));
+      document.getElementById('cpPrevYearBtn').addEventListener('click', () => {
+        if (YEARS.includes(pickerYear - 1)) {
+          pickerYear -= 1;
+          haptic(6);
+          renderCyclePickerGrid();
+        }
+      });
+      document.getElementById('cpNextYearBtn').addEventListener('click', () => {
+        if (YEARS.includes(pickerYear + 1)) {
+          pickerYear += 1;
+          haptic(6);
+          renderCyclePickerGrid();
+        }
+      });
+      document.getElementById('cpTodayBtn').addEventListener('click', () => {
+        closeSheet('cyclePickerBackdrop');
+        if (state.viewMode === 'overview') {
+          const t = getTodayKeyAndCycle();
+          state.activeYear = t.year;
+          state.activeCycle = t.cycle;
+          saveState();
+          haptic(10);
+          render();
+          showToast('Jumped to current cycle');
+        } else {
+          jumpToCurrentCycle();
+        }
+      });
+
+      /* Select Mode & Batch Actions */
+      function enterSelectMode(initialKeys) {
+        if (selectMode) return;
+        selectMode = true;
+        selectedKeys.clear();
+        if (Array.isArray(initialKeys)) {
+          initialKeys.forEach(k => selectedKeys.add(k));
+        }
+        pushUiHistory({ hajriSelect: true });
+        haptic(12);
+        render();
+      }
+
+      function exitSelectMode(skipRender, fromHistoryPop) {
+        if (!selectMode) return;
+        selectMode = false;
+        selectedKeys.clear();
+        if (!fromHistoryPop) {
+          popUiHistoryIfMatched(st => !!st.hajriSelect);
+        }
+        if (!skipRender) {
+          render();
+        } else {
+          syncChrome();
+        }
+      }
+
+      function toggleDaySelection(key, forceVal) {
+        if (!selectMode || !key) return;
+        const next = typeof forceVal === 'boolean' ? forceVal : !selectedKeys.has(key);
+        if (next) {
+          selectedKeys.add(key);
+        } else {
+          selectedKeys.delete(key);
+        }
+        syncSelectionUI();
+      }
+
+      function syncSelectionUI() {
+        document.querySelectorAll('.cal-cell[data-key]').forEach(cell => {
+          const on = selectedKeys.has(cell.dataset.key);
+          cell.classList.toggle('is-selected', on);
+          let check = cell.querySelector('.cal-sel-check');
+          if (on && !check) {
+            check = document.createElement('span');
+            check.className = 'cal-sel-check';
+            check.setAttribute('aria-hidden', 'true');
+            check.textContent = '✓';
+            cell.appendChild(check);
+          } else if (!on && check) {
+            check.remove();
+          }
+        });
+        document.querySelectorAll('.day-card[data-key]').forEach(card => {
+          card.classList.toggle('is-selected', selectedKeys.has(card.dataset.key));
+        });
+        syncChrome();
+      }
+
+      function applyBatchPatch(patch) {
+        const staff = getActiveStaff();
+        if (!staff || selectedKeys.size === 0) {
+          showToast('Select at least 1 day');
+          return;
+        }
+        const keys = Array.from(selectedKeys);
+        const prevMap = {};
+        keys.forEach(k => { prevMap[k] = Object.assign({}, getEntry(staff, k)); });
+        keys.forEach(k => setEntry(staff, k, patch));
+        const count = keys.length;
+        haptic(15);
+        exitSelectMode(true);
+        render();
+        showToast(`Updated ${count} day${count === 1 ? '' : 's'}`, () => {
+          keys.forEach(k => setEntry(staff, k, prevMap[k]));
+          render();
+        });
+      }
+
+      document.getElementById('exitSelectModeBtn').addEventListener('click', () => {
+        haptic(8);
+        exitSelectMode(false);
+      });
+      document.getElementById('enterSelectModeBtn').addEventListener('click', () => {
+        enterSelectMode([]);
+      });
+      document.querySelectorAll('[data-batch-preset]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const preset = Number(btn.dataset.batchPreset);
+          const patch = preset === 0
+            ? { a: false, b: false, c: false }
+            : preset === 1
+              ? { a: true, b: false, c: false }
+              : preset === 2
+                ? { a: true, b: true, c: false }
+                : { a: true, b: true, c: true };
+          applyBatchPatch(patch);
+        });
+      });
+
+      const customBatchState = { a: true, b: false, c: false };
+      function syncCustomShiftsModal() {
+        document.getElementById('csShiftA').classList.toggle('is-active', !!customBatchState.a);
+        document.getElementById('csShiftB').classList.toggle('is-active', !!customBatchState.b);
+        document.getElementById('csShiftC').classList.toggle('is-active', !!customBatchState.c);
+        const n = selectedKeys.size;
+        document.getElementById('csApplyBtn').textContent = `Apply to ${n} day${n === 1 ? '' : 's'}`;
+      }
+      document.getElementById('batchCustomBtn').addEventListener('click', () => {
+        if (selectedKeys.size === 0) {
+          showToast('Select at least 1 day');
+          return;
+        }
+        customBatchState.a = true;
+        customBatchState.b = false;
+        customBatchState.c = false;
+        syncCustomShiftsModal();
+        openSheet('customShiftsBackdrop');
+      });
+      document.querySelectorAll('[data-cs-shift]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const s = btn.dataset.csShift;
+          customBatchState[s] = !customBatchState[s];
+          haptic(6);
+          syncCustomShiftsModal();
+        });
+      });
+      document.getElementById('customShiftsCloseX').addEventListener('click', () => closeSheet('customShiftsBackdrop'));
+      document.getElementById('csCancelBtn').addEventListener('click', () => closeSheet('customShiftsBackdrop'));
+      document.getElementById('csApplyBtn').addEventListener('click', () => {
+        closeSheet('customShiftsBackdrop');
+        applyBatchPatch({ a: customBatchState.a, b: customBatchState.b, c: customBatchState.c });
+      });
+
+      document.getElementById('markTodayBtn').addEventListener('click', () => {
+        const staff = getActiveStaff();
+        if (!staff) return;
+        const todayInfo = getTodayKeyAndCycle();
+        const inCurrent = state.activeYear === todayInfo.year && state.activeCycle === todayInfo.cycle;
+        const prev = Object.assign({}, getEntry(staff, todayInfo.key));
+        const alreadyMarked = calcRow(prev).duty > 0;
+
+        if (!inCurrent) {
+          state.activeYear = todayInfo.year;
+          state.activeCycle = todayInfo.cycle;
+          state.viewMode = 'sheet';
+          saveState();
+        }
+
+        if (alreadyMarked) {
+          if (!inCurrent) render();
+          const dObj = activeCycleDates.find(d => d.key === todayInfo.key) || getCycleDates(todayInfo.year, todayInfo.cycle).find(d => d.key === todayInfo.key);
+          if (dObj) {
+            haptic(8);
+            openDaySheet(dObj);
+          }
+          return;
+        }
+
+        setEntry(staff, todayInfo.key, { a: true, b: false, c: false });
+        haptic(14);
+        if (!inCurrent) {
+          render();
+        } else {
+          syncRowAndTotals(staff, todayInfo.key);
+        }
+        showToast('Marked Today (1 Duty)', () => {
+          setEntry(staff, todayInfo.key, prev);
+          if (document.querySelector(`.cal-cell[data-key="${todayInfo.key}"]`)) {
+            syncRowAndTotals(staff, todayInfo.key);
+          } else {
+            render();
+          }
+        });
+      });
+
+      /* Cycle Actions Sheet Wiring */
+      document.getElementById('cycleActionsCloseX').addEventListener('click', () => closeSheet('cycleActionsBackdrop'));
+      document.getElementById('markShiftABtn').addEventListener('click', () => {
+        const staff = getActiveStaff();
+        if (!staff) return;
+        closeSheet('cycleActionsBackdrop');
+        const dates = getCycleDates(state.activeYear, state.activeCycle);
+        const prevMap = {};
+        dates.forEach(d => { prevMap[d.key] = Object.assign({}, getEntry(staff, d.key)); });
+        dates.forEach(d => setEntry(staff, d.key, { a: true }));
+        haptic(15);
+        render();
+        showToast('Marked Shift A for cycle', () => {
+          dates.forEach(d => setEntry(staff, d.key, prevMap[d.key]));
+          render();
+        });
+      });
+      document.getElementById('copyPrevBtn').addEventListener('click', () => {
+        const staff = getActiveStaff();
+        if (!staff) return;
+        closeSheet('cycleActionsBackdrop');
+        const dates = getCycleDates(state.activeYear, state.activeCycle);
+        const prevCycle = state.activeCycle === 0 ? 11 : state.activeCycle - 1;
+        const prevYear = state.activeCycle === 0 ? state.activeYear - 1 : state.activeYear;
+        const prevDates = getCycleDates(prevYear, prevCycle);
+        const prevMap = {};
+        dates.forEach(d => { prevMap[d.key] = Object.assign({}, getEntry(staff, d.key)); });
+        dates.forEach((d, idx) => {
+          if (prevDates[idx]) {
+            const pe = getEntry(staff, prevDates[idx].key);
+            setEntry(staff, d.key, { a: pe.a, b: pe.b, c: pe.c });
+          }
+        });
+        haptic(15);
+        render();
+        showToast('Copied previous cycle', () => {
+          dates.forEach(d => setEntry(staff, d.key, prevMap[d.key]));
+          render();
+        });
+      });
+      document.getElementById('clearCycleBtn').addEventListener('click', () => {
+        const staff = getActiveStaff();
+        if (!staff) return;
+        closeSheet('cycleActionsBackdrop');
+        const dates = getCycleDates(state.activeYear, state.activeCycle);
+        openConfirmSheet({
+          title: 'Clear Cycle Shifts',
+          message: `Clear all shifts for ${staff.name} in ${CYCLES[state.activeCycle].label} ${state.activeYear}?`,
+          confirmLabel: 'Clear Cycle',
+          onConfirm: () => {
+            const prevMap = {};
+            dates.forEach(d => { prevMap[d.key] = Object.assign({}, getEntry(staff, d.key)); });
+            dates.forEach(d => setEntry(staff, d.key, { a: false, b: false, c: false }));
+            haptic(15);
+            render();
+            showToast('Cleared cycle shifts', () => {
+              dates.forEach(d => setEntry(staff, d.key, prevMap[d.key]));
+              render();
+            });
+          }
+        });
+      });
 
       /* Reset with Confirmation Sheet + Undo */
       function confirmResetAll() {
@@ -3440,14 +4712,12 @@
             render();
           } else if (nav === 'overview') {
             if (!isCurrentUserAdmin()) return;
+            exitSelectMode(true);
             inspectedRemoteStaff = null;
             state.viewMode = 'overview';
             ensureAdminOverviewListener();
             saveState();
             render();
-          } else if (nav === 'current') {
-            inspectedRemoteStaff = null;
-            jumpToCurrentCycle();
           } else if (nav === 'tools') {
             syncAuthUI();
             openSheet('toolsSheetBackdrop');
@@ -3460,10 +4730,12 @@
       document.getElementById('sheetExportCsvBtn').addEventListener('click', () => { closeSheet('toolsSheetBackdrop'); exportCSV(); });
       document.getElementById('sheetExportGSheetBtn').addEventListener('click', () => { closeSheet('toolsSheetBackdrop'); backupToGoogleSheets(); });
       document.getElementById('sheetResetBtn').addEventListener('click', () => { closeSheet('toolsSheetBackdrop'); confirmResetAll(); });
+      document.getElementById('stickySummaryBar').addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+      });
 
-      /* Shared Staff Chip Bar + View/Year Toolbar */
+      /* Shared Single-Row Staff Chip Bar */
       function renderStaffAndNavBar(staff) {
-        const adminMode = isCurrentUserAdmin();
         return `
           <div class="staff-bar" aria-label="Staff profiles">
             <div class="staff-scroller">
@@ -3475,47 +4747,33 @@
               `).join('')}
               <button type="button" id="addStaffBtn" class="staff-add-chip">+ Add Name</button>
             </div>
-            ${staff && !inspectedRemoteStaff ? `<button type="button" id="renameStaffBtn" class="staff-edit-btn btn-quiet" aria-label="Rename or edit rates">Rename</button>` : ''}
-          </div>
-
-          <div class="controls-row" style="margin-bottom: var(--sp-3);">
-            <div class="year-select-wrap">
-              <select id="yearSelect" class="mono" aria-label="Select year">
-                ${YEARS.map(y => `<option value="${y}" ${state.activeYear === y ? 'selected' : ''}>${y}</option>`).join('')}
-              </select>
-            </div>
-            ${adminMode ? `
-              <div style="display:flex;gap:8px;align-items:center;">
-                <button type="button" data-action="view" data-view="sheet" class="${state.viewMode === 'sheet' ? 'btn-active' : ''}" style="min-height:40px;padding:6px 12px;">Staff Sheet</button>
-                <button type="button" data-action="view" data-view="overview" class="${state.viewMode === 'overview' ? 'btn-active' : ''}" style="min-height:40px;padding:6px 12px;">All Staff Overview</button>
-              </div>
-            ` : ''}
+            ${staff && !inspectedRemoteStaff ? `<button type="button" id="renameStaffBtn" class="staff-edit-btn" aria-label="Edit staff or rates">Edit</button>` : ''}
           </div>
         `;
       }
 
-      function renderUtilityFooter() {
-        const sheetId = getSavedGSheetId();
-        const sheetUrl = sheetId ? `https://docs.google.com/spreadsheets/d/${sheetId}/edit` : '#';
+      function renderCycleNavigator(isReadOnlyRemote, hideMoreBtn) {
+        const todayInfo = getTodayKeyAndCycle();
+        const isCurrent = state.activeYear === todayInfo.year && state.activeCycle === todayInfo.cycle;
         return `
-          <section class="utility-card" aria-label="Register backup and actions">
-            <h3 class="utility-title">Backup &amp; Register Actions</h3>
-            <div class="utility-grid">
-              <button type="button" id="exportCsvBtn">Export CSV</button>
-              <button type="button" id="exportGSheetBtn" class="btn-primary">Google Sheet</button>
-              <button type="button" id="resetBtn" class="btn-danger">Reset</button>
+          <div class="cycle-nav-row" aria-label="Cycle navigation">
+            <div class="cycle-nav-pill">
+              <button type="button" id="cyclePrevBtn" class="cycle-step-btn" aria-label="Previous cycle">&lsaquo;</button>
+              <button type="button" id="cyclePickerBtn" class="cycle-label-btn" aria-label="Pick cycle and year">
+                <span>${escapeHTML(getCycleRangeLabel(state.activeYear, state.activeCycle))}</span>
+              </button>
+              <button type="button" id="cycleNextBtn" class="cycle-step-btn" aria-label="Next cycle">&rsaquo;</button>
             </div>
-            <div id="footerGSheetLinkRow" class="gsheet-link-row ${sheetId ? 'visible' : ''}" style="margin-top:var(--sp-2);">
-              <span>Google Sheet backup connected</span>
-              <a id="footerOpenGSheetLink" class="gsheet-open-link" href="${sheetUrl}" target="_blank" rel="noopener noreferrer">Open Sheet ↗</a>
-            </div>
-          </section>
+            <button type="button" id="cycleTodayChip" class="cycle-today-chip ${isCurrent ? 'is-current' : ''}" aria-label="Jump to current cycle">Today</button>
+            ${isReadOnlyRemote || hideMoreBtn ? '' : `<button type="button" id="cycleActionsBtn" class="cycle-more-btn" aria-label="Cycle actions">&hellip;</button>`}
+          </div>
         `;
       }
 
-      function bindToolbarEvents() {
+      function bindToolbarEvents(isReadOnlyRemote) {
         document.querySelectorAll('[data-staff-chip]').forEach(chip => {
           chip.addEventListener('click', () => {
+            exitSelectMode(true);
             inspectedRemoteStaff = null;
             state.activeStaffId = chip.dataset.staffChip;
             state.viewMode = 'sheet';
@@ -3524,34 +4782,313 @@
             render();
           });
         });
-        document.querySelectorAll('[data-action="view"]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const targetView = btn.dataset.view;
-            if (targetView === 'overview' && !isCurrentUserAdmin()) return;
-            inspectedRemoteStaff = null;
-            state.viewMode = targetView;
-            if (targetView === 'overview') ensureAdminOverviewListener();
-            saveState();
-            haptic(8);
-            render();
-          });
-        });
-        document.getElementById('yearSelect')?.addEventListener('change', e => {
-          state.activeYear = Number(e.target.value);
-          saveState();
-          haptic(8);
-          render();
-        });
         document.getElementById('addStaffBtn')?.addEventListener('click', () => openModal('add'));
         document.getElementById('renameStaffBtn')?.addEventListener('click', () => openModal('rename'));
-        document.getElementById('exportCsvBtn')?.addEventListener('click', exportCSV);
-        document.getElementById('exportGSheetBtn')?.addEventListener('click', backupToGoogleSheets);
-        document.getElementById('resetBtn')?.addEventListener('click', confirmResetAll);
+        document.getElementById('cyclePrevBtn')?.addEventListener('click', () => stepCycle(-1, isReadOnlyRemote));
+        document.getElementById('cycleNextBtn')?.addEventListener('click', () => stepCycle(1, isReadOnlyRemote));
+        document.getElementById('cyclePickerBtn')?.addEventListener('click', () => {
+          haptic(6);
+          openCyclePickerSheet();
+        });
+        document.getElementById('cycleTodayChip')?.addEventListener('click', () => {
+          if (state.viewMode === 'overview' || isReadOnlyRemote) {
+            const t = getTodayKeyAndCycle();
+            state.activeYear = t.year;
+            state.activeCycle = t.cycle;
+            if (!isReadOnlyRemote) saveState();
+            haptic(10);
+            render();
+            return;
+          }
+          jumpToCurrentCycle();
+        });
+        document.getElementById('cycleActionsBtn')?.addEventListener('click', () => {
+          haptic(6);
+          openSheet('cycleActionsBackdrop');
+        });
+      }
+
+      function getMissedPastDays(staff, dates) {
+        const todayInfo = getTodayKeyAndCycle();
+        const past = dates.filter(d => d.key < todayInfo.key);
+        if (!past.length) return [];
+        let lastMarkedIdx = -1;
+        for (let i = past.length - 1; i >= 0; i--) {
+          if (calcRow(getEntry(staff, past[i].key)).duty > 0) {
+            lastMarkedIdx = i;
+            break;
+          }
+        }
+        if (lastMarkedIdx === -1) return [];
+        const unmarked = past.slice(lastMarkedIdx + 1).filter(d => calcRow(getEntry(staff, d.key)).duty === 0);
+        return unmarked.slice(-7);
+      }
+
+      function formatMissedDaysLabel(missed) {
+        const count = missed.length;
+        if (count <= 2) {
+          const sameMonth = count === 2 && missed[0].monthShort === missed[1].monthShort;
+          const desc = sameMonth
+            ? `${missed[0].dayNum}, ${missed[1].dayNum} ${missed[1].monthShort}`
+            : missed.map(d => `${d.dayNum} ${d.monthShort}`).join(', ');
+          return `${count} missed (${desc}) · Fill`;
+        }
+        const first = missed[0];
+        const last = missed[missed.length - 1];
+        const range = first.monthShort === last.monthShort
+          ? `${first.dayNum}–${last.dayNum} ${last.monthShort}`
+          : `${first.dayNum} ${first.monthShort}–${last.dayNum} ${last.monthShort}`;
+        return `${count} missed (${range}) · Fill`;
+      }
+
+      function setupHeroObserver() {
+        if (heroObserver) {
+          heroObserver.disconnect();
+          heroObserver = null;
+        }
+        const hero = document.getElementById('heroCard');
+        const stickyBar = document.getElementById('stickySummaryBar');
+        if (!stickyBar) return;
+        stickyBar.classList.remove('is-visible');
+        if (!hero || typeof IntersectionObserver !== 'function') return;
+        heroObserver = new IntersectionObserver(entries => {
+          const entry = entries[0];
+          const show = !entry.isIntersecting && entry.boundingClientRect.top < 80;
+          stickyBar.classList.toggle('is-visible', show);
+        }, { threshold: 0.05 });
+        heroObserver.observe(hero);
+      }
+
+      function renderCalendarMarkup(staff, dates, isReadOnlyRemote) {
+        const todayInfo = getTodayKeyAndCycle();
+        const firstParts = dates[0].key.split('-').map(Number);
+        const startDow = new Date(firstParts[0], firstParts[1] - 1, firstParts[2]).getDay();
+        const leading = Array.from({ length: startDow }, () => `<div class="cal-empty" aria-hidden="true"></div>`).join('');
+        const totalCells = startDow + dates.length;
+        const trailingCount = (7 - (totalCells % 7)) % 7;
+        const trailing = Array.from({ length: trailingCount }, () => `<div class="cal-empty" aria-hidden="true"></div>`).join('');
+
+        const cells = dates.map((d, idx) => {
+          const en = getEntry(staff, d.key);
+          const { duty, ot } = calcRow(en);
+          const isWeekend = d.dayName === 'Saturday' || d.dayName === 'Sunday';
+          const isFuture = d.key > todayInfo.key;
+          const isSel = selectMode && selectedKeys.has(d.key);
+          const statusText = duty === 0 ? 'Off' : (ot > 0 ? `Duty + ${ot} OT` : '1 Duty');
+          const cls = [
+            'cal-cell',
+            isWeekend ? 'is-weekend' : '',
+            isFuture ? 'is-future' : '',
+            duty > 0 ? 'is-marked' : '',
+            d.isToday ? 'is-today' : '',
+            isSel ? 'is-selected' : ''
+          ].filter(Boolean).join(' ');
+          return `
+            <button
+              type="button"
+              class="${cls}"
+              style="--cal-i:${idx};"
+              data-key="${d.key}"
+              aria-label="${d.dayNum} ${d.monthShort}, ${d.dayName}, ${statusText}"
+              ${isReadOnlyRemote && !selectMode ? 'data-readonly="1"' : ''}
+            >
+              ${isSel ? '<span class="cal-sel-check" aria-hidden="true">✓</span>' : ''}
+              ${en.note ? '<span class="cal-note-dot" aria-hidden="true"></span>' : ''}
+              <span class="cal-day-num">${d.dayNum}</span>
+              <span class="cal-badges">${getCalendarBadgesMarkup(duty, ot)}</span>
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <section class="calendar-wrap" aria-label="Cycle calendar grid">
+            <div class="cal-weekdays" aria-hidden="true">
+              <span class="cal-weekday">Sun</span>
+              <span class="cal-weekday">Mon</span>
+              <span class="cal-weekday">Tue</span>
+              <span class="cal-weekday">Wed</span>
+              <span class="cal-weekday">Thu</span>
+              <span class="cal-weekday">Fri</span>
+              <span class="cal-weekday">Sat</span>
+            </div>
+            <div class="cal-grid ${selectMode ? 'is-select-mode' : ''}" id="calGrid">
+              ${leading}${cells}${trailing}
+            </div>
+          </section>
+        `;
       }
 
       function renderSheet(root, staff, isReadOnlyRemote) {
         const totals = calcCycleTotals(staff, state.activeYear, state.activeCycle);
+        activeCycleDates = totals.dates;
         syncChrome();
+
+        const missedDays = isReadOnlyRemote ? [] : getMissedPastDays(staff, totals.dates);
+        const missedSig = `${staff.id}_${state.activeYear}_${state.activeCycle}_${missedDays.map(d => d.key).join(',')}`;
+        const showMissed = !selectMode && missedDays.length > 0 && localStorage.getItem(UI_MISSED_DISMISS_KEY) !== missedSig;
+        const breakdownText = `${totals.totalDuty} duty × ${formatINR(staff.dutyRate)} + ${totals.totalOt} OT × ${formatINR(staff.otRate)}`;
+
+        const heroHtml = `
+          <section class="hero-card" id="heroCard" aria-label="Cycle Summary">
+            <div class="hero-top">
+              <div>
+                <div class="hero-label">Estimated Salary (${CYCLES[state.activeCycle].label} ${state.activeYear})</div>
+                <div class="hero-amount" id="kpiSalary">${formatINR(0)}</div>
+              </div>
+              <button type="button" id="heroRatesChip" class="hero-rates-chip" ${isReadOnlyRemote ? 'disabled' : ''} aria-label="Edit staff rates">
+                Duty ${formatINR(staff.dutyRate)} &middot; OT ${formatINR(staff.otRate)}${isReadOnlyRemote ? '' : ' <span aria-hidden="true">✎</span>'}
+              </button>
+            </div>
+            <div class="hero-metrics">
+              <div class="hero-metric">
+                <span class="hero-metric-label">Total Duty</span>
+                <span class="hero-metric-val" id="kpiDuty">0</span>
+              </div>
+              <div class="hero-metric">
+                <span class="hero-metric-label">Total OT</span>
+                <span class="hero-metric-val" id="kpiOt">0</span>
+              </div>
+              <div class="hero-metric">
+                <span class="hero-metric-label">Active Days</span>
+                <span class="hero-metric-val" id="kpiActive">0</span>
+              </div>
+            </div>
+            <div class="hero-meta-row">
+              <span class="hero-breakdown" id="kpiBreakdown">${breakdownText}</span>
+            </div>
+          </section>
+        `;
+
+        const missedHtml = showMissed ? `
+          <div class="missed-banner" id="missedBanner" role="region" aria-label="Unmarked past days">
+            <button type="button" id="fillMissedBtn" class="missed-banner-btn"><span class="missed-banner-text">${escapeHTML(formatMissedDaysLabel(missedDays))}</span></button>
+            <button type="button" id="dismissMissedBtn" class="missed-banner-dismiss" aria-label="Dismiss missed days reminder">✕</button>
+          </div>
+        ` : '';
+
+        const viewSwitchHtml = `
+          <div class="view-switch-row">
+            <div class="view-switch-seg" role="tablist" aria-label="Attendance view mode">
+              <button type="button" role="tab" class="view-seg-btn ${uiView === 'calendar' ? 'is-active' : ''}" data-ui-view="calendar" aria-selected="${uiView === 'calendar' ? 'true' : 'false'}">Calendar</button>
+              <button type="button" role="tab" class="view-seg-btn ${uiView === 'list' ? 'is-active' : ''}" data-ui-view="list" aria-selected="${uiView === 'list' ? 'true' : 'false'}">List</button>
+            </div>
+            ${missedHtml}
+          </div>
+        `;
+
+        const shortcutsHtml = selectMode ? `
+          <div class="select-shortcuts-bar" aria-label="Selection shortcuts">
+            <button type="button" class="shortcut-chip" data-sel-shortcut="unmarked-past">Unmarked past days</button>
+            <button type="button" class="shortcut-chip" data-sel-shortcut="this-week">This week</button>
+            <button type="button" class="shortcut-chip" data-sel-shortcut="all">All days</button>
+            <button type="button" class="shortcut-chip" data-sel-shortcut="clear">Clear selection</button>
+          </div>
+        ` : '';
+
+        const listHtml = `
+          <!-- Mobile-First Day Cards -->
+          <section class="day-cards-list" aria-label="Daily attendance cards">
+            ${totals.dates.map(d => {
+              const en = getEntry(staff, d.key);
+              const { duty, ot } = calcRow(en);
+              const isWeekend = d.dayName === 'Saturday' || d.dayName === 'Sunday';
+              const isSel = selectMode && selectedKeys.has(d.key);
+              const cls = ['day-card', isWeekend ? 'is-weekend' : '', d.isToday ? 'is-today' : '', duty > 0 ? 'is-marked' : '', isSel ? 'is-selected' : ''].filter(Boolean).join(' ');
+              return `
+                <article class="${cls}" data-key="${d.key}">
+                  <div class="day-card-top">
+                    <button type="button" class="day-card-date-btn" data-open-day="${d.key}" ${isReadOnlyRemote ? 'disabled' : ''} aria-label="Edit ${d.dayNum} ${d.monthShort} (${d.dayName})">
+                      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <span class="day-date-main">${d.dayNum} ${d.monthShort}</span>
+                        <span class="day-name-sub">${d.dayName}</span>
+                        ${d.isToday ? '<span class="today-badge">Today</span>' : ''}
+                      </div>
+                    </button>
+                    <div class="day-status-wrap">${getStatusChipMarkup(duty, ot)}</div>
+                  </div>
+                  <div class="day-card-bottom">
+                    <div class="shift-chips-group">
+                      <button type="button" class="shift-toggle-btn ${en.a ? 'is-on' : ''}" data-shift="a" ${isReadOnlyRemote ? 'disabled' : ''} aria-pressed="${en.a ? 'true' : 'false'}" aria-label="Shift A ${d.dayNum} ${d.monthShort}">
+                        <span class="shift-mark-icon">${en.a ? '✓' : ''}</span><span>A</span>
+                      </button>
+                      <button type="button" class="shift-toggle-btn ${en.b ? 'is-on' : ''}" data-shift="b" ${isReadOnlyRemote ? 'disabled' : ''} aria-pressed="${en.b ? 'true' : 'false'}" aria-label="Shift B ${d.dayNum} ${d.monthShort}">
+                        <span class="shift-mark-icon">${en.b ? '✓' : ''}</span><span>B</span>
+                      </button>
+                      <button type="button" class="shift-toggle-btn ${en.c ? 'is-on' : ''}" data-shift="c" ${isReadOnlyRemote ? 'disabled' : ''} aria-pressed="${en.c ? 'true' : 'false'}" aria-label="Shift C ${d.dayNum} ${d.monthShort}">
+                        <span class="shift-mark-icon">${en.c ? '✓' : ''}</span><span>C</span>
+                      </button>
+                    </div>
+                    <button type="button" class="day-note-trigger ${en.note ? 'has-note' : ''}" data-open-day="${d.key}" ${isReadOnlyRemote ? 'disabled' : ''} aria-label="Note for ${d.dayNum} ${d.monthShort}">
+                      <span class="day-note-text">${en.note ? escapeHTML(en.note) : (isReadOnlyRemote ? 'No note' : 'Add note...')}</span>
+                    </button>
+                  </div>
+                </article>
+              `;
+            }).join('')}
+          </section>
+
+          <!-- Mobile Cycle Footer Summary -->
+          <div class="cycle-footer-card">
+            <div>
+              <div class="hero-metric-label">Total (${CYCLES[state.activeCycle].label})</div>
+              <div class="mono" style="font-weight:700;" id="mobFootSalary">${formatINR(totals.salary)}</div>
+            </div>
+            <div class="mono" style="font-size:0.875rem;color:var(--muted);">
+              Duty <strong style="color:var(--ink);" id="mobFootDuty">${totals.totalDuty}</strong> &middot;
+              OT <strong style="color:var(--ink);" id="mobFootOt">${totals.totalOt}</strong>
+            </div>
+          </div>
+
+          <!-- Desktop Table View -->
+          <div class="desktop-ledger-wrap">
+            <table class="ledger">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Day</th>
+                  <th class="center">A</th>
+                  <th class="center">B</th>
+                  <th class="center">C</th>
+                  <th class="right">Duty</th>
+                  <th class="right">OT</th>
+                  <th>Note</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${totals.dates.map(d => {
+                  const en = getEntry(staff, d.key);
+                  const { duty, ot } = calcRow(en);
+                  const isWeekend = d.dayName === 'Saturday' || d.dayName === 'Sunday';
+                  const cls = [isWeekend ? 'is-weekend' : '', d.isToday ? 'is-today' : '', duty > 0 ? 'is-marked' : ''].filter(Boolean).join(' ');
+                  return `
+                    <tr class="${cls}" data-key="${d.key}">
+                      <td class="mono date-cell">
+                        <button type="button" class="btn-quiet" data-open-day="${d.key}" ${isReadOnlyRemote ? 'disabled' : ''} style="padding:4px 8px;min-height:44px;color:inherit;font-weight:600;">
+                          ${d.dayNum} ${d.monthShort}${d.isToday ? '<span class="today-badge">Today</span>' : ''}
+                        </button>
+                      </td>
+                      <td>${d.dayName}</td>
+                      <td class="center"><label class="shift-label"><input type="checkbox" class="shift-cb" data-shift="a" ${en.a ? 'checked' : ''} ${isReadOnlyRemote ? 'disabled' : ''} aria-label="Shift A ${d.dayNum} ${d.monthShort}" /></label></td>
+                      <td class="center"><label class="shift-label"><input type="checkbox" class="shift-cb" data-shift="b" ${en.b ? 'checked' : ''} ${isReadOnlyRemote ? 'disabled' : ''} aria-label="Shift B ${d.dayNum} ${d.monthShort}" /></label></td>
+                      <td class="center"><label class="shift-label"><input type="checkbox" class="shift-cb" data-shift="c" ${en.c ? 'checked' : ''} ${isReadOnlyRemote ? 'disabled' : ''} aria-label="Shift C ${d.dayNum} ${d.monthShort}" /></label></td>
+                      <td class="right mono duty-cell">${duty}</td>
+                      <td class="right mono ot-cell">${ot}</td>
+                      <td><input type="text" class="note-input" data-note="1" value="${escapeHTML(en.note || '')}" ${isReadOnlyRemote ? 'disabled' : ''} placeholder="—" /></td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="5">Total (${CYCLES[state.activeCycle].label})</td>
+                  <td class="right mono" id="footDuty">${totals.totalDuty}</td>
+                  <td class="right mono" id="footOt">${totals.totalOt}</td>
+                  <td class="mono" id="footSalary">${formatINR(totals.salary)}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        `;
 
         root.innerHTML = `
           <div class="view-stage">
@@ -3565,279 +5102,210 @@
               </div>
             ` : renderStaffAndNavBar(staff)}
 
-            <section class="hero-card" aria-label="Cycle Summary">
-              <div class="hero-top">
+            ${renderCycleNavigator(isReadOnlyRemote, false)}
+
+            ${uiView === 'calendar' ? `
+              <div class="sheet-cal-layout">
+                <div class="sheet-cal-sidebar">
+                  ${heroHtml}
+                </div>
                 <div>
-                  <div class="hero-label">Estimated Salary (${CYCLES[state.activeCycle].label} ${state.activeYear})</div>
-                  <div class="hero-amount" id="kpiSalary">${formatINR(0)}</div>
-                </div>
-                <button type="button" data-action="current-cycle" class="btn-quiet" style="min-height:44px;font-size:0.8125rem;">Current Cycle</button>
-              </div>
-              <div class="hero-metrics">
-                <div class="hero-metric">
-                  <span class="hero-metric-label">Total Duty</span>
-                  <span class="hero-metric-val" id="kpiDuty">0</span>
-                </div>
-                <div class="hero-metric">
-                  <span class="hero-metric-label">Total OT</span>
-                  <span class="hero-metric-val" id="kpiOt">0</span>
-                </div>
-                <div class="hero-metric">
-                  <span class="hero-metric-label">Active Days</span>
-                  <span class="hero-metric-val" id="kpiActive">0</span>
+                  ${viewSwitchHtml}
+                  ${shortcutsHtml}
+                  ${renderCalendarMarkup(staff, totals.dates, isReadOnlyRemote)}
                 </div>
               </div>
-            </section>
-
-            <section class="controls-card" aria-label="Cycle and rate controls">
-              <div class="controls-row" style="width:100%;">
-                <div class="cycle-select-wrap">
-                  <select id="cycleSelect" aria-label="Select cycle">
-                    ${CYCLES.map(c => `<option value="${c.index}" ${c.index === state.activeCycle ? 'selected' : ''}>${c.label} ${state.activeYear}</option>`).join('')}
-                  </select>
-                </div>
-                ${isReadOnlyRemote ? `
-                  <div class="year-select-wrap">
-                    <select id="remoteYearSelect" class="mono" aria-label="Select year">
-                      ${YEARS.map(y => `<option value="${y}" ${state.activeYear === y ? 'selected' : ''}>${y}</option>`).join('')}
-                    </select>
-                  </div>
-                ` : ''}
-              </div>
-              <div class="rates-grid" style="width:100%;">
-                <div class="rate-box">
-                  <label for="dutyRateInput">Duty ₹</label>
-                  <input id="dutyRateInput" type="number" inputmode="numeric" min="0" value="${staff.dutyRate}" ${isReadOnlyRemote ? 'disabled' : ''} />
-                </div>
-                <div class="rate-box">
-                  <label for="otRateInput">OT ₹</label>
-                  <input id="otRateInput" type="number" inputmode="numeric" min="0" value="${staff.otRate}" ${isReadOnlyRemote ? 'disabled' : ''} />
-                </div>
-              </div>
-              ${isReadOnlyRemote ? '' : `
-                <div class="bulk-actions" style="width:100%;">
-                  <button type="button" id="markShiftABtn" class="btn-primary">Mark Standard Shift A</button>
-                  <button type="button" id="copyPrevBtn">Copy Prev Cycle</button>
-                  <button type="button" id="clearCycleBtn" class="btn-quiet">Clear Cycle</button>
-                </div>
-              `}
-            </section>
-
-            <!-- Mobile-First Day Cards -->
-            <section class="day-cards-list" aria-label="Daily attendance cards">
-              ${totals.dates.map(d => {
-                const en = getEntry(staff, d.key);
-                const { duty, ot } = calcRow(en);
-                const isWeekend = d.dayName === 'Saturday' || d.dayName === 'Sunday';
-                const cls = ['day-card', isWeekend ? 'is-weekend' : '', d.isToday ? 'is-today' : '', duty > 0 ? 'is-marked' : ''].filter(Boolean).join(' ');
-                return `
-                  <article class="${cls}" data-key="${d.key}">
-                    <div class="day-card-top">
-                      <button type="button" class="day-card-date-btn" data-open-day="${d.key}" ${isReadOnlyRemote ? 'disabled' : ''} aria-label="Edit ${d.dayNum} ${d.monthShort} (${d.dayName})">
-                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                          <span class="day-date-main">${d.dayNum} ${d.monthShort}</span>
-                          <span class="day-name-sub">${d.dayName}</span>
-                          ${d.isToday ? '<span class="today-badge">Today</span>' : ''}
-                        </div>
-                      </button>
-                      <div class="day-status-wrap">${getStatusChipMarkup(duty, ot)}</div>
-                    </div>
-                    <div class="day-card-bottom">
-                      <div class="shift-chips-group">
-                        <button type="button" class="shift-toggle-btn ${en.a ? 'is-on' : ''}" data-shift="a" ${isReadOnlyRemote ? 'disabled' : ''} aria-pressed="${en.a ? 'true' : 'false'}" aria-label="Shift A ${d.dayNum} ${d.monthShort}">
-                          <span class="shift-mark-icon">${en.a ? '✓' : ''}</span><span>A</span>
-                        </button>
-                        <button type="button" class="shift-toggle-btn ${en.b ? 'is-on' : ''}" data-shift="b" ${isReadOnlyRemote ? 'disabled' : ''} aria-pressed="${en.b ? 'true' : 'false'}" aria-label="Shift B ${d.dayNum} ${d.monthShort}">
-                          <span class="shift-mark-icon">${en.b ? '✓' : ''}</span><span>B</span>
-                        </button>
-                        <button type="button" class="shift-toggle-btn ${en.c ? 'is-on' : ''}" data-shift="c" ${isReadOnlyRemote ? 'disabled' : ''} aria-pressed="${en.c ? 'true' : 'false'}" aria-label="Shift C ${d.dayNum} ${d.monthShort}">
-                          <span class="shift-mark-icon">${en.c ? '✓' : ''}</span><span>C</span>
-                        </button>
-                      </div>
-                      <button type="button" class="day-note-trigger ${en.note ? 'has-note' : ''}" data-open-day="${d.key}" ${isReadOnlyRemote ? 'disabled' : ''} aria-label="Note for ${d.dayNum} ${d.monthShort}">
-                        <span class="day-note-text">${en.note ? escapeHTML(en.note) : (isReadOnlyRemote ? 'No note' : 'Add note...')}</span>
-                      </button>
-                    </div>
-                  </article>
-                `;
-              }).join('')}
-            </section>
-
-            <!-- Mobile Cycle Footer Summary -->
-            <div class="cycle-footer-card">
-              <div>
-                <div class="hero-metric-label">Total (${CYCLES[state.activeCycle].label})</div>
-                <div class="mono" style="font-weight:700;" id="mobFootSalary">${formatINR(totals.salary)}</div>
-              </div>
-              <div class="mono" style="font-size:0.875rem;color:var(--muted);">
-                Duty <strong style="color:var(--ink);" id="mobFootDuty">${totals.totalDuty}</strong> &middot;
-                OT <strong style="color:var(--ink);" id="mobFootOt">${totals.totalOt}</strong>
-              </div>
-            </div>
-
-            <!-- Desktop Table View -->
-            <div class="desktop-ledger-wrap">
-              <table class="ledger">
-                <thead>
-                  <tr>
-                    <th>Date</th>
-                    <th>Day</th>
-                    <th class="center">A</th>
-                    <th class="center">B</th>
-                    <th class="center">C</th>
-                    <th class="right">Duty</th>
-                    <th class="right">OT</th>
-                    <th>Note</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${totals.dates.map(d => {
-                    const en = getEntry(staff, d.key);
-                    const { duty, ot } = calcRow(en);
-                    const isWeekend = d.dayName === 'Saturday' || d.dayName === 'Sunday';
-                    const cls = [isWeekend ? 'is-weekend' : '', d.isToday ? 'is-today' : '', duty > 0 ? 'is-marked' : ''].filter(Boolean).join(' ');
-                    return `
-                      <tr class="${cls}" data-key="${d.key}">
-                        <td class="mono date-cell">
-                          <button type="button" class="btn-quiet" data-open-day="${d.key}" ${isReadOnlyRemote ? 'disabled' : ''} style="padding:4px 8px;min-height:44px;color:inherit;font-weight:600;">
-                            ${d.dayNum} ${d.monthShort}${d.isToday ? '<span class="today-badge">Today</span>' : ''}
-                          </button>
-                        </td>
-                        <td>${d.dayName}</td>
-                        <td class="center"><label class="shift-label"><input type="checkbox" class="shift-cb" data-shift="a" ${en.a ? 'checked' : ''} ${isReadOnlyRemote ? 'disabled' : ''} aria-label="Shift A ${d.dayNum} ${d.monthShort}" /></label></td>
-                        <td class="center"><label class="shift-label"><input type="checkbox" class="shift-cb" data-shift="b" ${en.b ? 'checked' : ''} ${isReadOnlyRemote ? 'disabled' : ''} aria-label="Shift B ${d.dayNum} ${d.monthShort}" /></label></td>
-                        <td class="center"><label class="shift-label"><input type="checkbox" class="shift-cb" data-shift="c" ${en.c ? 'checked' : ''} ${isReadOnlyRemote ? 'disabled' : ''} aria-label="Shift C ${d.dayNum} ${d.monthShort}" /></label></td>
-                        <td class="right mono duty-cell">${duty}</td>
-                        <td class="right mono ot-cell">${ot}</td>
-                        <td><input type="text" class="note-input" data-note="1" value="${escapeHTML(en.note || '')}" ${isReadOnlyRemote ? 'disabled' : ''} placeholder="—" /></td>
-                      </tr>
-                    `;
-                  }).join('')}
-                </tbody>
-                <tfoot>
-                  <tr>
-                    <td colspan="5">Total (${CYCLES[state.activeCycle].label})</td>
-                    <td class="right mono" id="footDuty">${totals.totalDuty}</td>
-                    <td class="right mono" id="footOt">${totals.totalOt}</td>
-                    <td class="mono" id="footSalary">${formatINR(totals.salary)}</td>
-                  </tr>
-                </tfoot>
-              </table>
-            </div>
-
-            ${renderUtilityFooter()}
+            ` : `
+              ${heroHtml}
+              ${viewSwitchHtml}
+              ${shortcutsHtml}
+              ${listHtml}
+            `}
           </div>
         `;
 
-        /* Animate hero numbers smoothly (visual-only) */
+        /* Animate hero numbers smoothly & keep sticky summary bar synced */
         animateCountUp(document.getElementById('kpiSalary'), totals.salary, formatINR);
         animateCountUp(document.getElementById('kpiDuty'), totals.totalDuty);
         animateCountUp(document.getElementById('kpiOt'), totals.totalOt);
         animateCountUp(document.getElementById('kpiActive'), totals.activeDays);
+        const sSal = document.getElementById('stickySalary');
+        const sDut = document.getElementById('stickyDuty');
+        const sOt = document.getElementById('stickyOt');
+        if (sSal) sSal.textContent = formatINR(totals.salary);
+        if (sDut) sDut.textContent = String(totals.totalDuty);
+        if (sOt) sOt.textContent = String(totals.totalOt);
+        setupHeroObserver();
 
-        bindToolbarEvents();
+        bindToolbarEvents(isReadOnlyRemote);
         document.getElementById('backToOverviewBtn')?.addEventListener('click', () => {
           inspectedRemoteStaff = null;
           state.viewMode = 'overview';
           render();
         });
-        document.querySelector('[data-action="current-cycle"]')?.addEventListener('click', () => {
-          if (isReadOnlyRemote) {
-            const now = new Date();
-            const d = now.getDate();
-            let y = now.getFullYear();
-            let m = now.getMonth();
-            if (d >= 26) {
-              m = (m + 1) % 12;
-              if (m === 0) y += 1;
-            }
-            if (YEARS.includes(y)) state.activeYear = y;
-            state.activeCycle = m;
+        document.getElementById('heroRatesChip')?.addEventListener('click', () => {
+          if (!isReadOnlyRemote) openModal('rename');
+        });
+        document.querySelectorAll('[data-ui-view]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const nextView = btn.dataset.uiView === 'list' ? 'list' : 'calendar';
+            if (nextView === uiView) return;
+            uiView = nextView;
+            localStorage.setItem(UI_VIEW_KEY, uiView);
+            haptic(6);
             render();
-            return;
-          }
-          jumpToCurrentCycle();
+          });
         });
 
-        document.getElementById('cycleSelect').addEventListener('change', e => {
-          state.activeCycle = Number(e.target.value);
-          saveState();
-          haptic(8);
-          render();
+        document.getElementById('fillMissedBtn')?.addEventListener('click', () => {
+          enterSelectMode(missedDays.map(d => d.key));
         });
-        document.getElementById('remoteYearSelect')?.addEventListener('change', e => {
-          state.activeYear = Number(e.target.value);
-          haptic(8);
-          render();
+        document.getElementById('dismissMissedBtn')?.addEventListener('click', () => {
+          localStorage.setItem(UI_MISSED_DISMISS_KEY, missedSig);
+          document.getElementById('missedBanner')?.remove();
         });
+
+        document.querySelectorAll('[data-sel-shortcut]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const kind = btn.dataset.selShortcut;
+            const todayInfo = getTodayKeyAndCycle();
+            haptic(8);
+            if (kind === 'clear') {
+              selectedKeys.clear();
+            } else if (kind === 'all') {
+              totals.dates.forEach(d => selectedKeys.add(d.key));
+            } else if (kind === 'unmarked-past') {
+              totals.dates.forEach(d => {
+                if (d.key <= todayInfo.key && calcRow(getEntry(staff, d.key)).duty === 0) {
+                  selectedKeys.add(d.key);
+                }
+              });
+            } else if (kind === 'this-week') {
+              const anchor = totals.dates.find(d => d.key === todayInfo.key) || totals.dates[0];
+              if (anchor) {
+                const p = anchor.key.split('-').map(Number);
+                const dt = new Date(p[0], p[1] - 1, p[2]);
+                const start = new Date(dt);
+                start.setDate(dt.getDate() - dt.getDay());
+                const end = new Date(start);
+                end.setDate(start.getDate() + 6);
+                const fmt = x => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+                const sKey = fmt(start);
+                const eKey = fmt(end);
+                totals.dates.forEach(d => {
+                  if (d.key >= sKey && d.key <= eKey) selectedKeys.add(d.key);
+                });
+              }
+            }
+            syncSelectionUI();
+          });
+        });
+
+        const dateLookup = {};
+        totals.dates.forEach(d => { dateLookup[d.key] = d; });
+
+        /* Calendar Cell Tap, Long-Press (350ms), and Drag-to-Select */
+        const calGrid = document.getElementById('calGrid');
+        if (calGrid && !isReadOnlyRemote) {
+          let longPressTimer = null;
+          let longPressTriggered = false;
+          let pressStartX = 0;
+          let pressStartY = 0;
+          let dragSelecting = false;
+          let dragTargetVal = true;
+          let dragLastKey = null;
+          let dragMoved = false;
+
+          calGrid.addEventListener('pointerdown', e => {
+            const cell = e.target.closest('.cal-cell[data-key]');
+            if (!cell) return;
+            const key = cell.dataset.key;
+            pressStartX = e.clientX;
+            pressStartY = e.clientY;
+            longPressTriggered = false;
+
+            if (selectMode) {
+              dragSelecting = true;
+              dragMoved = false;
+              dragLastKey = key;
+              dragTargetVal = !selectedKeys.has(key);
+              toggleDaySelection(key, dragTargetVal);
+              if (e.pointerType !== 'mouse') {
+                try { calGrid.setPointerCapture(e.pointerId); } catch {}
+              }
+              return;
+            }
+
+            longPressTimer = setTimeout(() => {
+              longPressTimer = null;
+              longPressTriggered = true;
+              enterSelectMode([key]);
+            }, 350);
+          });
+
+          calGrid.addEventListener('pointermove', e => {
+            if (longPressTimer) {
+              if (Math.hypot(e.clientX - pressStartX, e.clientY - pressStartY) > 10) {
+                clearTimeout(longPressTimer);
+                longPressTimer = null;
+              }
+            }
+            if (selectMode && dragSelecting) {
+              const target = document.elementFromPoint(e.clientX, e.clientY);
+              const cell = target && target.closest('.cal-cell[data-key]');
+              if (cell && cell.dataset.key !== dragLastKey) {
+                dragMoved = true;
+                dragLastKey = cell.dataset.key;
+                toggleDaySelection(dragLastKey, dragTargetVal);
+              }
+            }
+          });
+
+          const cancelLongPress = () => {
+            if (longPressTimer) {
+              clearTimeout(longPressTimer);
+              longPressTimer = null;
+            }
+            dragSelecting = false;
+          };
+          calGrid.addEventListener('pointerup', cancelLongPress);
+          calGrid.addEventListener('pointercancel', cancelLongPress);
+
+          calGrid.addEventListener('click', e => {
+            const cell = e.target.closest('.cal-cell[data-key]');
+            if (!cell) return;
+            if (longPressTriggered) {
+              longPressTriggered = false;
+              return;
+            }
+            if (selectMode) {
+              if (e.detail === 0) {
+                toggleDaySelection(cell.dataset.key);
+              }
+              return;
+            }
+            const d = dateLookup[cell.dataset.key];
+            if (d) {
+              haptic(8);
+              openDaySheet(d);
+            }
+          });
+        }
 
         if (isReadOnlyRemote) return;
 
-        document.getElementById('dutyRateInput').addEventListener('input', e => {
-          staff.dutyRate = Math.max(0, Number(e.target.value) || 0);
-          saveState();
-          updateLiveTotals(staff);
-        });
-        document.getElementById('otRateInput').addEventListener('input', e => {
-          staff.otRate = Math.max(0, Number(e.target.value) || 0);
-          saveState();
-          updateLiveTotals(staff);
+        /* Mobile day card shift buttons & Select Mode card tap */
+        root.querySelector('.day-cards-list')?.addEventListener('click', e => {
+          if (!selectMode) return;
+          const card = e.target.closest('.day-card[data-key]');
+          if (card) {
+            toggleDaySelection(card.dataset.key);
+          }
         });
 
-        document.getElementById('markShiftABtn').addEventListener('click', () => {
-          const prevMap = {};
-          totals.dates.forEach(d => { prevMap[d.key] = Object.assign({}, getEntry(staff, d.key)); });
-          totals.dates.forEach(d => setEntry(staff, d.key, { a: true }));
-          haptic(15);
-          render();
-          showToast('Marked Shift A for cycle', () => {
-            totals.dates.forEach(d => setEntry(staff, d.key, prevMap[d.key]));
-            render();
-          });
-        });
-
-        document.getElementById('clearCycleBtn').addEventListener('click', () => {
-          openConfirmSheet({
-            title: 'Clear Cycle Shifts',
-            message: `Clear all shifts for ${staff.name} in ${CYCLES[state.activeCycle].label} ${state.activeYear}?`,
-            confirmLabel: 'Clear Cycle',
-            onConfirm: () => {
-              const prevMap = {};
-              totals.dates.forEach(d => { prevMap[d.key] = Object.assign({}, getEntry(staff, d.key)); });
-              totals.dates.forEach(d => setEntry(staff, d.key, { a: false, b: false, c: false }));
-              haptic(15);
-              render();
-              showToast('Cleared cycle shifts', () => {
-                totals.dates.forEach(d => setEntry(staff, d.key, prevMap[d.key]));
-                render();
-              });
-            }
-          });
-        });
-
-        document.getElementById('copyPrevBtn').addEventListener('click', () => {
-          const prevCycle = state.activeCycle === 0 ? 11 : state.activeCycle - 1;
-          const prevYear = state.activeCycle === 0 ? state.activeYear - 1 : state.activeYear;
-          const prevDates = getCycleDates(prevYear, prevCycle);
-          const prevMap = {};
-          totals.dates.forEach(d => { prevMap[d.key] = Object.assign({}, getEntry(staff, d.key)); });
-          totals.dates.forEach((d, idx) => {
-            if (prevDates[idx]) {
-              const pe = getEntry(staff, prevDates[idx].key);
-              setEntry(staff, d.key, { a: pe.a, b: pe.b, c: pe.c });
-            }
-          });
-          haptic(15);
-          render();
-          showToast('Copied previous cycle', () => {
-            totals.dates.forEach(d => setEntry(staff, d.key, prevMap[d.key]));
-            render();
-          });
-        });
-
-        /* Mobile day card shift buttons */
         root.querySelectorAll('.shift-toggle-btn').forEach(btn => {
           btn.addEventListener('click', () => {
+            if (selectMode) return;
             const card = btn.closest('.day-card');
             const key = card.dataset.key;
             const shift = btn.dataset.shift;
@@ -3853,10 +5321,9 @@
         });
 
         /* Open Day Entry Bottom Sheet */
-        const dateLookup = {};
-        totals.dates.forEach(d => { dateLookup[d.key] = d; });
         root.querySelectorAll('[data-open-day]').forEach(el => {
           el.addEventListener('click', () => {
+            if (selectMode) return;
             const d = dateLookup[el.dataset.openDay];
             if (d) {
               haptic(8);
@@ -3902,6 +5369,14 @@
         animateCountUp(document.getElementById('kpiDuty'), totals.totalDuty);
         animateCountUp(document.getElementById('kpiOt'), totals.totalOt);
         animateCountUp(document.getElementById('kpiActive'), totals.activeDays);
+        const sSal = document.getElementById('stickySalary');
+        const sDut = document.getElementById('stickyDuty');
+        const sOt = document.getElementById('stickyOt');
+        if (sSal) sSal.textContent = formatINR(totals.salary);
+        if (sDut) sDut.textContent = String(totals.totalDuty);
+        if (sOt) sOt.textContent = String(totals.totalOt);
+        const bd = document.getElementById('kpiBreakdown');
+        if (bd) bd.textContent = `${totals.totalDuty} duty × ${formatINR(staff.dutyRate)} + ${totals.totalOt} OT × ${formatINR(staff.otRate)}`;
         const footDuty = document.getElementById('footDuty');
         const footOt = document.getElementById('footOt');
         const footSalary = document.getElementById('footSalary');
@@ -3971,14 +5446,14 @@
         root.innerHTML = `
           <div class="view-stage">
             ${renderStaffAndNavBar(activeStaff)}
+            ${renderCycleNavigator(false, true)}
 
-            <section class="hero-card" aria-label="All Staff Payroll Summary">
+            <section class="hero-card" id="heroCard" aria-label="All Staff Payroll Summary">
               <div class="hero-top">
                 <div>
                   <div class="hero-label">Total Estimated Payroll (${CYCLES[state.activeCycle].label} ${state.activeYear})</div>
                   <div class="hero-amount" id="ovSalary">${formatINR(0)}</div>
                 </div>
-                <button type="button" data-action="current-cycle" class="btn-quiet" style="min-height:44px;font-size:0.8125rem;">Current Cycle</button>
               </div>
               <div class="hero-metrics">
                 <div class="hero-metric">
@@ -3993,14 +5468,6 @@
                   <span class="hero-metric-label">Staff Count</span>
                   <span class="hero-metric-val" id="ovCount">0</span>
                 </div>
-              </div>
-            </section>
-
-            <section class="controls-card" aria-label="Cycle selector">
-              <div class="cycle-select-wrap" style="width:100%;">
-                <select id="ovCycleSelect" aria-label="Select cycle">
-                  ${CYCLES.map(c => `<option value="${c.index}" ${c.index === state.activeCycle ? 'selected' : ''}>${c.label} ${state.activeYear}</option>`).join('')}
-                </select>
               </div>
             </section>
 
@@ -4075,8 +5542,6 @@
                 </table>
               </div>
             `}
-
-            ${renderUtilityFooter()}
           </div>
         `;
 
@@ -4085,14 +5550,7 @@
         animateCountUp(document.getElementById('ovOt'), grandOt);
         animateCountUp(document.getElementById('ovCount'), rows.length);
 
-        bindToolbarEvents();
-        document.querySelector('[data-action="current-cycle"]')?.addEventListener('click', jumpToCurrentCycle);
-        document.getElementById('ovCycleSelect')?.addEventListener('change', e => {
-          state.activeCycle = Number(e.target.value);
-          saveState();
-          haptic(8);
-          render();
-        });
+        bindToolbarEvents(false);
 
         root.querySelectorAll('.open-staff-btn').forEach(btn => {
           btn.addEventListener('click', () => {
