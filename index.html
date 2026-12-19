@@ -16,7 +16,7 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
       color-scheme: light;
@@ -34,9 +34,16 @@
       --muted: #62626B;
       --faint: #8C8C96;
 
+      /* Deliberate purple roles (Light theme uses richer/darker tones) */
+      --purple-900: #2B1670;
+      --purple-700: #4A25B8;
+      --purple-500: #5B2ED0;
+      --purple-300: #7B52E8;
+      --purple-soft: rgba(91, 46, 208, 0.14);
+
       /* Single restrained accent (focus ring offset + small icons + top glow) */
-      --accent: #6A48E5;
-      --accent-soft: rgba(106, 72, 229, 0.11);
+      --accent: var(--purple-300);
+      --accent-soft: var(--purple-soft);
       --glow: rgba(70, 80, 220, 0.10);
 
       /* Primary CTA (Light theme: black pill with white text) */
@@ -45,15 +52,15 @@
       --primary-pressed: #26262B;
 
       /* Meaning-only status colours (>=4.5:1 on light surfaces) */
-      --ok: #137A45;
-      --ok-soft: rgba(19, 122, 69, 0.13);
-      --ok-border: rgba(19, 122, 69, 0.34);
-      --ot: #8B5C00;
-      --ot-soft: rgba(139, 92, 0, 0.13);
-      --ot-border: rgba(139, 92, 0, 0.34);
-      --danger: #C92A32;
-      --danger-soft: rgba(201, 42, 50, 0.12);
-      --danger-border: rgba(201, 42, 50, 0.30);
+      --ok: #14804A;
+      --ok-soft: rgba(20, 128, 74, 0.13);
+      --ok-border: rgba(20, 128, 74, 0.34);
+      --ot: #B45309;
+      --ot-soft: rgba(180, 83, 9, 0.13);
+      --ot-border: rgba(180, 83, 9, 0.34);
+      --danger: #D6223A;
+      --danger-soft: rgba(214, 34, 58, 0.12);
+      --danger-border: rgba(214, 34, 58, 0.30);
 
       --status-ok: var(--ok);
       --status-ok-soft: var(--ok-soft);
@@ -119,8 +126,14 @@
       --muted: #9B9BA4;
       --faint: #6E6E78;
 
-      --accent: #8E6CFF;
-      --accent-soft: rgba(142, 108, 255, 0.14);
+      --purple-900: #2B1670;
+      --purple-700: #4A25B8;
+      --purple-500: #6C3FE0;
+      --purple-300: #B9A6FF;
+      --purple-soft: rgba(108, 63, 224, 0.18);
+
+      --accent: var(--purple-300);
+      --accent-soft: var(--purple-soft);
       --glow: rgba(70, 80, 220, 0.42);
 
       /* Primary CTA (Dark theme: white pill with black text) */
@@ -337,7 +350,7 @@
       transform: scale(0.97);
     }
     button:focus-visible, input:focus-visible, select:focus-visible {
-      outline: 2px solid var(--accent);
+      outline: 2px solid var(--purple-300);
       outline-offset: 2px;
     }
     @media (hover: hover) {
@@ -409,9 +422,9 @@
       font-variant-numeric: tabular-nums;
     }
     input[type="text"]:focus, input[type="number"]:focus, select:focus {
-      border-color: var(--input-focus-ring);
-      box-shadow: 0 0 0 2px var(--input-focus-ring);
-      outline: 2px solid var(--accent);
+      border-color: var(--purple-300);
+      box-shadow: 0 0 0 2px var(--purple-soft);
+      outline: 2px solid var(--purple-300);
       outline-offset: 2px;
     }
     input.is-invalid {
@@ -487,29 +500,38 @@
       flex-shrink: 0;
     }
     .staff-chip.is-active {
-      background: var(--primary-bg);
-      color: var(--primary-ink);
+      background: var(--purple-500);
+      color: #FFFFFF;
+      font-weight: 700;
       border-color: transparent;
     }
     .staff-avatar {
-      width: 24px;
-      height: 24px;
+      position: relative;
+      overflow: hidden;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
-      background: var(--surface-elevated);
-      border: 1px solid var(--rule);
-      color: var(--ink);
+      background: var(--purple-700);
+      border: 2px solid var(--purple-300);
+      color: #FFFFFF;
       font-family: var(--font-display);
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
     }
+    .staff-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
     .staff-chip.is-active .staff-avatar {
-      background: rgba(128, 128, 140, 0.18);
-      border-color: transparent;
-      color: var(--primary-ink);
+      background: rgba(18, 12, 46, 0.35);
+      border: 2px solid #B9A6FF;
+      color: #FFFFFF;
     }
     .staff-add-chip {
       scroll-snap-align: start;
@@ -533,16 +555,56 @@
       color: var(--ink);
     }
 
-    /* Flat Neutral Hero Summary Card */
+    /* Deliberate District Purple Hero Card */
     .hero-card {
       position: relative;
-      border-radius: var(--radius-lg);
-      padding: 16px;
-      margin-bottom: 12px;
-      background: var(--surface-elevated);
-      border: 1px solid var(--rule);
+      overflow: hidden;
+      border-radius: 28px;
+      padding: 18px 18px 16px;
+      margin-bottom: 10px;
+      background:
+        radial-gradient(80% 80% at 100% 0%, rgba(185, 166, 255, 0.35), transparent 64%),
+        radial-gradient(rgba(255, 255, 255, 0.065) 1px, transparent 1px),
+        linear-gradient(160deg, #2B1670 0%, #4A25B8 55%, #6C3FE0 100%);
+      background-size: 100% 100%, 16px 16px, 100% 100%;
+      border: 1px solid rgba(185, 166, 255, 0.24);
       box-shadow: var(--shadow-subtle);
-      color: var(--ink);
+      color: #FFFFFF;
+    }
+    .hero-greet-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .hero-greet {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: #FFFFFF;
+      line-height: 1.25;
+    }
+    .hero-cycle-progress-txt {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.72);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .hero-progress-track {
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .hero-progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: #B9A6FF;
+      transition: width 260ms var(--ease-out);
     }
     .hero-top {
       display: flex;
@@ -554,26 +616,51 @@
     }
     .hero-label {
       font-size: 0.75rem;
-      color: var(--muted);
+      color: rgba(255, 255, 255, 0.72);
       font-weight: 500;
       line-height: 1.25;
+    }
+    .hero-amount-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: baseline;
     }
     .hero-amount {
       font-family: var(--font-display);
       font-variant-numeric: tabular-nums;
-      font-size: clamp(1.85rem, 7vw, 2.35rem);
-      font-weight: 700;
+      font-size: clamp(1.9rem, 7vw, 2.4rem);
+      font-weight: 800;
       line-height: 1.06;
       letter-spacing: 0.01em;
-      color: var(--ink);
+      color: #FFFFFF;
       margin-top: 3px;
+      white-space: nowrap;
     }
     .hero-currency {
-      font-size: 0.62em;
-      font-weight: 600;
-      color: var(--muted);
+      font-size: 0.64em;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.70);
       margin-right: 2px;
       vertical-align: baseline;
+    }
+    .float-gain {
+      position: absolute;
+      left: 100%;
+      top: 0;
+      margin-left: 8px;
+      font-family: var(--font-display);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.9375rem;
+      font-weight: 800;
+      color: #3DDC84;
+      white-space: nowrap;
+      pointer-events: none;
+      animation: floatGainUp 700ms var(--ease-out) forwards;
+    }
+    @keyframes floatGainUp {
+      0% { opacity: 0; transform: translateY(4px); }
+      20% { opacity: 1; transform: translateY(-2px); }
+      100% { opacity: 0; transform: translateY(-24px); }
     }
     .hero-metrics {
       display: grid;
@@ -581,6 +668,9 @@
       border-top: 1px solid var(--rule);
       padding-top: 10px;
       gap: 0;
+    }
+    .hero-card .hero-metrics {
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
     }
     .hero-metric {
       display: flex;
@@ -597,6 +687,9 @@
     .hero-metrics .hero-metric + .hero-metric {
       border-left: 1px solid var(--rule);
     }
+    .hero-card .hero-metrics .hero-metric + .hero-metric {
+      border-left: 1px solid rgba(255, 255, 255, 0.16);
+    }
     .hero-metric-label {
       display: inline-flex;
       align-items: center;
@@ -606,6 +699,9 @@
       color: var(--muted);
       line-height: 1.2;
     }
+    .hero-card .hero-metric-label {
+      color: rgba(255, 255, 255, 0.72);
+    }
     .metric-dot {
       width: 6px;
       height: 6px;
@@ -613,8 +709,11 @@
       flex-shrink: 0;
       background: var(--ink);
     }
+    .hero-card .metric-dot.is-ink { background: #FFFFFF; }
     .metric-dot.is-ok { background: var(--ok); }
     .metric-dot.is-ot { background: var(--ot); }
+    .hero-card .metric-dot.is-ok { background: #3DDC84; }
+    .hero-card .metric-dot.is-ot { background: #F5C542; }
     .metric-dot.is-ink { background: var(--ink); }
     .hero-metric-val {
       font-family: var(--font-display);
@@ -625,10 +724,13 @@
       color: var(--ink);
       line-height: 1.2;
     }
+    .hero-card .hero-metric-val {
+      color: #FFFFFF;
+    }
     .hero-meta-row {
       margin-top: 10px;
       padding-top: 8px;
-      border-top: 1px solid var(--rule);
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -636,32 +738,33 @@
       gap: 4px 10px;
     }
     .hero-rates-chip {
-      min-height: 28px;
-      padding: 2px 4px 2px 0;
-      border-radius: 8px;
-      background: transparent;
+      min-height: 30px;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      background: #FFFFFF;
       border: none;
-      color: var(--muted);
+      color: #4A25B8;
       font-size: 0.75rem;
-      font-weight: 600;
+      font-weight: 700;
       font-variant-numeric: tabular-nums;
       gap: 5px;
+      white-space: nowrap;
     }
     @media (hover: hover) {
       .hero-rates-chip:hover {
-        background: transparent;
+        background: #F4F1FF;
         border-color: transparent;
-        color: var(--ink);
+        color: #2B1670;
       }
     }
     .hero-rates-chip:disabled {
-      opacity: 0.75;
+      opacity: 0.85;
       cursor: default;
     }
     .hero-breakdown {
       font-size: 0.75rem;
       line-height: 1.25;
-      color: var(--muted);
+      color: rgba(255, 255, 255, 0.72);
       font-variant-numeric: tabular-nums;
     }
 
@@ -726,8 +829,8 @@
       border: 2px solid var(--ink);
     }
     .day-card.is-selected {
-      background: var(--surface-high);
-      border: 2px solid var(--ink);
+      background: var(--purple-soft);
+      border: 2px solid var(--purple-500);
     }
     .day-card-top {
       display: flex;
@@ -1129,6 +1232,9 @@
       background: var(--surface-high);
       color: var(--ink);
     }
+    .nav-tab.is-active svg {
+      color: var(--purple-300);
+    }
     .nav-tab svg {
       width: 20px;
       height: 20px;
@@ -1330,31 +1436,67 @@
       opacity: 0.7;
     }
 
-    /* Topbar Auth / Sync Pill */
+    /* Topbar Avatar & Sync Status Button */
     .topbar-actions {
       display: flex;
       align-items: center;
       gap: 8px;
       flex-shrink: 0;
     }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
     .auth-chip-btn {
+      position: relative;
+      width: 44px;
+      min-width: 44px;
+      height: 44px;
       min-height: 44px;
-      padding: 6px 12px;
-      border-radius: var(--radius-pill);
-      background: var(--surface-high);
-      border: 1px solid var(--rule);
-      color: var(--ink);
-      font-size: 0.8125rem;
-      font-weight: 600;
+      padding: 0;
+      border-radius: 50%;
+      background: var(--purple-700);
+      border: 2px solid var(--purple-300);
+      color: #FFFFFF;
+      font-family: var(--font-display);
+      font-size: 0.875rem;
+      font-weight: 700;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      justify-content: center;
+      overflow: visible;
+    }
+    .auth-avatar-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .auth-avatar-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
     .sync-dot {
-      width: 8px;
-      height: 8px;
+      position: absolute;
+      right: -2px;
+      bottom: -2px;
+      width: 12px;
+      height: 12px;
       border-radius: 50%;
       background: var(--muted);
+      border: 2px solid var(--bg);
       flex-shrink: 0;
     }
     .auth-chip-btn.is-signed-in .sync-dot,
@@ -1366,6 +1508,9 @@
     }
     .auth-chip-btn.is-failed .sync-dot {
       background: var(--danger);
+    }
+    .auth-chip-btn.is-offline .sync-dot {
+      background: var(--muted);
     }
 
     .remote-banner {
@@ -1804,9 +1949,19 @@
     .cal-cell.is-selected,
     .cal-cell.is-today.is-selected,
     .cal-cell.is-today.is-marked.is-selected {
-      background: var(--surface-high);
-      border: 2px solid var(--ink);
+      background: var(--purple-500);
+      border: 2px solid var(--purple-300);
+      color: #FFFFFF;
       opacity: 1;
+    }
+    .cal-cell.is-selected .cal-day-num,
+    .cal-cell.is-today.is-selected .cal-day-num,
+    .cal-cell.is-today.is-marked.is-selected .cal-day-num {
+      color: #FFFFFF;
+    }
+    .cal-cell.is-selected .cal-badge-ok,
+    .cal-cell.is-selected .cal-badge-ot {
+      color: #FFFFFF;
     }
     .cal-day-num {
       font-family: var(--font-display);
@@ -1837,6 +1992,15 @@
       font-size: 0.75rem;
       font-weight: 800;
       color: var(--ok);
+      display: inline-block;
+    }
+    .cal-cell.is-pop .cal-badge-ok {
+      animation: checkPop 220ms var(--ease-out);
+    }
+    @keyframes checkPop {
+      0% { transform: scale(0.6); }
+      55% { transform: scale(1.1); }
+      100% { transform: scale(1); }
     }
     .cal-badge-ot {
       font-size: 0.75rem;
@@ -1850,7 +2014,7 @@
       width: 5px;
       height: 5px;
       border-radius: 50%;
-      background: var(--accent);
+      background: var(--purple-300);
     }
     .cal-sel-check {
       position: absolute;
@@ -1858,7 +2022,7 @@
       left: 4px;
       font-size: 0.75rem;
       font-weight: 800;
-      color: var(--ink);
+      color: #FFFFFF;
       line-height: 1;
     }
 
@@ -1980,9 +2144,9 @@
       border-color: var(--ok);
     }
     .cycle-picker-cell.is-selected {
-      background: var(--primary-bg);
-      border-color: transparent;
-      color: var(--primary-ink);
+      background: var(--surface-high);
+      border: 2px solid var(--purple-300);
+      color: var(--ink);
     }
     .cp-label {
       font-family: var(--font-display);
@@ -1991,13 +2155,431 @@
     }
     .cp-salary {
       font-size: 0.75rem;
-      font-weight: 600;
-      color: var(--muted);
+      font-weight: 700;
+      color: var(--ink);
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
     .cycle-picker-cell.is-selected .cp-salary {
-      color: var(--primary-ink);
-      opacity: 0.78;
+      color: var(--ink);
+      font-weight: 800;
+    }
+
+    /* Positive / Muted Delta Colors & No-Wrap INR */
+    .pos-amt, .toast-pos {
+      color: var(--ok);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .neg-amt {
+      color: var(--muted);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .amt-nowrap {
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Streak Chip & Insights Strip */
+    .streak-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .streak-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-elevated);
+      border: 1px solid var(--rule);
+      color: var(--ink);
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .streak-best {
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .insights-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .insights-scroller {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      overflow-x: auto;
+      scroll-snap-type: x proximity;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      flex: 1;
+      padding: 1px;
+    }
+    .insights-scroller::-webkit-scrollbar {
+      display: none;
+    }
+    .insight-card {
+      scroll-snap-align: start;
+      min-width: 128px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-md);
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+      flex-shrink: 0;
+      text-align: left;
+    }
+    .insight-head {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      color: var(--muted);
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .insight-icon {
+      color: var(--purple-300);
+      display: inline-flex;
+      align-items: center;
+    }
+    .insight-val {
+      font-family: var(--font-display);
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .insight-sub {
+      font-size: 0.6875rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .insight-spark-btn {
+      scroll-snap-align: start;
+      min-width: 120px;
+      min-height: 54px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-md);
+      padding: 8px 11px;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 4px;
+      color: var(--ink);
+    }
+    .spark-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      height: 20px;
+      width: 100%;
+    }
+    .spark-bar {
+      flex: 1;
+      min-height: 3px;
+      border-radius: 3px;
+      background: var(--surface-high);
+    }
+    .spark-bar.is-active {
+      background: var(--purple-300);
+    }
+    .insights-dismiss-btn {
+      width: 32px;
+      min-width: 32px;
+      height: 32px;
+      min-height: 32px;
+      padding: 0;
+      border-radius: 50%;
+      background: var(--surface-elevated);
+      border: 1px solid var(--rule);
+      color: var(--muted);
+      font-size: 0.8125rem;
+    }
+
+    /* Profile Sheet, Avatars & Cropper */
+    .profile-sheet-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .profile-body-pad {
+      padding: 0 18px calc(20px + var(--safe-bottom));
+    }
+    .profile-banner {
+      height: 82px;
+      background:
+        radial-gradient(80% 80% at 100% 0%, rgba(185, 166, 255, 0.35), transparent 64%),
+        linear-gradient(160deg, #2B1670 0%, #4A25B8 55%, #6C3FE0 100%);
+      position: relative;
+      flex-shrink: 0;
+    }
+    .profile-banner-close {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      min-height: 36px;
+      min-width: 36px;
+      padding: 0;
+      border-radius: 50%;
+      background: rgba(18, 18, 20, 0.38);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+    }
+    .profile-hero-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-top: -44px;
+      margin-bottom: 14px;
+      position: relative;
+      z-index: 2;
+    }
+    .profile-avatar-btn {
+      position: relative;
+      width: 88px;
+      min-width: 88px;
+      height: 88px;
+      min-height: 88px;
+      padding: 0;
+      border-radius: 50%;
+      background: var(--purple-700);
+      border: 3px solid var(--purple-300);
+      color: #FFFFFF;
+      font-family: var(--font-display);
+      font-size: 1.65rem;
+      font-weight: 800;
+      overflow: visible;
+    }
+    .profile-avatar-btn.is-sm {
+      width: 72px;
+      min-width: 72px;
+      height: 72px;
+      min-height: 72px;
+      font-size: 1.35rem;
+    }
+    .profile-avatar-circle {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .profile-avatar-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .camera-badge {
+      position: absolute;
+      right: -2px;
+      bottom: -2px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--purple-500);
+      border: 2px solid var(--surface);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-subtle);
+    }
+    .profile-name-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+    .profile-name {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.1875rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .owner-badge {
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--purple-soft);
+      border: 1px solid var(--purple-300);
+      color: var(--ink);
+      font-size: 0.6875rem;
+      font-weight: 700;
+    }
+    .profile-email {
+      font-size: 0.8125rem;
+      color: var(--muted);
+      margin-top: 2px;
+      word-break: break-all;
+    }
+    .profile-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .profile-row {
+      background: var(--surface-elevated);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .profile-row.is-stacked {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+    }
+    .profile-reminder-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .profile-row-info {
+      min-width: 0;
+      flex: 1;
+    }
+    .profile-row-title {
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .profile-row-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+    .toggle-pill {
+      position: relative;
+      width: 48px;
+      min-width: 48px;
+      height: 28px;
+      min-height: 28px;
+      padding: 3px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-high);
+      border: 1px solid var(--rule-strong);
+      justify-content: flex-start;
+    }
+    .toggle-pill.is-on {
+      background: var(--purple-500);
+      border-color: var(--purple-300);
+      justify-content: flex-end;
+    }
+    .toggle-knob {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      display: block;
+    }
+    input[type="time"] {
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      color: var(--ink);
+      background: var(--surface-high);
+      border: 1px solid var(--rule);
+      border-radius: 10px;
+      padding: 5px 8px;
+      min-height: 36px;
+    }
+    .crop-stage-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .crop-frame {
+      position: relative;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 3px solid var(--purple-300);
+      background: #0E0E10;
+      touch-action: none;
+      cursor: grab;
+      user-select: none;
+    }
+    .crop-frame:active {
+      cursor: grabbing;
+    }
+    .crop-frame canvas {
+      width: 240px;
+      height: 240px;
+      display: block;
+    }
+    .crop-zoom-row {
+      width: 100%;
+      max-width: 260px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .crop-zoom-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--purple-500);
+    }
+    .device-photo-note {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-align: center;
+      margin: 0;
+    }
+
+    /* Confetti Overlay */
+    .confetti-host {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 90;
+      overflow: hidden;
+    }
+    .confetti-piece {
+      position: absolute;
+      top: 18%;
+      left: 50%;
+      width: 8px;
+      height: 12px;
+      border-radius: 3px;
+      opacity: 0;
+      animation: confettiFall 900ms var(--ease-out) forwards;
+    }
+    @keyframes confettiFall {
+      0% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+      100% { opacity: 0; transform: translate(var(--tx, 0px), var(--ty, 180px)) rotate(var(--rot, 240deg)) scale(0.75); }
     }
 
     /* Day Sheet Prev/Next Header Controls */
@@ -2023,17 +2605,18 @@
         animation-delay: 0ms !important;
         transition-duration: 0.01ms !important;
       }
+      .confetti-host { display: none !important; }
     }
 
     @media print {
       .app-shell::before { display: none !important; }
       body { background: #ffffff !important; color: #000000 !important; }
-      .topbar, .bottom-nav, .staff-bar, .cycle-nav-row, .missed-banner, .view-switch-row, .sticky-action-bar, .sticky-summary-bar, .controls-card, .toast, .sheet-backdrop, .calendar-wrap { display: none !important; }
+      .topbar, .bottom-nav, .staff-bar, .cycle-nav-row, .streak-row, .insights-wrap, .missed-banner, .view-switch-row, .sticky-action-bar, .sticky-summary-bar, .controls-card, .toast, .sheet-backdrop, .calendar-wrap, .confetti-host { display: none !important; }
       .day-cards-list { display: none !important; }
       .desktop-ledger-wrap { display: block !important; border: 1px solid #000; background: #fff !important; }
       .hero-card { border: 1px solid #000; background: #fff !important; color: #000 !important; box-shadow: none !important; }
-      .hero-amount, .hero-label, .hero-metric-label, .hero-metric-val, .hero-breakdown { color: #000 !important; }
-      .hero-rates-chip { color: #000 !important; }
+      .hero-amount, .hero-label, .hero-metric-label, .hero-metric-val, .hero-breakdown, .hero-greet, .hero-cycle-progress-txt { color: #000 !important; }
+      .hero-rates-chip { color: #000 !important; border: 1px solid #000 !important; }
     }
   </style>
 </head>
@@ -2046,10 +2629,6 @@
           <p class="masthead-sub hindi-text">हाज़िरी और शिफ्ट रजिस्टर</p>
         </div>
         <div class="topbar-actions">
-          <button id="authHeaderBtn" class="auth-chip-btn" type="button" aria-label="Google Sign In and Cloud Sync">
-            <span class="sync-dot" aria-hidden="true"></span>
-            <span id="authHeaderLabel">Sign In</span>
-          </button>
           <button id="themeToggle" class="theme-switch" type="button" role="switch" aria-checked="true" aria-label="Toggle theme (Dark / Light)">
             <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="4"></circle>
@@ -2058,6 +2637,11 @@
             <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
             </svg>
+          </button>
+          <button id="authHeaderBtn" class="auth-chip-btn" type="button" aria-label="Open Profile and Sync">
+            <span class="auth-avatar-inner" id="authHeaderAvatar"></span>
+            <span class="sync-dot" aria-hidden="true"></span>
+            <span id="authHeaderLabel" class="sr-only">Sign In</span>
           </button>
         </div>
       </div>
@@ -2136,6 +2720,18 @@
       </div>
       <form id="modalForm" novalidate style="display:flex;flex-direction:column;flex:1;min-height:0;">
         <div class="sheet-body form-stack">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+            <button type="button" id="modalAvatarBtn" class="profile-avatar-btn is-sm" aria-label="Change staff photo">
+              <span class="profile-avatar-circle" id="modalAvatarCircle">?</span>
+              <span class="camera-badge" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                  <circle cx="12" cy="13" r="4"></circle>
+                </svg>
+              </span>
+            </button>
+            <p class="device-photo-note">Photo is saved on this device only</p>
+          </div>
           <div class="field">
             <label for="modalName">Name</label>
             <input id="modalName" type="text" required placeholder="Enter staff name" autocomplete="name" />
@@ -2306,6 +2902,7 @@
       <div class="sheet-body form-stack">
         <button type="button" id="markShiftABtn" class="btn-primary">Mark Standard Shift A</button>
         <button type="button" id="copyPrevBtn">Copy Prev Cycle</button>
+        <button type="button" id="shareCycleSummaryBtn">Share cycle summary</button>
         <button type="button" id="clearCycleBtn" class="btn-danger">Clear Cycle</button>
       </div>
     </div>
@@ -2360,6 +2957,132 @@
     </div>
   </div>
 
+  <!-- Profile Bottom Sheet -->
+  <div id="profileSheetBackdrop" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="profileSheetName">
+    <div class="sheet" id="profileUserSheet">
+      <div class="profile-sheet-scroll">
+        <div class="profile-banner">
+          <div class="sheet-drag-zone" data-drag-close="profileSheetBackdrop" style="padding-top:10px;"><span class="sheet-handle" style="background:rgba(255,255,255,0.4);"></span></div>
+          <button id="profileSheetCloseX" type="button" class="profile-banner-close" aria-label="Close Profile">✕</button>
+        </div>
+        <div class="profile-body-pad">
+          <div class="profile-hero-wrap">
+            <button type="button" id="profileAvatarBtn" class="profile-avatar-btn" aria-label="Change profile photo">
+              <span class="profile-avatar-circle" id="profileAvatarCircle">?</span>
+              <span class="camera-badge" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                  <circle cx="12" cy="13" r="4"></circle>
+                </svg>
+              </span>
+            </button>
+            <div class="profile-name-row">
+              <h3 id="profileSheetName" class="profile-name">Guest</h3>
+              <span id="profileOwnerBadge" class="owner-badge" style="display:none;">Owner</span>
+            </div>
+            <div id="profileSheetEmail" class="profile-email">Not signed in</div>
+            <p class="device-photo-note" style="margin-top:4px;">Photo is saved on this device only</p>
+          </div>
+
+          <div class="profile-rows">
+            <div id="profileSignInWrap" style="display:none;">
+              <button type="button" id="profileSignInBtn" class="btn-primary" style="width:100%;">Sign In with Google</button>
+            </div>
+            <div class="profile-row" id="profileSyncRow">
+              <div class="profile-row-info">
+                <div class="profile-row-title">Cloud Sync</div>
+                <div class="profile-row-sub" id="profileSyncSub">Local only</div>
+              </div>
+              <button type="button" id="profileSyncRetryBtn" style="min-height:36px;padding:6px 12px;font-size:0.75rem;display:none;">Retry</button>
+            </div>
+            <div class="profile-row is-stacked">
+              <div class="profile-row-info">
+                <div class="profile-row-title">Daily reminder</div>
+                <div class="profile-row-sub">Daily phone calendar alert</div>
+              </div>
+              <div class="profile-reminder-actions">
+                <input type="time" id="profileReminderTime" value="20:00" aria-label="Daily reminder time" />
+                <button type="button" id="profileReminderIcsBtn" style="min-height:36px;padding:6px 12px;font-size:0.75rem;">Add to calendar</button>
+              </div>
+            </div>
+            <div class="profile-row">
+              <div class="profile-row-info">
+                <div class="profile-row-title">Celebrations &amp; insights</div>
+                <div class="profile-row-sub">Streaks, milestones &amp; cycle pace</div>
+              </div>
+              <button type="button" id="profileFunToggle" class="toggle-pill is-on" role="switch" aria-checked="true" aria-label="Celebrations and insights">
+                <span class="toggle-knob"></span>
+              </button>
+            </div>
+            <div class="profile-row">
+              <div class="profile-row-info">
+                <div class="profile-row-title">Theme</div>
+                <div class="profile-row-sub" id="profileThemeSub">Dark</div>
+              </div>
+              <button type="button" id="profileThemeBtn" style="min-height:36px;padding:6px 12px;font-size:0.75rem;">Switch</button>
+            </div>
+            <button type="button" id="profileBackupBtn" class="profile-row" style="width:100%;border-radius:var(--radius-md);justify-content:space-between;text-align:left;">
+              <span class="profile-row-info">
+                <span class="profile-row-title" style="display:block;">Backup &amp; Export</span>
+                <span class="profile-row-sub" style="display:block;">CSV, Google Sheets &amp; reset options</span>
+              </span>
+              <span aria-hidden="true" style="color:var(--muted);font-size:1.1rem;">&rsaquo;</span>
+            </button>
+            <button type="button" id="profileSignOutBtn" class="btn-danger" style="width:100%;display:none;">Sign Out</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Photo Action Bottom Sheet -->
+  <div id="photoActionBackdrop" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="photoActionTitle">
+    <div class="sheet" id="photoActionSheet">
+      <div class="sheet-drag-zone" data-drag-close="photoActionBackdrop"><span class="sheet-handle"></span></div>
+      <div class="sheet-header">
+        <h3 id="photoActionTitle" class="sheet-title">Profile Photo</h3>
+        <button id="photoActionCloseX" type="button" class="btn-quiet" aria-label="Close">✕</button>
+      </div>
+      <div class="sheet-body form-stack">
+        <button type="button" id="photoTakeBtn" class="btn-primary">Take photo</button>
+        <button type="button" id="photoGalleryBtn">Choose from gallery</button>
+        <button type="button" id="photoUseGoogleBtn" style="display:none;">Use Google photo</button>
+        <button type="button" id="photoRemoveBtn" class="btn-danger" style="display:none;">Remove photo</button>
+        <p class="device-photo-note">Photo is saved on this device only</p>
+        <input type="file" id="photoCameraInput" accept="image/*" capture="user" hidden />
+        <input type="file" id="photoGalleryInput" accept="image/*" hidden />
+      </div>
+    </div>
+  </div>
+
+  <!-- Adjust Photo Cropper Bottom Sheet -->
+  <div id="photoCropBackdrop" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="photoCropTitle">
+    <div class="sheet" id="photoCropSheet">
+      <div class="sheet-drag-zone" data-drag-close="photoCropBackdrop"><span class="sheet-handle"></span></div>
+      <div class="sheet-header">
+        <h3 id="photoCropTitle" class="sheet-title">Adjust photo</h3>
+        <button id="photoCropCloseX" type="button" class="btn-quiet" aria-label="Close">✕</button>
+      </div>
+      <div class="sheet-body crop-stage-wrap">
+        <div class="crop-frame" id="cropFrame">
+          <canvas id="cropPreviewCanvas" width="240" height="240"></canvas>
+        </div>
+        <div class="crop-zoom-row">
+          <span>1×</span>
+          <input type="range" id="cropZoomSlider" min="1" max="3.5" step="0.02" value="1" aria-label="Zoom photo" />
+          <span>3.5×</span>
+        </div>
+        <p class="device-photo-note">Drag to move · Pinch or slide to zoom · Photo is saved on this device only</p>
+      </div>
+      <div class="sheet-footer">
+        <button type="button" id="photoCropCancelBtn">Cancel</button>
+        <button type="button" id="photoCropSaveBtn" class="btn-primary">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="confettiHost" class="confetti-host" aria-hidden="true"></div>
+
   <div id="toast" class="toast" role="status" aria-live="polite">
     <span id="toastMsg"></span>
     <button id="toastUndoBtn" type="button" class="toast-undo" style="display:none;">Undo</button>
@@ -2395,6 +3118,12 @@
       const OWNER_UID_KEY = 'hajri_ledger_owner_uid';
       const LOCAL_TS_KEY = 'hajri_ledger_local_ts';
       const THEME_KEY = 'hajri_ledger_theme';
+      const UI_VIEW_KEY = 'hajri_ui_view';
+      const UI_MISSED_DISMISS_KEY = 'hajri_ui_missed_dismissed';
+      const UI_FUN_KEY = 'hajri_ui_fun';
+      const UI_MILESTONES_KEY = 'hajri_ui_milestones';
+      const UI_INSIGHTS_DISMISS_KEY = 'hajri_ui_insights_dismissed';
+      const UI_REMINDER_TIME_KEY = 'hajri_ui_reminder_time';
       const ADMIN_EMAIL = 'sa8518430@gmail.com';
       const YEARS = Array.from({ length: 15 }, (_, i) => 2026 + i);
       const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -2571,17 +3300,101 @@
         }
       }
 
+      let uiSyncState = (typeof navigator !== 'undefined' && navigator.onLine === false) ? 'offline' : 'idle';
+      let uiLastSyncAt = 0;
+
+      function formatShortTime(ts) {
+        if (!ts) return '';
+        try {
+          return new Date(ts).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true }).toLowerCase();
+        } catch {
+          return '';
+        }
+      }
+
+      /* Safe local-only UI storage (hajri_ui_*) */
+      function uiStoreGet(key, fallback = null) {
+        try {
+          const val = localStorage.getItem(key);
+          return val === null ? fallback : val;
+        } catch {
+          return fallback;
+        }
+      }
+      function uiStoreSet(key, val) {
+        try {
+          localStorage.setItem(key, String(val));
+          return true;
+        } catch (err) {
+          if (err && (err.name === 'QuotaExceededError' || err.code === 22 || err.code === 1014)) {
+            showToast('Device storage is full — photo or setting could not be saved');
+          }
+          return false;
+        }
+      }
+      function uiStoreRemove(key) {
+        try {
+          localStorage.removeItem(key);
+          return true;
+        } catch {
+          return false;
+        }
+      }
+
+      function getAccountPhotoKey() {
+        return `hajri_ui_photo_acct_${authUser?.uid || 'guest'}`;
+      }
+      function getStaffPhotoKey(staffId) {
+        return `hajri_ui_photo_staff_${sanitizeStaffId(staffId)}`;
+      }
+      function getAccountPhotoSrc() {
+        const stored = uiStoreGet(getAccountPhotoKey(), '');
+        if (stored === '__removed__') return null;
+        if (stored && stored.startsWith('data:image/')) return stored;
+        return authUser?.photoURL || null;
+      }
+      function getStaffPhotoSrc(staff) {
+        if (!staff || !staff.id) return null;
+        const stored = uiStoreGet(getStaffPhotoKey(staff.id), '');
+        if (stored && stored.startsWith('data:image/')) return stored;
+        return null;
+      }
+      function renderAvatarMarkup(src, initials) {
+        const safeInit = escapeHTML(initials || '?');
+        if (src) {
+          return `<img src="${escapeHTML(src)}" alt="" referrerpolicy="no-referrer" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='inline';" /><span style="display:none;">${safeInit}</span>`;
+        }
+        return `<span>${safeInit}</span>`;
+      }
+
       function syncAuthUI() {
         const headerBtn = document.getElementById('authHeaderBtn');
         const headerLabel = document.getElementById('authHeaderLabel');
+        const headerAvatar = document.getElementById('authHeaderAvatar');
         const toolsEmail = document.getElementById('toolsAccountEmail');
         const toolsSignIn = document.getElementById('toolsSignInBtn');
         const toolsSyncNow = document.getElementById('toolsSyncNowBtn');
         const toolsSignOut = document.getElementById('toolsSignOutBtn');
+        const activeStaff = getActiveStaff();
+        const displayName = authUser?.displayName || activeStaff?.name || authUser?.email || 'Guest';
+        const initials = getInitials(displayName);
+        const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
 
         if (headerBtn && headerLabel) {
-          headerBtn.classList.remove('is-signed-in', 'is-admin');
-          if (authUser && authUser.emailVerified) {
+          headerBtn.classList.remove('is-signed-in', 'is-admin', 'is-syncing', 'is-failed', 'is-offline');
+          if (headerAvatar) {
+            headerAvatar.innerHTML = renderAvatarMarkup(getAccountPhotoSrc(), initials);
+          }
+          if (offline) {
+            headerBtn.classList.add('is-offline');
+            headerLabel.textContent = 'Offline';
+          } else if (uiSyncState === 'syncing') {
+            headerBtn.classList.add('is-syncing');
+            headerLabel.textContent = 'Syncing';
+          } else if (uiSyncState === 'failed') {
+            headerBtn.classList.add('is-failed');
+            headerLabel.textContent = 'Sync failed';
+          } else if (authUser && authUser.emailVerified) {
             if (isCurrentUserAdmin()) {
               headerBtn.classList.add('is-admin');
               headerLabel.textContent = 'Owner';
@@ -2590,6 +3403,7 @@
               headerLabel.textContent = 'Synced';
             }
           } else {
+            headerBtn.classList.add('is-offline');
             headerLabel.textContent = 'Sign In';
           }
         }
@@ -2610,6 +3424,18 @@
           }
         }
         syncGSheetLinkUI();
+        if (typeof syncProfileSheetUI === 'function') syncProfileSheetUI();
+      }
+
+      if (typeof window !== 'undefined') {
+        window.addEventListener('online', () => {
+          uiSyncState = isAuthenticatedUser() ? 'synced' : 'idle';
+          syncAuthUI();
+        });
+        window.addEventListener('offline', () => {
+          uiSyncState = 'offline';
+          syncAuthUI();
+        });
       }
 
       async function testConnection() {
@@ -2654,9 +3480,11 @@
       async function logOutGoogle() {
         if (!fbAuth) return;
         try {
-          ['confirmSheetBackdrop', 'daySheetBackdrop', 'profileModal', 'toolsSheetBackdrop'].forEach(closeSheet);
+          ['confirmSheetBackdrop', 'daySheetBackdrop', 'profileModal', 'toolsSheetBackdrop', 'profileSheetBackdrop', 'photoActionBackdrop', 'photoCropBackdrop'].forEach(closeSheet);
           cachedAccessToken = null;
           inspectedRemoteStaff = null;
+          uiSyncState = 'idle';
+          uiLastSyncAt = 0;
           unsubscribeAdminOverview();
           await signOut(fbAuth);
           showToast('Signed out');
@@ -2718,10 +3546,21 @@
 
       async function syncAllLocalStaffToCloud(showNotice) {
         if (!fbDb || !authUser || !authUser.emailVerified) return;
-        for (const staff of state.staff) {
-          await syncSingleStaffToCloud(staff);
+        uiSyncState = (typeof navigator !== 'undefined' && navigator.onLine === false) ? 'offline' : 'syncing';
+        syncAuthUI();
+        try {
+          for (const staff of state.staff) {
+            await syncSingleStaffToCloud(staff);
+          }
+          uiSyncState = 'synced';
+          uiLastSyncAt = Date.now();
+          syncAuthUI();
+          if (showNotice) showToast('Cloud sync complete');
+        } catch (err) {
+          uiSyncState = (typeof navigator !== 'undefined' && navigator.onLine === false) ? 'offline' : 'failed';
+          syncAuthUI();
+          throw err;
         }
-        if (showNotice) showToast('Cloud sync complete');
       }
 
       function scheduleCloudSync() {
@@ -2891,10 +3730,14 @@
             render();
 
             if (user && user.emailVerified) {
+              uiSyncState = (typeof navigator !== 'undefined' && navigator.onLine === false) ? 'offline' : 'syncing';
+              syncAuthUI();
               try {
                 await loadOwnCloudSheets(user);
+                uiSyncState = 'synced';
+                uiLastSyncAt = Date.now();
               } catch {
-                // handled by handleFirestoreError
+                uiSyncState = (typeof navigator !== 'undefined' && navigator.onLine === false) ? 'offline' : 'failed';
               } finally {
                 cloudSyncReady = true;
               }
@@ -2950,11 +3793,20 @@
       }
 
       let currentUndoFn = null;
-      function showToast(msg, undoFn) {
+      let activeUndoCancelled = false;
+      function showToast(msg, undoFn, positiveDeltaText) {
         const el = document.getElementById('toast');
         const msgEl = document.getElementById('toastMsg');
         const undoBtn = document.getElementById('toastUndoBtn');
-        msgEl.textContent = msg;
+        msgEl.textContent = '';
+        msgEl.appendChild(document.createTextNode(msg));
+        if (positiveDeltaText) {
+          const span = document.createElement('span');
+          span.className = 'toast-pos';
+          span.textContent = ` · ${positiveDeltaText}`;
+          msgEl.appendChild(span);
+        }
+        activeUndoCancelled = false;
         currentUndoFn = typeof undoFn === 'function' ? undoFn : null;
         undoBtn.style.display = currentUndoFn ? 'inline-flex' : 'none';
         el.classList.add('show');
@@ -2969,6 +3821,7 @@
         if (typeof currentUndoFn === 'function') {
           const fn = currentUndoFn;
           currentUndoFn = null;
+          activeUndoCancelled = true;
           document.getElementById('toast').classList.remove('show');
           haptic(12);
           fn();
@@ -2988,6 +3841,7 @@
         const toggle = document.getElementById('themeToggle');
         if (toggle) toggle.setAttribute('aria-checked', isDark ? 'true' : 'false');
         localStorage.setItem(THEME_KEY, theme);
+        if (typeof syncProfileSheetUI === 'function') syncProfileSheetUI();
       }
       applyTheme(localStorage.getItem(THEME_KEY) || 'dark');
 
@@ -3079,6 +3933,8 @@
 
       /* Visual-only count-up animation for summary numbers */
       const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const heroPrevCache = new Map();
+
       function setFormattedCountValue(el, text) {
         if ((el.id === 'kpiSalary' || el.id === 'ovSalary') && typeof text === 'string' && text.startsWith('₹')) {
           el.innerHTML = `<span class="hero-currency">₹</span>${escapeHTML(text.slice(1))}`;
@@ -3086,10 +3942,12 @@
           el.textContent = text;
         }
       }
-      function animateCountUp(el, targetVal, formatter) {
+      function animateCountUp(el, targetVal, formatter, prevOverride) {
         if (!el) return;
         const target = Number(targetVal) || 0;
-        const prev = typeof el.dataset.animVal !== 'undefined' ? Number(el.dataset.animVal) : 0;
+        const prev = typeof prevOverride === 'number'
+          ? prevOverride
+          : (typeof el.dataset.animVal !== 'undefined' ? Number(el.dataset.animVal) : target);
         el.dataset.animVal = String(target);
         if (prefersReducedMotion || prev === target) {
           setFormattedCountValue(el, formatter ? formatter(target) : String(target));
@@ -3113,18 +3971,34 @@
         el._raf = requestAnimationFrame(step);
       }
 
-      /* UI-only State (Calendar/List switch, Select Mode, History Back Stack) */
-      const UI_VIEW_KEY = 'hajri_ui_view';
-      const UI_MISSED_DISMISS_KEY = 'hajri_ui_missed_dismissed';
-      let uiView = localStorage.getItem(UI_VIEW_KEY) === 'list' ? 'list' : 'calendar';
+      /* UI-only State (Calendar/List switch, Select Mode, History Back Stack, Engagement) */
+      let uiView = uiStoreGet(UI_VIEW_KEY, 'calendar') === 'list' ? 'list' : 'calendar';
       let selectMode = false;
       const selectedKeys = new Set();
       let activeCycleDates = [];
       let heroObserver = null;
       let pickerYear = state.activeYear;
-      const sheetOrder = ['confirmSheetBackdrop', 'customShiftsBackdrop', 'daySheetBackdrop', 'cycleActionsBackdrop', 'cyclePickerBackdrop', 'profileModal', 'toolsSheetBackdrop'];
+      const sheetOrder = ['photoCropBackdrop', 'photoActionBackdrop', 'confirmSheetBackdrop', 'customShiftsBackdrop', 'daySheetBackdrop', 'cycleActionsBackdrop', 'cyclePickerBackdrop', 'profileModal', 'toolsSheetBackdrop', 'profileSheetBackdrop'];
       let openSheetStack = [];
       let popstateSuppressCount = 0;
+
+      function isFunEnabled() {
+        return uiStoreGet(UI_FUN_KEY, '1') !== '0';
+      }
+      function getEarnedMilestones() {
+        try {
+          const raw = uiStoreGet(UI_MILESTONES_KEY, '{}');
+          const parsed = JSON.parse(raw);
+          return parsed && typeof parsed === 'object' ? parsed : {};
+        } catch {
+          return {};
+        }
+      }
+      function saveEarnedMilestones(obj) {
+        try {
+          uiStoreSet(UI_MILESTONES_KEY, JSON.stringify(obj));
+        } catch {}
+      }
 
       function getTodayKeyAndCycle() {
         const now = new Date();
@@ -3372,6 +4246,11 @@
       setupSheetBehavior('cycleActionsBackdrop');
       setupSheetBehavior('customShiftsBackdrop');
       setupSheetBehavior('confirmSheetBackdrop');
+      setupSheetBehavior('profileSheetBackdrop');
+      setupSheetBehavior('photoActionBackdrop');
+      setupSheetBehavior('photoCropBackdrop', () => {
+        if (typeof cleanupCropSource === 'function') cleanupCropSource();
+      });
 
       function getTopmostOpenSheet() {
         for (let i = openSheetStack.length - 1; i >= 0; i--) {
@@ -3393,6 +4272,9 @@
           if (topSheet === 'daySheetBackdrop' && typeof flushDaySheetNote === 'function') {
             flushDaySheetNote();
           }
+          if (topSheet === 'photoCropBackdrop' && typeof cleanupCropSource === 'function') {
+            cleanupCropSource();
+          }
           closeSheet(topSheet, true);
           return;
         }
@@ -3409,6 +4291,9 @@
           if (topSheet) {
             if (topSheet === 'daySheetBackdrop' && typeof flushDaySheetNote === 'function') {
               flushDaySheetNote();
+            }
+            if (topSheet === 'photoCropBackdrop' && typeof cleanupCropSource === 'function') {
+              cleanupCropSource();
             }
             closeSheet(topSheet);
             return;
@@ -3661,19 +4546,46 @@
         });
       }
 
+      let pendingStaffPhoto = undefined;
+      function syncModalAvatarUI(name, overrideSrc) {
+        const circle = document.getElementById('modalAvatarCircle');
+        if (!circle) return;
+        const staff = getActiveStaff();
+        let src = overrideSrc;
+        if (src === undefined) {
+          if (pendingStaffPhoto === null) src = null;
+          else if (typeof pendingStaffPhoto === 'string') src = pendingStaffPhoto;
+          else src = modalMode === 'rename' && staff ? getStaffPhotoSrc(staff) : null;
+        }
+        circle.innerHTML = renderAvatarMarkup(src, getInitials(name || (modalMode === 'rename' && staff ? staff.name : '') || '?'));
+      }
+
       function openModal(mode) {
         modalMode = mode;
+        pendingStaffPhoto = undefined;
         clearModalValidation();
         const staff = getActiveStaff();
         document.getElementById('modalTitle').textContent = mode === 'rename' ? 'Rename / Edit Rates' : 'Add Staff Profile';
-        document.getElementById('modalName').value = mode === 'rename' && staff ? staff.name : '';
+        const initName = mode === 'rename' && staff ? staff.name : '';
+        document.getElementById('modalName').value = initName;
         document.getElementById('modalDutyRate').value = mode === 'rename' && staff ? staff.dutyRate : 690;
         document.getElementById('modalOtRate').value = mode === 'rename' && staff ? staff.otRate : 690;
         document.getElementById('modalDeleteZone').style.display = mode === 'rename' && staff ? 'block' : 'none';
+        syncModalAvatarUI(initName, mode === 'rename' && staff ? getStaffPhotoSrc(staff) : null);
         openSheet('profileModal');
         setTimeout(() => document.getElementById('modalName').focus(), 160);
       }
 
+      document.getElementById('modalName').addEventListener('input', e => {
+        syncModalAvatarUI(e.target.value);
+      });
+      document.getElementById('modalAvatarBtn').addEventListener('click', () => {
+        const staff = getActiveStaff();
+        openPhotoActionSheet({
+          kind: 'staff',
+          staffId: modalMode === 'rename' && staff ? staff.id : null
+        });
+      });
       document.getElementById('modalCancel').addEventListener('click', () => closeSheet('profileModal'));
       document.getElementById('modalCloseX').addEventListener('click', () => closeSheet('profileModal'));
 
@@ -3760,11 +4672,16 @@
           state.staff.push({ id, name, dutyRate, otRate, records: {} });
           state.activeStaffId = id;
           state.viewMode = 'sheet';
+          if (typeof pendingStaffPhoto === 'string') {
+            uiStoreSet(getStaffPhotoKey(id), pendingStaffPhoto);
+          }
+          pendingStaffPhoto = undefined;
           closeSheet('profileModal');
           saveState();
           haptic(12);
           render();
           showToast('Added ' + name, () => {
+            uiStoreRemove(getStaffPhotoKey(id));
             state.staff = state.staff.filter(s => s.id !== id);
             state.activeStaffId = prevActiveId;
             saveState();
@@ -3777,6 +4694,12 @@
             staff.name = name;
             staff.dutyRate = dutyRate;
             staff.otRate = otRate;
+            if (pendingStaffPhoto === null) {
+              uiStoreRemove(getStaffPhotoKey(staff.id));
+            } else if (typeof pendingStaffPhoto === 'string') {
+              uiStoreSet(getStaffPhotoKey(staff.id), pendingStaffPhoto);
+            }
+            pendingStaffPhoto = undefined;
             closeSheet('profileModal');
             saveState();
             haptic(12);
@@ -3873,11 +4796,13 @@
 
       function applyDayPatchWithUndo(staff, key, patch, label) {
         const prev = Object.assign({}, getEntry(staff, key));
+        const prevTotals = calcCycleTotals(staff, state.activeYear, state.activeCycle);
         setEntry(staff, key, patch);
         haptic(10);
         syncDaySheetUI();
         syncRowAndTotals(staff, key);
-        showToast(label || 'Updated day', () => {
+        const nextTotals = calcCycleTotals(staff, state.activeYear, state.activeCycle);
+        handlePostMutationFeedback(staff, prevTotals, nextTotals, label || 'Updated day', () => {
           setEntry(staff, key, prev);
           syncDaySheetUI();
           syncRowAndTotals(staff, key);
@@ -4458,6 +5383,7 @@
           return;
         }
         const keys = Array.from(selectedKeys);
+        const prevTotals = calcCycleTotals(staff, state.activeYear, state.activeCycle);
         const prevMap = {};
         keys.forEach(k => { prevMap[k] = Object.assign({}, getEntry(staff, k)); });
         keys.forEach(k => setEntry(staff, k, patch));
@@ -4465,7 +5391,11 @@
         haptic(15);
         exitSelectMode(true);
         render();
-        showToast(`Updated ${count} day${count === 1 ? '' : 's'}`, () => {
+        const nextTotals = calcCycleTotals(staff, state.activeYear, state.activeCycle);
+        const label = nextTotals.salary > prevTotals.salary
+          ? `${count} day${count === 1 ? '' : 's'} marked`
+          : `Updated ${count} day${count === 1 ? '' : 's'}`;
+        handlePostMutationFeedback(staff, prevTotals, nextTotals, label, () => {
           keys.forEach(k => setEntry(staff, k, prevMap[k]));
           render();
         });
@@ -4551,6 +5481,7 @@
           return;
         }
 
+        const prevTotals = calcCycleTotals(staff, todayInfo.year, todayInfo.cycle);
         setEntry(staff, todayInfo.key, { a: true, b: false, c: false });
         haptic(14);
         if (!inCurrent) {
@@ -4558,7 +5489,8 @@
         } else {
           syncRowAndTotals(staff, todayInfo.key);
         }
-        showToast('Marked Today (1 Duty)', () => {
+        const nextTotals = calcCycleTotals(staff, state.activeYear, state.activeCycle);
+        handlePostMutationFeedback(staff, prevTotals, nextTotals, 'Marked Today (1 Duty)', () => {
           setEntry(staff, todayInfo.key, prev);
           if (document.querySelector(`.cal-cell[data-key="${todayInfo.key}"]`)) {
             syncRowAndTotals(staff, todayInfo.key);
@@ -4574,13 +5506,15 @@
         const staff = getActiveStaff();
         if (!staff) return;
         closeSheet('cycleActionsBackdrop');
+        const prevTotals = calcCycleTotals(staff, state.activeYear, state.activeCycle);
         const dates = getCycleDates(state.activeYear, state.activeCycle);
         const prevMap = {};
         dates.forEach(d => { prevMap[d.key] = Object.assign({}, getEntry(staff, d.key)); });
         dates.forEach(d => setEntry(staff, d.key, { a: true }));
         haptic(15);
         render();
-        showToast('Marked Shift A for cycle', () => {
+        const nextTotals = calcCycleTotals(staff, state.activeYear, state.activeCycle);
+        handlePostMutationFeedback(staff, prevTotals, nextTotals, 'Marked Shift A for cycle', () => {
           dates.forEach(d => setEntry(staff, d.key, prevMap[d.key]));
           render();
         });
@@ -4589,6 +5523,7 @@
         const staff = getActiveStaff();
         if (!staff) return;
         closeSheet('cycleActionsBackdrop');
+        const prevTotals = calcCycleTotals(staff, state.activeYear, state.activeCycle);
         const dates = getCycleDates(state.activeYear, state.activeCycle);
         const prevCycle = state.activeCycle === 0 ? 11 : state.activeCycle - 1;
         const prevYear = state.activeCycle === 0 ? state.activeYear - 1 : state.activeYear;
@@ -4603,10 +5538,14 @@
         });
         haptic(15);
         render();
-        showToast('Copied previous cycle', () => {
+        const nextTotals = calcCycleTotals(staff, state.activeYear, state.activeCycle);
+        handlePostMutationFeedback(staff, prevTotals, nextTotals, 'Copied previous cycle', () => {
           dates.forEach(d => setEntry(staff, d.key, prevMap[d.key]));
           render();
         });
+      });
+      document.getElementById('shareCycleSummaryBtn').addEventListener('click', () => {
+        shareCycleSummary();
       });
       document.getElementById('clearCycleBtn').addEventListener('click', () => {
         const staff = getActiveStaff();
@@ -4657,14 +5596,425 @@
         });
       }
 
+      /* Profile Sheet, Reminder .ics & Local Photo Cropper */
+      function syncProfileSheetUI() {
+        const avatarEl = document.getElementById('profileAvatarCircle');
+        const nameEl = document.getElementById('profileSheetName');
+        const ownerBadge = document.getElementById('profileOwnerBadge');
+        const emailEl = document.getElementById('profileSheetEmail');
+        const signInWrap = document.getElementById('profileSignInWrap');
+        const signOutBtn = document.getElementById('profileSignOutBtn');
+        const syncSub = document.getElementById('profileSyncSub');
+        const retryBtn = document.getElementById('profileSyncRetryBtn');
+        const reminderInp = document.getElementById('profileReminderTime');
+        const funToggle = document.getElementById('profileFunToggle');
+        const themeSub = document.getElementById('profileThemeSub');
+
+        const activeStaff = getActiveStaff();
+        const signedIn = !!(authUser && authUser.emailVerified);
+        const displayName = authUser?.displayName || activeStaff?.name || 'Guest';
+        const initials = getInitials(displayName);
+        if (avatarEl) avatarEl.innerHTML = renderAvatarMarkup(getAccountPhotoSrc(), initials);
+        if (nameEl) nameEl.textContent = displayName;
+        if (ownerBadge) ownerBadge.style.display = isCurrentUserAdmin() ? 'inline-flex' : 'none';
+        if (emailEl) {
+          emailEl.textContent = signedIn ? (authUser.email || '') : 'Not signed in · Saved on this device';
+        }
+        if (signInWrap) signInWrap.style.display = signedIn ? 'none' : 'block';
+        if (signOutBtn) signOutBtn.style.display = signedIn ? '' : 'none';
+
+        const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+        if (syncSub && retryBtn) {
+          retryBtn.style.display = 'none';
+          if (offline || uiSyncState === 'offline') {
+            syncSub.textContent = 'Offline · Changes saved locally';
+          } else if (uiSyncState === 'syncing') {
+            syncSub.textContent = 'Syncing…';
+          } else if (uiSyncState === 'failed') {
+            syncSub.textContent = 'Sync failed · Tap Retry';
+            retryBtn.style.display = '';
+          } else if (signedIn) {
+            const t = formatShortTime(uiLastSyncAt);
+            syncSub.textContent = t ? `Synced · ${t}` : 'Synced';
+          } else {
+            syncSub.textContent = 'Local only · Sign in to sync';
+          }
+        }
+        if (reminderInp) {
+          reminderInp.value = uiStoreGet(UI_REMINDER_TIME_KEY, '20:00') || '20:00';
+        }
+        if (funToggle) {
+          const on = isFunEnabled();
+          funToggle.classList.toggle('is-on', on);
+          funToggle.setAttribute('aria-checked', on ? 'true' : 'false');
+        }
+        if (themeSub) {
+          themeSub.textContent = document.documentElement.classList.contains('dark') ? 'Dark' : 'Light';
+        }
+      }
+
+      function downloadDailyReminderIcs(timeStr) {
+        const match = /^(\d{2}):(\d{2})$/.exec(String(timeStr || '20:00'));
+        const hh = match ? Number(match[1]) : 20;
+        const mm = match ? Number(match[2]) : 0;
+        const now = new Date();
+        const start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm, 0);
+        if (start <= now) start.setDate(start.getDate() + 1);
+        const pad = n => String(n).padStart(2, '0');
+        const dtStart = `${start.getFullYear()}${pad(start.getMonth() + 1)}${pad(start.getDate())}T${pad(hh)}${pad(mm)}00`;
+        const dtStamp = `${now.getUTCFullYear()}${pad(now.getUTCMonth() + 1)}${pad(now.getUTCDate())}T${pad(now.getUTCHours())}${pad(now.getUTCMinutes())}${pad(now.getUTCSeconds())}Z`;
+        const uid = `hajri-daily-reminder-${Date.now()}@hajriregister.local`;
+        const ics = [
+          'BEGIN:VCALENDAR',
+          'VERSION:2.0',
+          'PRODID:-//Hajri Register//Daily Attendance Reminder//EN',
+          'CALSCALE:GREGORIAN',
+          'BEGIN:VEVENT',
+          `UID:${uid}`,
+          `DTSTAMP:${dtStamp}`,
+          `DTSTART:${dtStart}`,
+          'DURATION:PT5M',
+          'RRULE:FREQ=DAILY',
+          "SUMMARY:Mark today's attendance",
+          'DESCRIPTION:Open Hajri Register to mark your shift attendance.',
+          'BEGIN:VALARM',
+          'ACTION:DISPLAY',
+          "DESCRIPTION:Mark today's attendance",
+          'TRIGGER:PT0M',
+          'END:VALARM',
+          'END:VEVENT',
+          'END:VCALENDAR'
+        ].join('\r\n');
+        const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'hajri-daily-reminder.ics';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        haptic(12);
+        showToast('Daily reminder calendar file saved');
+      }
+
+      document.getElementById('profileSheetCloseX').addEventListener('click', () => closeSheet('profileSheetBackdrop'));
+      document.getElementById('profileSignInBtn').addEventListener('click', () => {
+        closeSheet('profileSheetBackdrop');
+        signInWithGoogle();
+      });
+      document.getElementById('profileSyncRetryBtn').addEventListener('click', () => {
+        haptic(8);
+        syncAllLocalStaffToCloud(true).catch(() => showToast('Sync failed'));
+      });
+      document.getElementById('profileReminderTime').addEventListener('change', e => {
+        const val = /^\d{2}:\d{2}$/.test(e.target.value) ? e.target.value : '20:00';
+        uiStoreSet(UI_REMINDER_TIME_KEY, val);
+      });
+      document.getElementById('profileReminderIcsBtn').addEventListener('click', () => {
+        const inp = document.getElementById('profileReminderTime');
+        const val = inp && /^\d{2}:\d{2}$/.test(inp.value) ? inp.value : '20:00';
+        uiStoreSet(UI_REMINDER_TIME_KEY, val);
+        downloadDailyReminderIcs(val);
+      });
+      document.getElementById('profileFunToggle').addEventListener('click', () => {
+        const next = isFunEnabled() ? '0' : '1';
+        uiStoreSet(UI_FUN_KEY, next);
+        haptic(8);
+        syncProfileSheetUI();
+        render();
+        showToast(next === '1' ? 'Celebrations & insights on' : 'Celebrations & insights off');
+      });
+      document.getElementById('profileThemeBtn').addEventListener('click', () => {
+        const isDark = document.documentElement.classList.contains('dark');
+        haptic(8);
+        applyTheme(isDark ? 'light' : 'dark');
+      });
+      document.getElementById('profileBackupBtn').addEventListener('click', () => {
+        haptic(8);
+        closeSheet('profileSheetBackdrop');
+        syncAuthUI();
+        openSheet('toolsSheetBackdrop');
+      });
+      document.getElementById('profileSignOutBtn').addEventListener('click', () => {
+        closeSheet('profileSheetBackdrop');
+        logOutGoogle();
+      });
+      document.getElementById('profileAvatarBtn').addEventListener('click', () => {
+        openPhotoActionSheet({ kind: 'account' });
+      });
+
+      /* Device-only Photo Action Sheet & Circular Cropper */
+      let photoTarget = { kind: 'account' };
+      const cropState = {
+        img: null,
+        w: 0,
+        h: 0,
+        baseScale: 1,
+        zoom: 1,
+        offX: 0,
+        offY: 0,
+        cleanup: null
+      };
+
+      function openPhotoActionSheet(target) {
+        photoTarget = target || { kind: 'account' };
+        const useGoogleBtn = document.getElementById('photoUseGoogleBtn');
+        const removeBtn = document.getElementById('photoRemoveBtn');
+        let hasCurrentPhoto = false;
+        let showGoogleBtn = false;
+
+        if (photoTarget.kind === 'account') {
+          hasCurrentPhoto = !!getAccountPhotoSrc();
+          const stored = uiStoreGet(getAccountPhotoKey(), '');
+          showGoogleBtn = !!(authUser && authUser.photoURL && (stored === '__removed__' || (stored && stored.startsWith('data:image/'))));
+        } else {
+          if (pendingStaffPhoto === null) {
+            hasCurrentPhoto = false;
+          } else if (typeof pendingStaffPhoto === 'string') {
+            hasCurrentPhoto = true;
+          } else if (photoTarget.staffId) {
+            hasCurrentPhoto = !!getStaffPhotoSrc({ id: photoTarget.staffId });
+          }
+        }
+        if (useGoogleBtn) useGoogleBtn.style.display = showGoogleBtn ? '' : 'none';
+        if (removeBtn) removeBtn.style.display = hasCurrentPhoto ? '' : 'none';
+        haptic(6);
+        openSheet('photoActionBackdrop');
+      }
+
+      function clampCropOffsets() {
+        const size = 240;
+        const s = cropState.baseScale * cropState.zoom;
+        const maxX = Math.max(0, (cropState.w * s - size) / 2);
+        const maxY = Math.max(0, (cropState.h * s - size) / 2);
+        cropState.offX = Math.max(-maxX, Math.min(maxX, cropState.offX));
+        cropState.offY = Math.max(-maxY, Math.min(maxY, cropState.offY));
+      }
+
+      function drawCropPreview() {
+        const canvas = document.getElementById('cropPreviewCanvas');
+        if (!canvas || !cropState.img) return;
+        const ctx = canvas.getContext('2d');
+        const size = canvas.width;
+        clampCropOffsets();
+        ctx.clearRect(0, 0, size, size);
+        const s = cropState.baseScale * cropState.zoom;
+        const dw = cropState.w * s;
+        const dh = cropState.h * s;
+        const dx = (size - dw) / 2 + cropState.offX;
+        const dy = (size - dh) / 2 + cropState.offY;
+        ctx.drawImage(cropState.img, dx, dy, dw, dh);
+      }
+
+      function cleanupCropSource() {
+        if (typeof cropState.cleanup === 'function') {
+          try { cropState.cleanup(); } catch {}
+        }
+        cropState.cleanup = null;
+        cropState.img = null;
+      }
+
+      function openPhotoCropper(img, w, h, cleanup) {
+        cleanupCropSource();
+        cropState.img = img;
+        cropState.w = w;
+        cropState.h = h;
+        cropState.baseScale = Math.max(240 / Math.max(1, w), 240 / Math.max(1, h));
+        cropState.zoom = 1;
+        cropState.offX = 0;
+        cropState.offY = 0;
+        cropState.cleanup = cleanup || null;
+        const slider = document.getElementById('cropZoomSlider');
+        if (slider) slider.value = '1';
+        drawCropPreview();
+        openSheet('photoCropBackdrop');
+      }
+
+      async function handlePhotoFileChosen(file) {
+        if (!file) return;
+        if (file.size > 15 * 1024 * 1024) {
+          showToast('Please choose an image under 15 MB');
+          return;
+        }
+        if (file.type && !file.type.startsWith('image/')) {
+          showToast('Please choose an image file');
+          return;
+        }
+        closeSheet('photoActionBackdrop');
+        try {
+          if (typeof createImageBitmap === 'function') {
+            const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+            openPhotoCropper(bmp, bmp.width, bmp.height, () => {
+              if (typeof bmp.close === 'function') bmp.close();
+            });
+            return;
+          }
+        } catch {}
+
+        const objUrl = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          openPhotoCropper(img, img.naturalWidth || img.width, img.naturalHeight || img.height, () => {
+            URL.revokeObjectURL(objUrl);
+          });
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(objUrl);
+          showToast('Could not read that image');
+        };
+        img.src = objUrl;
+      }
+
+      document.getElementById('photoActionCloseX').addEventListener('click', () => closeSheet('photoActionBackdrop'));
+      document.getElementById('photoTakeBtn').addEventListener('click', () => {
+        const inp = document.getElementById('photoCameraInput');
+        if (inp) { inp.value = ''; inp.click(); }
+      });
+      document.getElementById('photoGalleryBtn').addEventListener('click', () => {
+        const inp = document.getElementById('photoGalleryInput');
+        if (inp) { inp.value = ''; inp.click(); }
+      });
+      ['photoCameraInput', 'photoGalleryInput'].forEach(id => {
+        document.getElementById(id).addEventListener('change', e => {
+          const f = e.target.files && e.target.files[0];
+          e.target.value = '';
+          if (f) handlePhotoFileChosen(f);
+        });
+      });
+      document.getElementById('photoUseGoogleBtn').addEventListener('click', () => {
+        uiStoreRemove(getAccountPhotoKey());
+        closeSheet('photoActionBackdrop');
+        syncAuthUI();
+        render();
+        showToast('Using Google photo');
+      });
+      document.getElementById('photoRemoveBtn').addEventListener('click', () => {
+        if (photoTarget.kind === 'account') {
+          if (authUser && authUser.photoURL) {
+            uiStoreSet(getAccountPhotoKey(), '__removed__');
+          } else {
+            uiStoreRemove(getAccountPhotoKey());
+          }
+          closeSheet('photoActionBackdrop');
+          syncAuthUI();
+          render();
+          showToast('Photo removed');
+        } else {
+          pendingStaffPhoto = null;
+          syncModalAvatarUI(document.getElementById('modalName').value, null);
+          closeSheet('photoActionBackdrop');
+          showToast('Photo removed');
+        }
+      });
+
+      document.getElementById('cropZoomSlider').addEventListener('input', e => {
+        cropState.zoom = Math.max(1, Math.min(3.5, Number(e.target.value) || 1));
+        drawCropPreview();
+      });
+
+      (function setupCropGestures() {
+        const frame = document.getElementById('cropFrame');
+        if (!frame) return;
+        const pointers = new Map();
+        let lastCenter = null;
+        let lastPinchDist = 0;
+
+        frame.addEventListener('pointerdown', e => {
+          if (!cropState.img) return;
+          frame.setPointerCapture(e.pointerId);
+          pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          if (pointers.size === 1) {
+            lastCenter = { x: e.clientX, y: e.clientY };
+          } else if (pointers.size === 2) {
+            const pts = Array.from(pointers.values());
+            lastPinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+            lastCenter = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+          }
+        });
+        frame.addEventListener('pointermove', e => {
+          if (!pointers.has(e.pointerId) || !cropState.img) return;
+          pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          if (pointers.size === 1 && lastCenter) {
+            cropState.offX += e.clientX - lastCenter.x;
+            cropState.offY += e.clientY - lastCenter.y;
+            lastCenter = { x: e.clientX, y: e.clientY };
+            drawCropPreview();
+          } else if (pointers.size >= 2) {
+            const pts = Array.from(pointers.values());
+            const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+            const center = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+            if (lastPinchDist > 0) {
+              cropState.zoom = Math.max(1, Math.min(3.5, cropState.zoom * (dist / lastPinchDist)));
+              const slider = document.getElementById('cropZoomSlider');
+              if (slider) slider.value = String(cropState.zoom.toFixed(2));
+            }
+            if (lastCenter) {
+              cropState.offX += center.x - lastCenter.x;
+              cropState.offY += center.y - lastCenter.y;
+            }
+            lastPinchDist = dist;
+            lastCenter = center;
+            drawCropPreview();
+          }
+        });
+        const releasePointer = e => {
+          pointers.delete(e.pointerId);
+          if (pointers.size === 1) {
+            const pt = Array.from(pointers.values())[0];
+            lastCenter = { x: pt.x, y: pt.y };
+            lastPinchDist = 0;
+          } else if (pointers.size === 0) {
+            lastCenter = null;
+            lastPinchDist = 0;
+          }
+        };
+        frame.addEventListener('pointerup', releasePointer);
+        frame.addEventListener('pointercancel', releasePointer);
+      })();
+
+      function cancelPhotoCrop() {
+        closeSheet('photoCropBackdrop');
+        cleanupCropSource();
+      }
+      document.getElementById('photoCropCloseX').addEventListener('click', cancelPhotoCrop);
+      document.getElementById('photoCropCancelBtn').addEventListener('click', cancelPhotoCrop);
+      document.getElementById('photoCropSaveBtn').addEventListener('click', () => {
+        if (!cropState.img) return;
+        const out = document.createElement('canvas');
+        out.width = 256;
+        out.height = 256;
+        const ctx = out.getContext('2d');
+        const ratio = 256 / 240;
+        const s = cropState.baseScale * cropState.zoom * ratio;
+        const dw = cropState.w * s;
+        const dh = cropState.h * s;
+        const dx = (256 - dw) / 2 + cropState.offX * ratio;
+        const dy = (256 - dh) / 2 + cropState.offY * ratio;
+        ctx.drawImage(cropState.img, dx, dy, dw, dh);
+        const dataUrl = out.toDataURL('image/jpeg', 0.85);
+        cancelPhotoCrop();
+
+        if (photoTarget.kind === 'account') {
+          if (uiStoreSet(getAccountPhotoKey(), dataUrl)) {
+            haptic(12);
+            syncAuthUI();
+            render();
+            showToast('Profile photo updated');
+          }
+        } else {
+          pendingStaffPhoto = dataUrl;
+          syncModalAvatarUI(document.getElementById('modalName').value, dataUrl);
+          haptic(12);
+          showToast('Photo ready — tap Save');
+        }
+      });
+
       /* Auth Topbar & Tools Sheet Wiring */
       document.getElementById('authHeaderBtn').addEventListener('click', () => {
         haptic(8);
-        if (authUser && authUser.emailVerified) {
-          openSheet('toolsSheetBackdrop');
-        } else {
-          signInWithGoogle();
-        }
+        syncProfileSheetUI();
+        openSheet('profileSheetBackdrop');
       });
       document.getElementById('toolsSignInBtn').addEventListener('click', () => {
         closeSheet('toolsSheetBackdrop');
@@ -4719,7 +6069,7 @@
             <div class="staff-scroller">
               ${state.staff.map(s => `
                 <button type="button" class="staff-chip ${staff && s.id === staff.id ? 'is-active' : ''}" data-staff-chip="${s.id}" aria-pressed="${staff && s.id === staff.id ? 'true' : 'false'}">
-                  <span class="staff-avatar" aria-hidden="true">${escapeHTML(getInitials(s.name))}</span>
+                  <span class="staff-avatar" aria-hidden="true">${renderAvatarMarkup(getStaffPhotoSrc(s), getInitials(s.name))}</span>
                   <span>${escapeHTML(s.name)}</span>
                 </button>
               `).join('')}
@@ -4814,14 +6164,523 @@
           const desc = sameMonth
             ? `${missed[0].dayNum}, ${missed[1].dayNum} ${missed[1].monthShort}`
             : missed.map(d => `${d.dayNum} ${d.monthShort}`).join(', ');
-          return `${count} missed (${desc}) · Fill`;
+          return `${count} not marked (${desc}) · Fill`;
         }
         const first = missed[0];
         const last = missed[missed.length - 1];
         const range = first.monthShort === last.monthShort
           ? `${first.dayNum}–${last.dayNum} ${last.monthShort}`
           : `${first.dayNum} ${first.monthShort}–${last.dayNum} ${last.monthShort}`;
-        return `${count} missed (${range}) · Fill`;
+        return `${count} not marked (${range}) · Fill`;
+      }
+
+      /* Ethical Engagement, Milestones & Share Card Helpers */
+      function stepDateKey(dateKey, deltaDays) {
+        const parts = String(dateKey || '').split('-').map(Number);
+        if (parts.length !== 3) return dateKey;
+        const dt = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2] + deltaDays));
+        return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
+      }
+
+      function getTimeGreeting(name, hourOverride) {
+        const h = typeof hourOverride === 'number' ? hourOverride : new Date().getHours();
+        const salutation = h < 12 ? 'Good morning' : (h < 17 ? 'Good afternoon' : 'Good evening');
+        const first = String(name || '').trim().split(/\s+/)[0] || '';
+        return first ? `${salutation}, ${first}` : salutation;
+      }
+
+      function getCycleProgressMeta(year, cycleIndex, dates) {
+        const total = dates.length || 30;
+        const todayInfo = getTodayKeyAndCycle();
+        if (year === todayInfo.year && cycleIndex === todayInfo.cycle) {
+          const idx = dates.findIndex(d => d.key === todayInfo.key);
+          const dayNum = idx >= 0 ? idx + 1 : 1;
+          const left = Math.max(0, total - dayNum);
+          const leftTxt = left === 0 ? 'Last day' : (left === 1 ? '1 day left' : `${left} days left`);
+          return {
+            text: `Day ${dayNum} of ${total} · ${leftTxt}`,
+            pct: Math.max(3, Math.min(100, Math.round((dayNum / total) * 100)))
+          };
+        }
+        const lastKey = dates[dates.length - 1]?.key || '';
+        if (lastKey && lastKey < todayInfo.key) {
+          return { text: `Cycle complete · ${total} days`, pct: 100 };
+        }
+        return { text: `Upcoming · ${total} days`, pct: 0 };
+      }
+
+      function calcStreakInfo(staff, todayKeyOverride) {
+        if (!staff || !staff.records) return { current: 0, best: 0 };
+        const markedSet = new Set();
+        Object.keys(staff.records).forEach(k => {
+          if (calcRow(getEntry(staff, k)).duty > 0) markedSet.add(k);
+        });
+        if (markedSet.size === 0) return { current: 0, best: 0 };
+
+        const todayKey = todayKeyOverride || getTodayKeyAndCycle().key;
+        const startKey = markedSet.has(todayKey) ? todayKey : stepDateKey(todayKey, -1);
+        let current = 0;
+        let cursor = startKey;
+        while (markedSet.has(cursor) && current < 4000) {
+          current += 1;
+          cursor = stepDateKey(cursor, -1);
+        }
+
+        const sortedKeys = Array.from(markedSet).sort();
+        let best = 0;
+        let run = 0;
+        let prev = null;
+        sortedKeys.forEach(k => {
+          if (!prev) {
+            run = 1;
+          } else {
+            const pParts = prev.split('-').map(Number);
+            const kParts = k.split('-').map(Number);
+            const diffDays = Math.round((Date.UTC(kParts[0], kParts[1] - 1, kParts[2]) - Date.UTC(pParts[0], pParts[1] - 1, pParts[2])) / 86400000);
+            run = diffDays === 1 ? run + 1 : 1;
+          }
+          if (run > best) best = run;
+          prev = k;
+        });
+
+        return { current, best: Math.max(current, best) };
+      }
+
+      function calcInsightsData(staff, year, cycleIndex, totals) {
+        const prevCycle = cycleIndex === 0 ? 11 : cycleIndex - 1;
+        const prevYear = cycleIndex === 0 ? year - 1 : year;
+        const prevTotals = calcCycleTotals(staff, prevYear, prevCycle);
+        const hasPrev = prevTotals.salary > 0 || prevTotals.activeDays > 0;
+        const prevDiff = totals.salary - prevTotals.salary;
+        const avgPerDuty = totals.totalDuty > 0 ? Math.round(totals.salary / totals.totalDuty) : 0;
+
+        let bestCycle = null;
+        const spark = [];
+        for (let offset = 11; offset >= 0; offset--) {
+          let c = cycleIndex - offset;
+          let y = year;
+          while (c < 0) {
+            c += 12;
+            y -= 1;
+          }
+          const ct = offset === 0 ? totals : calcCycleTotals(staff, y, c);
+          if (ct.salary > 0 && (!bestCycle || ct.salary > bestCycle.salary)) {
+            bestCycle = { year: y, cycle: c, salary: ct.salary, label: CYCLES[c].label };
+          }
+          if (offset < 6) {
+            spark.push({
+              year: y,
+              cycle: c,
+              label: CYCLES[c].label,
+              salary: ct.salary,
+              isCurrent: offset === 0
+            });
+          }
+        }
+        const maxSpark = Math.max(1, ...spark.map(s => s.salary));
+        return { hasPrev, prevDiff, avgPerDuty, bestCycle, spark, maxSpark };
+      }
+
+      function renderStreakMarkup(streak) {
+        if (!streak) return '';
+        const text = streak.current > 0
+          ? `🔥 ${streak.current} day${streak.current === 1 ? '' : 's'} in a row`
+          : 'Start your streak today';
+        const bestText = streak.best > 0
+          ? `<span class="streak-best">Best: ${streak.best} day${streak.best === 1 ? '' : 's'}</span>`
+          : '';
+        return `
+          <div class="streak-row" id="streakRow">
+            <span class="streak-chip">${text}</span>
+            ${bestText}
+          </div>
+        `;
+      }
+
+      function renderInsightsMarkup(insights, totals) {
+        if (!insights || uiStoreGet(UI_INSIGHTS_DISMISS_KEY, '') === '1') return '';
+        const diffHtml = !insights.hasPrev
+          ? `<span class="neg-amt">No prior cycle</span>`
+          : insights.prevDiff > 0
+            ? `<span class="insight-val pos-amt">+${formatINR(insights.prevDiff)}</span>`
+            : insights.prevDiff < 0
+              ? `<span class="insight-val neg-amt">-${formatINR(Math.abs(insights.prevDiff))}</span>`
+              : `<span class="insight-val neg-amt">Same as last</span>`;
+        return `
+          <div class="insights-wrap" id="insightsWrap" role="region" aria-label="Cycle insights">
+            <div class="insights-scroller">
+              <div class="insight-card">
+                <div class="insight-head">
+                  <span class="insight-icon" aria-hidden="true">↗</span>
+                  <span>vs last cycle</span>
+                </div>
+                ${diffHtml}
+              </div>
+              <div class="insight-card">
+                <div class="insight-head">
+                  <span class="insight-icon" aria-hidden="true">₹</span>
+                  <span>Avg per duty</span>
+                </div>
+                <div class="insight-val amt-nowrap">${formatINR(insights.avgPerDuty)}</div>
+                <div class="insight-sub">${totals.totalDuty} duty</div>
+              </div>
+              <div class="insight-card">
+                <div class="insight-head">
+                  <span class="insight-icon" aria-hidden="true">★</span>
+                  <span>Best cycle</span>
+                </div>
+                <div class="insight-val amt-nowrap">${insights.bestCycle ? formatINR(insights.bestCycle.salary) : '—'}</div>
+                <div class="insight-sub">${insights.bestCycle ? `${escapeHTML(insights.bestCycle.label)} ${insights.bestCycle.year}` : 'No history yet'}</div>
+              </div>
+              <button type="button" class="insight-spark-btn" id="insightSparkBtn" aria-label="View 6 cycle salary trend and pick cycle">
+                <div class="insight-head">
+                  <span class="insight-icon" aria-hidden="true">▥</span>
+                  <span>Last 6 cycles</span>
+                </div>
+                <div class="spark-bars" aria-hidden="true">
+                  ${insights.spark.map(b => {
+                    const h = b.salary > 0 ? Math.max(4, Math.round((b.salary / insights.maxSpark) * 20)) : 3;
+                    return `<span class="spark-bar ${b.isCurrent ? 'is-active' : ''}" style="height:${h}px;"></span>`;
+                  }).join('')}
+                </div>
+              </button>
+            </div>
+            <button type="button" id="dismissInsightsBtn" class="insights-dismiss-btn" aria-label="Hide insights">✕</button>
+          </div>
+        `;
+      }
+
+      function bindInsightInteractions(rootEl) {
+        if (!rootEl) return;
+        rootEl.querySelector('#insightSparkBtn')?.addEventListener('click', () => {
+          haptic(6);
+          openCyclePickerSheet();
+        });
+        rootEl.querySelector('#dismissInsightsBtn')?.addEventListener('click', () => {
+          uiStoreSet(UI_INSIGHTS_DISMISS_KEY, '1');
+          rootEl.querySelector('#insightsWrap')?.remove();
+        });
+      }
+
+      function launchConfetti() {
+        if (prefersReducedMotion || !isFunEnabled()) return;
+        const host = document.getElementById('confettiHost');
+        if (!host) return;
+        host.innerHTML = '';
+        const colors = ['#B9A6FF', '#6C3FE0', '#FFFFFF', '#3DDC84', '#F5C542'];
+        for (let i = 0; i < 24; i++) {
+          const piece = document.createElement('span');
+          piece.className = 'confetti-piece';
+          const angle = (-155 + (i / 23) * 130) * (Math.PI / 180);
+          const dist = 70 + (i % 5) * 32;
+          const tx = Math.round(Math.cos(angle) * dist);
+          const ty = Math.round(Math.sin(angle) * dist + 140 + (i % 4) * 28);
+          const rot = (i % 2 === 0 ? 1 : -1) * (120 + i * 19);
+          piece.style.background = colors[i % colors.length];
+          piece.style.left = `${44 + ((i * 7) % 13)}%`;
+          piece.style.setProperty('--tx', `${tx}px`);
+          piece.style.setProperty('--ty', `${ty}px`);
+          piece.style.setProperty('--rot', `${rot}deg`);
+          host.appendChild(piece);
+        }
+        clearTimeout(launchConfetti._t);
+        launchConfetti._t = setTimeout(() => {
+          host.innerHTML = '';
+        }, 950);
+      }
+
+      function spawnFloatingGain(delta) {
+        if (!(delta > 0) || prefersReducedMotion || !isFunEnabled()) return;
+        const wrap = document.getElementById('heroAmountWrap');
+        if (!wrap) return;
+        wrap.querySelectorAll('.float-gain').forEach(el => el.remove());
+        const tag = document.createElement('span');
+        tag.className = 'float-gain';
+        tag.setAttribute('aria-hidden', 'true');
+        tag.textContent = `+${formatINR(delta)}`;
+        wrap.appendChild(tag);
+        setTimeout(() => tag.remove(), 750);
+      }
+
+      function evaluateAndCelebrateMilestones(staff, prevTotals, nextTotals) {
+        if (!isFunEnabled() || !staff || !prevTotals || !nextTotals) return;
+        const earned = getEarnedMilestones();
+        const scope = `${sanitizeStaffId(staff.id)}_${state.activeYear}_${state.activeCycle}`;
+        if (!earned[scope] || typeof earned[scope] !== 'object') earned[scope] = {};
+        const hit = earned[scope];
+
+        const newlyReached = [];
+        const prevTier = Math.floor((Number(prevTotals.salary) || 0) / 5000);
+        const nextTier = Math.floor((Number(nextTotals.salary) || 0) / 5000);
+        for (let t = prevTier + 1; t <= nextTier; t++) {
+          if (t >= 1) {
+            const key = `sal_${t * 5000}`;
+            if (!hit[key]) {
+              hit[key] = true;
+              newlyReached.push(`Milestone: ${formatINR(t * 5000)} reached!`);
+            }
+          }
+        }
+        [10, 20, 25].forEach(d => {
+          if (nextTotals.totalDuty >= d && prevTotals.totalDuty < d) {
+            const key = `duty_${d}`;
+            if (!hit[key]) {
+              hit[key] = true;
+              newlyReached.push(`Milestone: ${d} duty days!`);
+            }
+          }
+        });
+        const cycleLen = nextTotals.dates ? nextTotals.dates.length : 0;
+        if (cycleLen > 0 && nextTotals.activeDays === cycleLen && prevTotals.activeDays < cycleLen) {
+          if (!hit.cycle_full) {
+            hit.cycle_full = true;
+            newlyReached.push('Full cycle marked!');
+          }
+        }
+
+        if (!newlyReached.length) return;
+        saveEarnedMilestones(earned);
+        launchConfetti();
+        haptic(18);
+        const msg = newlyReached[newlyReached.length - 1];
+        clearTimeout(evaluateAndCelebrateMilestones._t);
+        evaluateAndCelebrateMilestones._t = setTimeout(() => {
+          if (!activeUndoCancelled) {
+            showToast(msg);
+          }
+        }, 1250);
+      }
+
+      function handlePostMutationFeedback(staff, prevTotals, nextTotals, baseLabel, undoFn) {
+        const delta = (nextTotals && prevTotals) ? (nextTotals.salary - prevTotals.salary) : 0;
+        const deltaText = delta > 0 ? `+${formatINR(delta)}` : null;
+        if (delta > 0) {
+          spawnFloatingGain(delta);
+        }
+        showToast(baseLabel, undoFn, deltaText);
+        if (delta > 0 || (nextTotals && prevTotals && nextTotals.activeDays > prevTotals.activeDays)) {
+          evaluateAndCelebrateMilestones(staff, prevTotals, nextTotals);
+        }
+      }
+
+      function drawRoundedRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      function loadImageForCanvas(src) {
+        return new Promise(resolve => {
+          if (!src) { resolve(null); return; }
+          const img = new Image();
+          if (!src.startsWith('data:')) img.crossOrigin = 'anonymous';
+          img.onload = () => resolve(img);
+          img.onerror = () => resolve(null);
+          img.src = src;
+        });
+      }
+
+      async function shareCycleSummary() {
+        const staff = inspectedRemoteStaff || getActiveStaff();
+        if (!staff) {
+          showToast('No attendance sheet to share');
+          return;
+        }
+        closeSheet('cycleActionsBackdrop');
+        haptic(10);
+
+        const totals = calcCycleTotals(staff, state.activeYear, state.activeCycle);
+        const rangeLabel = getCycleRangeLabel(state.activeYear, state.activeCycle);
+        const canvas = document.createElement('canvas');
+        canvas.width = 1080;
+        canvas.height = 1350;
+        const ctx = canvas.getContext('2d');
+
+        /* Charcoal Canvas Background + Subtle Purple Wash */
+        ctx.fillStyle = '#121214';
+        ctx.fillRect(0, 0, 1080, 1350);
+        const topGlow = ctx.createRadialGradient(540, 80, 20, 540, 80, 680);
+        topGlow.addColorStop(0, 'rgba(108, 63, 224, 0.24)');
+        topGlow.addColorStop(1, 'rgba(108, 63, 224, 0)');
+        ctx.fillStyle = topGlow;
+        ctx.fillRect(0, 0, 1080, 800);
+
+        /* Header */
+        ctx.fillStyle = '#B9A6FF';
+        ctx.font = '700 28px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText('HAJRI REGISTER', 76, 104);
+        ctx.fillStyle = 'rgba(255,255,255,0.62)';
+        ctx.font = '500 26px "Noto Sans Devanagari", sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText('हाज़िरी रजिस्टर', 1004, 104);
+        ctx.textAlign = 'left';
+
+        /* Purple Hero Block */
+        drawRoundedRect(ctx, 72, 160, 936, 560, 44);
+        const heroGrad = ctx.createLinearGradient(72, 160, 1008, 720);
+        heroGrad.addColorStop(0, '#2B1670');
+        heroGrad.addColorStop(0.55, '#4A25B8');
+        heroGrad.addColorStop(1, '#6C3FE0');
+        ctx.fillStyle = heroGrad;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(185, 166, 255, 0.28)';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        /* Avatar Circle */
+        const photoSrc = (!inspectedRemoteStaff && getStaffPhotoSrc(staff)) || getAccountPhotoSrc();
+        const avatarImg = await loadImageForCanvas(photoSrc);
+        const ax = 120;
+        const ay = 208;
+        const ar = 54;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(ax + ar, ay + ar, ar, 0, Math.PI * 2);
+        ctx.closePath();
+        ctx.clip();
+        if (avatarImg) {
+          const s = Math.max((ar * 2) / avatarImg.width, (ar * 2) / avatarImg.height);
+          const dw = avatarImg.width * s;
+          const dh = avatarImg.height * s;
+          ctx.drawImage(avatarImg, ax + ar - dw / 2, ay + ar - dh / 2, dw, dh);
+        } else {
+          ctx.fillStyle = '#2B1670';
+          ctx.fillRect(ax, ay, ar * 2, ar * 2);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = '800 40px "Plus Jakarta Sans", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(getInitials(staff.name), ax + ar, ay + ar + 2);
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'alphabetic';
+        }
+        ctx.restore();
+        ctx.beginPath();
+        ctx.arc(ax + ar, ay + ar, ar, 0, Math.PI * 2);
+        ctx.strokeStyle = '#B9A6FF';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        /* Staff Name & Cycle */
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '800 46px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(String(staff.name || 'Staff').slice(0, 24), 252, 256);
+        ctx.fillStyle = 'rgba(255,255,255,0.75)';
+        ctx.font = '600 28px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(rangeLabel, 252, 300);
+
+        /* Estimated Salary */
+        ctx.fillStyle = 'rgba(255,255,255,0.72)';
+        ctx.font = '600 28px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText('ESTIMATED SALARY', 120, 412);
+
+        const salaryNum = Number(totals.salary || 0).toLocaleString('en-IN');
+        ctx.fillStyle = 'rgba(255,255,255,0.70)';
+        ctx.font = '700 68px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText('₹', 120, 520);
+        const ruWidth = ctx.measureText('₹').width;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '800 104px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(salaryNum, 120 + ruWidth + 10, 524);
+
+        /* Hero Bottom Divider & Breakdown */
+        ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(120, 608);
+        ctx.lineTo(960, 608);
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,0.78)';
+        ctx.font = '500 28px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText(`${totals.totalDuty} duty × ${formatINR(staff.dutyRate)}  +  ${totals.totalOt} OT × ${formatINR(staff.otRate)}`, 120, 668);
+
+        /* Stats Neutral Charcoal Card */
+        drawRoundedRect(ctx, 72, 764, 936, 260, 36);
+        ctx.fillStyle = '#1B1B1E';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.10)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        const stats = [
+          { label: 'Total Duty', value: String(totals.totalDuty), dot: '#3DDC84' },
+          { label: 'Total OT', value: String(totals.totalOt), dot: '#F5C542' },
+          { label: 'Active Days', value: `${totals.activeDays} / ${totals.dates.length}`, dot: '#FFFFFF' }
+        ];
+        stats.forEach((st, idx) => {
+          const sx = 124 + idx * 300;
+          if (idx > 0) {
+            ctx.strokeStyle = 'rgba(255,255,255,0.10)';
+            ctx.beginPath();
+            ctx.moveTo(sx - 30, 814);
+            ctx.lineTo(sx - 30, 974);
+            ctx.stroke();
+          }
+          ctx.beginPath();
+          ctx.arc(sx + 10, 848, 8, 0, Math.PI * 2);
+          ctx.fillStyle = st.dot;
+          ctx.fill();
+          ctx.fillStyle = '#A0A0AA';
+          ctx.font = '600 26px "Plus Jakarta Sans", sans-serif';
+          ctx.fillText(st.label, sx + 28, 857);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = '800 56px "Plus Jakarta Sans", sans-serif';
+          ctx.fillText(st.value, sx, 944);
+        });
+
+        /* Rates Info Pill & Footer */
+        drawRoundedRect(ctx, 72, 1068, 936, 96, 28);
+        ctx.fillStyle = '#1B1B1E';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+        ctx.stroke();
+        ctx.fillStyle = '#A0A0AA';
+        ctx.font = '600 28px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText('Rates', 120, 1126);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.textAlign = 'right';
+        ctx.fillText(`Duty ${formatINR(staff.dutyRate)}  ·  OT ${formatINR(staff.otRate)}`, 960, 1126);
+        ctx.textAlign = 'left';
+
+        ctx.fillStyle = '#6C6C76';
+        ctx.font = '500 24px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('26th–25th Cycle Attendance Summary', 540, 1272);
+        ctx.textAlign = 'left';
+
+        canvas.toBlob(async blob => {
+          if (!blob) {
+            showToast('Could not create summary image');
+            return;
+          }
+          const fileName = `${staff.name.replace(/\s+/g, '_')}_${CYCLES[state.activeCycle].label}_${state.activeYear}.png`;
+          const file = new File([blob], fileName, { type: 'image/png' });
+          try {
+            if (navigator.canShare && navigator.canShare({ files: [file] }) && typeof navigator.share === 'function') {
+              await navigator.share({
+                title: `${staff.name} · ${rangeLabel}`,
+                text: `${staff.name}: ${formatINR(totals.salary)} (${totals.totalDuty} Duty, ${totals.totalOt} OT)`,
+                files: [file]
+              });
+              return;
+            }
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = fileName;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast('Cycle summary image saved');
+        }, 'image/png');
       }
 
       function setupHeroObserver() {
@@ -4910,17 +6769,40 @@
         activeCycleDates = totals.dates;
         syncChrome();
 
+        const funOn = !isReadOnlyRemote && isFunEnabled();
+        const cacheKey = `${isReadOnlyRemote ? 'remote' : 'local'}_${staff.id}_${state.activeYear}_${state.activeCycle}`;
+        const cachedHero = heroPrevCache.get(cacheKey);
+        const startSalary = cachedHero ? cachedHero.salary : totals.salary;
+        const startDuty = cachedHero ? cachedHero.duty : totals.totalDuty;
+        const startOt = cachedHero ? cachedHero.ot : totals.totalOt;
+        const startActive = cachedHero ? cachedHero.active : totals.activeDays;
+
+        const progressMeta = funOn ? getCycleProgressMeta(state.activeYear, state.activeCycle, totals.dates) : null;
+        const streakInfo = funOn ? calcStreakInfo(staff) : null;
+        const insightsData = funOn ? calcInsightsData(staff, state.activeYear, state.activeCycle, totals) : null;
+
         const missedDays = isReadOnlyRemote ? [] : getMissedPastDays(staff, totals.dates);
         const missedSig = `${staff.id}_${state.activeYear}_${state.activeCycle}_${missedDays.map(d => d.key).join(',')}`;
-        const showMissed = !selectMode && missedDays.length > 0 && localStorage.getItem(UI_MISSED_DISMISS_KEY) !== missedSig;
+        const showMissed = !selectMode && missedDays.length > 0 && uiStoreGet(UI_MISSED_DISMISS_KEY, '') !== missedSig;
         const breakdownText = `${totals.totalDuty} duty × ${formatINR(staff.dutyRate)} + ${totals.totalOt} OT × ${formatINR(staff.otRate)}`;
 
         const heroHtml = `
           <section class="hero-card" id="heroCard" aria-label="Cycle Summary">
+            ${funOn && progressMeta ? `
+              <div class="hero-greet-row">
+                <span class="hero-greet">${escapeHTML(getTimeGreeting(staff.name))}</span>
+                <span class="hero-cycle-progress-txt">${escapeHTML(progressMeta.text)}</span>
+              </div>
+              <div class="hero-progress-track" aria-hidden="true">
+                <div class="hero-progress-fill" style="width:${progressMeta.pct}%;"></div>
+              </div>
+            ` : ''}
             <div class="hero-top">
               <div>
                 <div class="hero-label">Estimated Salary (${CYCLES[state.activeCycle].label} ${state.activeYear})</div>
-                <div class="hero-amount" id="kpiSalary">${formatINR(0)}</div>
+                <div class="hero-amount-wrap" id="heroAmountWrap">
+                  <div class="hero-amount" id="kpiSalary"><span class="hero-currency">₹</span>${escapeHTML(formatINR(startSalary).slice(1))}</div>
+                </div>
               </div>
               <button type="button" id="heroRatesChip" class="hero-rates-chip" ${isReadOnlyRemote ? 'disabled' : ''} aria-label="Edit staff rates">
                 Duty ${formatINR(staff.dutyRate)} &middot; OT ${formatINR(staff.otRate)}${isReadOnlyRemote ? '' : ' <span aria-hidden="true">✎</span>'}
@@ -4929,27 +6811,28 @@
             <div class="hero-metrics">
               <div class="hero-metric">
                 <span class="hero-metric-label"><span class="metric-dot is-ok" aria-hidden="true"></span>Total Duty</span>
-                <span class="hero-metric-val" id="kpiDuty">0</span>
+                <span class="hero-metric-val" id="kpiDuty">${startDuty}</span>
               </div>
               <div class="hero-metric">
                 <span class="hero-metric-label"><span class="metric-dot is-ot" aria-hidden="true"></span>Total OT</span>
-                <span class="hero-metric-val" id="kpiOt">0</span>
+                <span class="hero-metric-val" id="kpiOt">${startOt}</span>
               </div>
               <div class="hero-metric">
                 <span class="hero-metric-label"><span class="metric-dot is-ink" aria-hidden="true"></span>Active Days</span>
-                <span class="hero-metric-val" id="kpiActive">0</span>
+                <span class="hero-metric-val" id="kpiActive">${startActive}</span>
               </div>
             </div>
             <div class="hero-meta-row">
               <span class="hero-breakdown" id="kpiBreakdown">${breakdownText}</span>
             </div>
           </section>
+          ${funOn && !selectMode ? `<div id="engagementLiveHost">${renderStreakMarkup(streakInfo)}${renderInsightsMarkup(insightsData, totals)}</div>` : ''}
         `;
 
         const missedHtml = showMissed ? `
-          <div class="missed-banner" id="missedBanner" role="region" aria-label="Unmarked past days">
+          <div class="missed-banner" id="missedBanner" role="region" aria-label="Not marked past days">
             <button type="button" id="fillMissedBtn" class="missed-banner-btn"><span class="missed-banner-text">${escapeHTML(formatMissedDaysLabel(missedDays))}</span></button>
-            <button type="button" id="dismissMissedBtn" class="missed-banner-dismiss" aria-label="Dismiss missed days reminder">✕</button>
+            <button type="button" id="dismissMissedBtn" class="missed-banner-dismiss" aria-label="Dismiss not marked days reminder">✕</button>
           </div>
         ` : '';
 
@@ -4965,7 +6848,7 @@
 
         const shortcutsHtml = selectMode ? `
           <div class="select-shortcuts-bar" aria-label="Selection shortcuts">
-            <button type="button" class="shortcut-chip" data-sel-shortcut="unmarked-past">Unmarked past days</button>
+            <button type="button" class="shortcut-chip" data-sel-shortcut="unmarked-past">Not marked past days</button>
             <button type="button" class="shortcut-chip" data-sel-shortcut="this-week">This week</button>
             <button type="button" class="shortcut-chip" data-sel-shortcut="all">All days</button>
             <button type="button" class="shortcut-chip" data-sel-shortcut="clear">Clear selection</button>
@@ -5018,7 +6901,7 @@
           <div class="cycle-footer-card">
             <div>
               <div class="hero-metric-label">Total (${CYCLES[state.activeCycle].label})</div>
-              <div class="mono" style="font-weight:700;" id="mobFootSalary">${formatINR(totals.salary)}</div>
+              <div class="mono amt-nowrap" style="font-weight:700;color:var(--ink);" id="mobFootSalary">${formatINR(totals.salary)}</div>
             </div>
             <div class="mono" style="font-size:0.875rem;color:var(--muted);">
               Duty <strong style="color:var(--ink);" id="mobFootDuty">${totals.totalDuty}</strong> &middot;
@@ -5070,7 +6953,7 @@
                   <td colspan="5">Total (${CYCLES[state.activeCycle].label})</td>
                   <td class="right mono" id="footDuty">${totals.totalDuty}</td>
                   <td class="right mono" id="footOt">${totals.totalOt}</td>
-                  <td class="mono" id="footSalary">${formatINR(totals.salary)}</td>
+                  <td class="mono amt-nowrap" style="font-weight:700;color:var(--ink);" id="footSalary">${formatINR(totals.salary)}</td>
                 </tr>
               </tfoot>
             </table>
@@ -5111,11 +6994,12 @@
           </div>
         `;
 
-        /* Animate hero numbers smoothly & keep sticky summary bar synced */
-        animateCountUp(document.getElementById('kpiSalary'), totals.salary, formatINR);
-        animateCountUp(document.getElementById('kpiDuty'), totals.totalDuty);
-        animateCountUp(document.getElementById('kpiOt'), totals.totalOt);
-        animateCountUp(document.getElementById('kpiActive'), totals.activeDays);
+        /* Animate hero numbers smoothly from cached values & keep sticky summary bar synced */
+        animateCountUp(document.getElementById('kpiSalary'), totals.salary, formatINR, startSalary);
+        animateCountUp(document.getElementById('kpiDuty'), totals.totalDuty, null, startDuty);
+        animateCountUp(document.getElementById('kpiOt'), totals.totalOt, null, startOt);
+        animateCountUp(document.getElementById('kpiActive'), totals.activeDays, null, startActive);
+        heroPrevCache.set(cacheKey, { salary: totals.salary, duty: totals.totalDuty, ot: totals.totalOt, active: totals.activeDays });
         const sSal = document.getElementById('stickySalary');
         const sDut = document.getElementById('stickyDuty');
         const sOt = document.getElementById('stickyOt');
@@ -5125,6 +7009,7 @@
         setupHeroObserver();
 
         bindToolbarEvents(isReadOnlyRemote);
+        bindInsightInteractions(root);
         document.getElementById('backToOverviewBtn')?.addEventListener('click', () => {
           inspectedRemoteStaff = null;
           state.viewMode = 'overview';
@@ -5138,7 +7023,7 @@
             const nextView = btn.dataset.uiView === 'list' ? 'list' : 'calendar';
             if (nextView === uiView) return;
             uiView = nextView;
-            localStorage.setItem(UI_VIEW_KEY, uiView);
+            uiStoreSet(UI_VIEW_KEY, uiView);
             haptic(6);
             render();
           });
@@ -5148,7 +7033,7 @@
           enterSelectMode(missedDays.map(d => d.key));
         });
         document.getElementById('dismissMissedBtn')?.addEventListener('click', () => {
-          localStorage.setItem(UI_MISSED_DISMISS_KEY, missedSig);
+          uiStoreSet(UI_MISSED_DISMISS_KEY, missedSig);
           document.getElementById('missedBanner')?.remove();
         });
 
@@ -5297,10 +7182,12 @@
             const key = card.dataset.key;
             const shift = btn.dataset.shift;
             const prev = Object.assign({}, getEntry(staff, key));
+            const prevTotals = calcCycleTotals(staff, state.activeYear, state.activeCycle);
             setEntry(staff, key, { [shift]: !prev[shift] });
             haptic(10);
             syncRowAndTotals(staff, key);
-            showToast(`Shift ${shift.toUpperCase()} ${!prev[shift] ? 'marked' : 'cleared'}`, () => {
+            const nextTotals = calcCycleTotals(staff, state.activeYear, state.activeCycle);
+            handlePostMutationFeedback(staff, prevTotals, nextTotals, `Shift ${shift.toUpperCase()} ${!prev[shift] ? 'marked' : 'cleared'}`, () => {
               setEntry(staff, key, prev);
               syncRowAndTotals(staff, key);
             });
@@ -5326,10 +7213,12 @@
             const key = tr.dataset.key;
             const shift = cb.dataset.shift;
             const prev = Object.assign({}, getEntry(staff, key));
+            const prevTotals = calcCycleTotals(staff, state.activeYear, state.activeCycle);
             setEntry(staff, key, { [shift]: cb.checked });
             haptic(10);
             syncRowAndTotals(staff, key);
-            showToast(`Shift ${shift.toUpperCase()} ${cb.checked ? 'marked' : 'cleared'}`, () => {
+            const nextTotals = calcCycleTotals(staff, state.activeYear, state.activeCycle);
+            handlePostMutationFeedback(staff, prevTotals, nextTotals, `Shift ${shift.toUpperCase()} ${cb.checked ? 'marked' : 'cleared'}`, () => {
               setEntry(staff, key, prev);
               syncRowAndTotals(staff, key);
             });
@@ -5352,10 +7241,13 @@
 
       function updateLiveTotals(staff) {
         const totals = calcCycleTotals(staff, state.activeYear, state.activeCycle);
-        animateCountUp(document.getElementById('kpiSalary'), totals.salary, formatINR);
-        animateCountUp(document.getElementById('kpiDuty'), totals.totalDuty);
-        animateCountUp(document.getElementById('kpiOt'), totals.totalOt);
-        animateCountUp(document.getElementById('kpiActive'), totals.activeDays);
+        const cacheKey = `${inspectedRemoteStaff ? 'remote' : 'local'}_${staff.id}_${state.activeYear}_${state.activeCycle}`;
+        const prevCached = heroPrevCache.get(cacheKey);
+        animateCountUp(document.getElementById('kpiSalary'), totals.salary, formatINR, prevCached ? prevCached.salary : undefined);
+        animateCountUp(document.getElementById('kpiDuty'), totals.totalDuty, null, prevCached ? prevCached.duty : undefined);
+        animateCountUp(document.getElementById('kpiOt'), totals.totalOt, null, prevCached ? prevCached.ot : undefined);
+        animateCountUp(document.getElementById('kpiActive'), totals.activeDays, null, prevCached ? prevCached.active : undefined);
+        heroPrevCache.set(cacheKey, { salary: totals.salary, duty: totals.totalDuty, ot: totals.totalOt, active: totals.activeDays });
         const sSal = document.getElementById('stickySalary');
         const sDut = document.getElementById('stickyDuty');
         const sOt = document.getElementById('stickyOt');
@@ -5376,6 +7268,14 @@
         if (mobDuty) mobDuty.textContent = totals.totalDuty;
         if (mobOt) mobOt.textContent = totals.totalOt;
         if (mobSalary) mobSalary.textContent = formatINR(totals.salary);
+
+        const engHost = document.getElementById('engagementLiveHost');
+        if (engHost && !inspectedRemoteStaff && isFunEnabled() && !selectMode) {
+          const streakInfo = calcStreakInfo(staff);
+          const insightsData = calcInsightsData(staff, state.activeYear, state.activeCycle, totals);
+          engHost.innerHTML = `${renderStreakMarkup(streakInfo)}${renderInsightsMarkup(insightsData, totals)}`;
+          bindInsightInteractions(engHost);
+        }
       }
 
       function buildAdminOverviewList() {
@@ -5431,6 +7331,12 @@
         const grandSalary = rows.reduce((a, r) => a + r.salary, 0);
         const grandDuty = rows.reduce((a, r) => a + r.totalDuty, 0);
         const grandOt = rows.reduce((a, r) => a + r.totalOt, 0);
+        const ovCacheKey = `ov_${state.activeYear}_${state.activeCycle}`;
+        const ovCached = heroPrevCache.get(ovCacheKey);
+        const startOvSal = ovCached ? ovCached.salary : grandSalary;
+        const startOvDut = ovCached ? ovCached.duty : grandDuty;
+        const startOvOt = ovCached ? ovCached.ot : grandOt;
+        const startOvCnt = ovCached ? ovCached.count : rows.length;
 
         root.innerHTML = `
           <div class="view-stage">
@@ -5441,21 +7347,21 @@
               <div class="hero-top">
                 <div>
                   <div class="hero-label">Total Estimated Payroll (${CYCLES[state.activeCycle].label} ${state.activeYear})</div>
-                  <div class="hero-amount" id="ovSalary">${formatINR(0)}</div>
+                  <div class="hero-amount" id="ovSalary"><span class="hero-currency">₹</span>${escapeHTML(formatINR(startOvSal).slice(1))}</div>
                 </div>
               </div>
               <div class="hero-metrics">
                 <div class="hero-metric">
                   <span class="hero-metric-label"><span class="metric-dot is-ok" aria-hidden="true"></span>Total Duty</span>
-                  <span class="hero-metric-val" id="ovDuty">0</span>
+                  <span class="hero-metric-val" id="ovDuty">${startOvDut}</span>
                 </div>
                 <div class="hero-metric">
                   <span class="hero-metric-label"><span class="metric-dot is-ot" aria-hidden="true"></span>Total OT</span>
-                  <span class="hero-metric-val" id="ovOt">0</span>
+                  <span class="hero-metric-val" id="ovOt">${startOvOt}</span>
                 </div>
                 <div class="hero-metric">
                   <span class="hero-metric-label"><span class="metric-dot is-ink" aria-hidden="true"></span>Staff Count</span>
-                  <span class="hero-metric-val" id="ovCount">0</span>
+                  <span class="hero-metric-val" id="ovCount">${startOvCnt}</span>
                 </div>
               </div>
             </section>
@@ -5472,27 +7378,27 @@
                   <button type="button" class="overview-card open-staff-btn" data-ov-idx="${idx}">
                     <div class="overview-card-head">
                       <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-                        <span class="staff-avatar" aria-hidden="true">${escapeHTML(getInitials(r.staff.name))}</span>
+                        <span class="staff-avatar" aria-hidden="true">${renderAvatarMarkup(r.localId ? getStaffPhotoSrc(r.staff) : null, getInitials(r.staff.name))}</span>
                         <div style="min-width:0;">
                           <div style="font-weight:700;font-size:1rem;">${escapeHTML(r.staff.name)}</div>
                           <div class="owner-meta-tag">${escapeHTML(r.ownerLabel)}</div>
                           <div class="day-name-sub mono">Duty ${formatINR(r.staff.dutyRate)} · OT ${formatINR(r.staff.otRate)}</div>
                         </div>
                       </div>
-                      <span class="mono" style="font-weight:700;font-size:1.05rem;color:var(--ink);">${formatINR(r.salary)}</span>
+                      <span class="mono amt-nowrap" style="font-weight:700;font-size:1.05rem;color:var(--ink);">${formatINR(r.salary)}</span>
                     </div>
                     <div class="overview-card-stats">
                       <div class="hero-metric">
                         <span class="hero-metric-label">Active Days</span>
-                        <span class="mono" style="font-weight:600;">${r.activeDays}</span>
+                        <span class="mono" style="font-weight:600;color:var(--ink);">${r.activeDays}</span>
                       </div>
                       <div class="hero-metric">
                         <span class="hero-metric-label">Total Duty</span>
-                        <span class="mono" style="font-weight:600;">${r.totalDuty}</span>
+                        <span class="mono" style="font-weight:600;color:var(--ink);">${r.totalDuty}</span>
                       </div>
                       <div class="hero-metric">
                         <span class="hero-metric-label">Total OT</span>
-                        <span class="mono" style="font-weight:600;">${r.totalOt}</span>
+                        <span class="mono" style="font-weight:600;color:var(--ink);">${r.totalOt}</span>
                       </div>
                     </div>
                   </button>
@@ -5519,12 +7425,12 @@
                       <tr>
                         <td><button type="button" class="btn-quiet open-staff-btn" data-ov-idx="${idx}" style="padding-left:0;color:var(--ink);font-weight:600;">${escapeHTML(r.staff.name)}</button></td>
                         <td class="owner-meta-tag">${escapeHTML(r.ownerLabel)}</td>
-                        <td class="right mono">${formatINR(r.staff.dutyRate)}</td>
-                        <td class="right mono">${formatINR(r.staff.otRate)}</td>
+                        <td class="right mono amt-nowrap" style="color:var(--muted);">${formatINR(r.staff.dutyRate)}</td>
+                        <td class="right mono amt-nowrap" style="color:var(--muted);">${formatINR(r.staff.otRate)}</td>
                         <td class="right mono">${r.activeDays}</td>
                         <td class="right mono">${r.totalDuty}</td>
                         <td class="right mono">${r.totalOt}</td>
-                        <td class="right mono" style="font-weight:600;">${formatINR(r.salary)}</td>
+                        <td class="right mono amt-nowrap" style="font-weight:700;color:var(--ink);">${formatINR(r.salary)}</td>
                       </tr>
                     `).join('')}
                   </tbody>
@@ -5534,10 +7440,11 @@
           </div>
         `;
 
-        animateCountUp(document.getElementById('ovSalary'), grandSalary, formatINR);
-        animateCountUp(document.getElementById('ovDuty'), grandDuty);
-        animateCountUp(document.getElementById('ovOt'), grandOt);
-        animateCountUp(document.getElementById('ovCount'), rows.length);
+        animateCountUp(document.getElementById('ovSalary'), grandSalary, formatINR, startOvSal);
+        animateCountUp(document.getElementById('ovDuty'), grandDuty, null, startOvDut);
+        animateCountUp(document.getElementById('ovOt'), grandOt, null, startOvOt);
+        animateCountUp(document.getElementById('ovCount'), rows.length, null, startOvCnt);
+        heroPrevCache.set(ovCacheKey, { salary: grandSalary, duty: grandDuty, ot: grandOt, count: rows.length });
 
         bindToolbarEvents(false);
 
