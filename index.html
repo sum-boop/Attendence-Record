@@ -5570,7 +5570,7 @@
       let modalMode = 'add'; // 'add' | 'rename'
 
       /* Firebase Runtime State & Helpers */
-      const SCOPES = ['https://www.googleapis.com/auth/spreadsheets'];
+      const SCOPES = ['https://www.googleapis.com/auth/drive.file'];
       let fbApp = null;
       let fbAuth = null;
       let fbDb = null;
@@ -8276,9 +8276,10 @@
             `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(spreadsheetId)}?fields=properties.title,sheets.properties`,
             { headers: { Authorization: `Bearer ${accessToken}` } }
           );
-          throwIfAuthError(metaRes);
-          if (metaRes.status === 404) {
-            setSavedGSheetId(null);
+          if (metaRes.status === 401) {
+            throwIfAuthError(metaRes);
+          }
+          if (metaRes.status === 403 || metaRes.status === 404) {
             spreadsheetId = null;
           } else if (!metaRes.ok) {
             throw new Error('Failed to read Google Sheet metadata');
