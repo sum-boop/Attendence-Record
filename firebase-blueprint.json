@@ -34,11 +34,11 @@
         },
         "dutyRate": {
           "type": "number",
-          "description": "Per-duty rate in INR (>= 0)."
+          "description": "Per-duty rate in INR (0..1000000)."
         },
         "otRate": {
           "type": "number",
-          "description": "Per-overtime-shift rate in INR (>= 0)."
+          "description": "Per-overtime-shift rate in INR (0..1000000)."
         },
         "records": {
           "type": "object",
@@ -66,6 +66,88 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile and compressed profile photo, readable only by the user and verified owner/admin.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified Google account email (PII, restricted to self and admin).",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name.",
+          "minLength": 0,
+          "maxLength": 100
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "Compact HTTPS URL or base64 JPEG/PNG/WebP data URI for the user profile photo.",
+          "minLength": 0,
+          "maxLength": 65000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest profile update."
+        }
+      },
+      "required": ["uid", "email", "displayName", "photoUrl", "createdAt", "updatedAt"]
+    },
+    "StaffPhoto": {
+      "title": "StaffPhoto",
+      "description": "Separated compact profile photo for a specific staff sheet so attendance writes stay tiny.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the sheet owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "staffId": {
+          "type": "string",
+          "description": "Staff profile identifier.",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "Compact HTTPS URL or base64 JPEG/PNG/WebP data URI for the staff avatar.",
+          "minLength": 0,
+          "maxLength": 65000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the photo record was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest photo update."
+        }
+      },
+      "required": ["ownerUid", "staffId", "photoUrl", "createdAt", "updatedAt"]
     },
     "AdminRecord": {
       "title": "AdminRecord",
@@ -101,6 +183,18 @@
         "$ref": "#/entities/StaffSheet"
       },
       "description": "Staff attendance sheets owned by individual authenticated users and readable by the verified owner/admin."
+    },
+    "/user_profiles/{uid}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Private user profile and profile photo readable only by the user themselves and the verified owner/admin."
+    },
+    "/staff_photos/{sheetId}": {
+      "schema": {
+        "$ref": "#/entities/StaffPhoto"
+      },
+      "description": "Compact staff profile photos split from staff_sheets for scalability; readable only by owner and verified admin."
     },
     "/admins/{adminUid}": {
       "schema": {

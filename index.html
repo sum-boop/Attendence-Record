@@ -2603,6 +2603,193 @@
       pointer-events: none;
     }
 
+    /* Interactive Goal Tracker Pill in Hero */
+    .hero-goal-row {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.10);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+      width: 100%;
+      text-align: left;
+      cursor: pointer;
+      transition: background var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+    }
+    .hero-goal-row:hover { background: rgba(255, 255, 255, 0.16); }
+    .hero-goal-row:active { transform: scale(0.985); }
+    .hero-goal-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+    .hero-goal-title { font-size: 0.75rem; font-weight: 600; color: rgba(255, 255, 255, 0.92); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hero-goal-bar { height: 5px; width: 100%; border-radius: 99px; background: rgba(255, 255, 255, 0.18); overflow: hidden; margin-top: 3px; }
+    .hero-goal-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #3DDC84, #B9A6FF); transition: width 320ms var(--ease-out); }
+    .hero-goal-pct { font-family: var(--font-mono); font-size: 0.75rem; font-weight: 700; color: #FFFFFF; flex-shrink: 0; }
+
+    /* Interactive Today Quick-Check Bar */
+    .today-quick-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      margin-bottom: var(--sp-2);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      box-shadow: var(--shadow-subtle);
+      flex-wrap: wrap;
+    }
+    .today-quick-meta { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+    .today-quick-title { font-size: 0.8125rem; font-weight: 700; color: var(--ink); display: flex; align-items: center; gap: 6px; }
+    .today-quick-sub { font-size: 0.75rem; color: var(--muted); }
+    .today-quick-btns { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .today-pill-btn {
+      min-height: 36px;
+      min-width: 44px;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--rule-strong);
+      background: var(--surface-elevated);
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all var(--dur-fast) var(--ease-out);
+    }
+    .today-pill-btn.is-on {
+      background: var(--ok-soft);
+      border-color: var(--ok-border);
+      color: var(--ok);
+    }
+    .today-pill-btn:active { transform: scale(0.94); }
+
+    /* Shift Mix Mini-Bar inside Insights */
+    .shift-mix-bar {
+      display: flex;
+      height: 8px;
+      border-radius: 99px;
+      overflow: hidden;
+      background: var(--surface-high);
+      margin-top: 8px;
+      gap: 2px;
+    }
+    .shift-mix-seg.is-a { background: #3DDC84; }
+    .shift-mix-seg.is-b { background: #B9A6FF; }
+    .shift-mix-seg.is-c { background: #F5C542; }
+    .shift-mix-legend {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+      font-size: 0.6875rem;
+      color: var(--muted);
+      font-family: var(--font-mono);
+    }
+
+    /* Scalable Admin Overview Controls */
+    .ov-controls-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: var(--sp-3);
+    }
+    .ov-search-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .ov-search-input {
+      flex: 1;
+      min-height: 44px;
+      border-radius: var(--radius-pill);
+      padding: 8px 16px;
+      border: 1px solid var(--rule-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.9375rem;
+    }
+    .ov-sort-scroller {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .ov-sort-scroller::-webkit-scrollbar { display: none; }
+    .ov-sort-chip {
+      min-height: 34px;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--rule-strong);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .ov-sort-chip.is-active {
+      background: var(--primary-bg);
+      color: var(--primary-ink);
+      border-color: var(--primary-bg);
+    }
+    .ov-avatar-btn {
+      padding: 0;
+      border: none;
+      background: transparent;
+      border-radius: 50%;
+      cursor: zoom-in;
+      flex-shrink: 0;
+    }
+    .ov-avatar-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .ov-load-more-wrap { display: flex; justify-content: center; margin-top: var(--sp-3); }
+    .remote-banner-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .remote-banner-avatar { width: 42px; height: 42px; border-radius: 50%; overflow: hidden; background: var(--purple-soft); color: var(--purple-300); display: inline-flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0; border: 1px solid var(--purple-border); cursor: zoom-in; padding: 0; }
+    .remote-banner-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    /* Owner Photo Lightbox */
+    .photo-viewer-img {
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--purple-border);
+      background: var(--surface-high);
+      margin: 0 auto;
+      display: block;
+    }
+    .photo-viewer-initials {
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--purple-soft);
+      color: var(--purple-300);
+      font-size: 3.5rem;
+      font-weight: 800;
+      margin: 0 auto;
+      border: 3px solid var(--purple-border);
+    }
+
+    /* Safety Backup Group */
+    .tools-section-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .tools-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
@@ -2734,7 +2921,7 @@
                 </svg>
               </span>
             </button>
-            <p class="device-photo-note">Photo is saved on this device only</p>
+            <p class="device-photo-note">Synced securely · Visible only to you and the owner</p>
           </div>
           <div class="field">
             <label for="modalName">Name</label>
@@ -2859,12 +3046,19 @@
             <button type="button" id="toolsSignOutBtn" class="btn-quiet" style="display:none;">Sign Out</button>
           </div>
         </div>
-        <button type="button" id="sheetExportCsvBtn">Export CSV</button>
+        <div class="tools-section-label">Export &amp; Backup</div>
+        <div class="tools-grid-2">
+          <button type="button" id="sheetExportCsvBtn">Export CSV</button>
+          <button type="button" id="sheetExportJsonBtn">Full Backup (.json)</button>
+        </div>
+        <button type="button" id="sheetRestoreJsonBtn">Restore from Backup (.json)</button>
+        <input type="file" id="restoreJsonInput" accept="application/json,.json" hidden />
         <button type="button" id="sheetExportGSheetBtn" class="btn-primary">Backup to Google Sheets</button>
         <div id="toolsGSheetLinkRow" class="gsheet-link-row">
           <span>Connected Google Sheet ready</span>
           <a id="toolsOpenGSheetLink" class="gsheet-open-link" href="#" target="_blank" rel="noopener noreferrer">Open Sheet ↗</a>
         </div>
+        <div class="tools-section-label">Danger Zone</div>
         <button type="button" id="sheetResetBtn" class="btn-danger">Reset All Records</button>
       </div>
       <div class="sheet-footer">
@@ -2985,7 +3179,7 @@
               <span id="profileOwnerBadge" class="owner-badge" style="display:none;">Owner</span>
             </div>
             <div id="profileSheetEmail" class="profile-email">Not signed in</div>
-            <p class="device-photo-note" style="margin-top:4px;">Photo is saved on this device only</p>
+            <p class="device-photo-note" style="margin-top:4px;">Synced securely · Visible only to you and the owner</p>
           </div>
 
           <div class="profile-rows">
@@ -3028,7 +3222,7 @@
             <button type="button" id="profileBackupBtn" class="profile-row" style="width:100%;border-radius:var(--radius-md);justify-content:space-between;text-align:left;">
               <span class="profile-row-info">
                 <span class="profile-row-title" style="display:block;">Backup &amp; Export</span>
-                <span class="profile-row-sub" style="display:block;">CSV, Google Sheets &amp; reset options</span>
+                <span class="profile-row-sub" style="display:block;">CSV, JSON backup/restore, Google Sheets &amp; reset</span>
               </span>
               <span aria-hidden="true" style="color:var(--muted);font-size:1.1rem;">&rsaquo;</span>
             </button>
@@ -3052,7 +3246,7 @@
         <button type="button" id="photoGalleryBtn">Choose from gallery</button>
         <button type="button" id="photoUseGoogleBtn" style="display:none;">Use Google photo</button>
         <button type="button" id="photoRemoveBtn" class="btn-danger" style="display:none;">Remove photo</button>
-        <p class="device-photo-note">Photo is saved on this device only</p>
+        <p class="device-photo-note">Synced securely · Visible only to you and the owner</p>
         <input type="file" id="photoCameraInput" accept="image/*" capture="user" hidden />
         <input type="file" id="photoGalleryInput" accept="image/*" hidden />
       </div>
@@ -3076,11 +3270,56 @@
           <input type="range" id="cropZoomSlider" min="1" max="3.5" step="0.02" value="1" aria-label="Zoom photo" />
           <span>3.5×</span>
         </div>
-        <p class="device-photo-note">Drag to move · Pinch or slide to zoom · Photo is saved on this device only</p>
+        <p class="device-photo-note">Drag to move · Pinch or slide to zoom · Visible only to you and the owner</p>
       </div>
       <div class="sheet-footer">
         <button type="button" id="photoCropCancelBtn">Cancel</button>
         <button type="button" id="photoCropSaveBtn" class="btn-primary">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Monthly Goal Bottom Sheet -->
+  <div id="goalSheetBackdrop" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="goalSheetTitle">
+    <div class="sheet" id="goalSheet">
+      <div class="sheet-drag-zone" data-drag-close="goalSheetBackdrop"><span class="sheet-handle"></span></div>
+      <div class="sheet-header">
+        <h3 id="goalSheetTitle" class="sheet-title">Monthly Target</h3>
+        <button id="goalSheetCloseX" type="button" class="btn-quiet" aria-label="Close">✕</button>
+      </div>
+      <form id="goalForm" novalidate style="display:flex;flex-direction:column;flex:1;min-height:0;">
+        <div class="sheet-body form-stack">
+          <div class="form-row">
+            <div class="field">
+              <label for="goalDutyInput">Target Duty Days</label>
+              <input id="goalDutyInput" type="number" inputmode="numeric" min="0" max="31" step="1" placeholder="e.g. 26" />
+            </div>
+            <div class="field">
+              <label for="goalSalaryInput">Target Salary (₹)</label>
+              <input id="goalSalaryInput" type="number" inputmode="numeric" min="0" max="1000000" step="100" placeholder="e.g. 20000" />
+            </div>
+          </div>
+          <p class="device-photo-note">Set a personal cycle goal to track your daily progress inside the summary card.</p>
+        </div>
+        <div class="sheet-footer">
+          <button type="button" id="goalClearBtn" class="btn-quiet">Clear Goal</button>
+          <button type="submit" class="btn-primary">Save Goal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Owner Photo Viewer Modal -->
+  <div id="photoViewerBackdrop" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="photoViewerTitle">
+    <div class="sheet" id="photoViewerSheet">
+      <div class="sheet-drag-zone" data-drag-close="photoViewerBackdrop"><span class="sheet-handle"></span></div>
+      <div class="sheet-header">
+        <h3 id="photoViewerTitle" class="sheet-title">Profile Photo</h3>
+        <button id="photoViewerCloseX" type="button" class="btn-quiet" aria-label="Close">✕</button>
+      </div>
+      <div class="sheet-body form-stack" style="text-align:center;">
+        <div id="photoViewerBody"></div>
+        <div id="photoViewerSub" style="font-size:0.8125rem;color:var(--muted);"></div>
       </div>
     </div>
   </div>
@@ -3105,6 +3344,7 @@
       getFirestore,
       collection,
       doc,
+      getDoc,
       getDocFromServer,
       getDocs,
       setDoc,
@@ -3113,6 +3353,8 @@
       onSnapshot,
       query,
       where,
+      orderBy,
+      startAfter,
       limit,
       serverTimestamp
     } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js';
@@ -3128,7 +3370,10 @@
       const UI_MILESTONES_KEY = 'hajri_ui_milestones';
       const UI_INSIGHTS_DISMISS_KEY = 'hajri_ui_insights_dismissed';
       const UI_REMINDER_TIME_KEY = 'hajri_ui_reminder_time';
-      const ADMIN_EMAIL = 'sa8518430@gmail.com';
+      const RECOVERY_KEY = 'hajri_ledger_recovery_v1';
+      const UI_GOALS_KEY = 'hajri_ui_goals';
+      const ADMIN_EMAILS = ['sa8518430@gmail.com', 'fbnf221@gmail.com'];
+      const ADMIN_PAGE_SIZE = 30;
       const YEARS = Array.from({ length: 15 }, (_, i) => 2026 + i);
       const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
       const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -3177,6 +3422,8 @@
       let fbAuth = null;
       let fbDb = null;
       let fbGoogleProvider = null;
+      let fbSheetsProvider = null;
+      let sheetsRequireConsent = false;
       let authUser = null;
       let authReady = false;
       let cloudSyncReady = false;
@@ -3223,11 +3470,34 @@
         return !!(authUser && authUser.emailVerified === true);
       }
 
+      let isDbAdmin = false;
+      let hasPendingCloudChanges = false;
+      let adminOverviewLastDoc = null;
+      let adminOverviewHasMore = false;
+      let adminOverviewLoadingMore = false;
+      let adminSearchQuery = '';
+      let adminSortMode = 'salary'; // 'salary' | 'duty' | 'ot' | 'name'
+      const adminProfileCache = new Map();
+      const adminStaffPhotoCache = new Map();
+      const knownPhotoDocs = new Set();
+      let lastSyncedProfileHash = '';
+      const lastSyncedPhotoHash = new Map();
+
       function isCurrentUserAdmin() {
-        return !!(
-          isAuthenticatedUser() &&
-          String(authUser.email || '').toLowerCase() === ADMIN_EMAIL
-        );
+        if (!isAuthenticatedUser()) return false;
+        const email = String(authUser.email || '').toLowerCase();
+        return ADMIN_EMAILS.includes(email) || isDbAdmin;
+      }
+
+      async function checkOwnAdminRecord(user) {
+        isDbAdmin = false;
+        if (!fbDb || !user || !user.emailVerified) return;
+        try {
+          const snap = await getDoc(doc(fbDb, 'admins', user.uid));
+          isDbAdmin = snap.exists();
+        } catch {
+          isDbAdmin = false;
+        }
       }
 
       // Enforce non-admin local-only view on boot
@@ -3349,6 +3619,10 @@
         return `hajri_ui_photo_acct_${authUser?.uid || 'guest'}`;
       }
       function getStaffPhotoKey(staffId) {
+        const uid = authUser?.uid || 'guest';
+        return `hajri_ui_photo_staff_${uid}_${sanitizeStaffId(staffId)}`;
+      }
+      function getLegacyStaffPhotoKey(staffId) {
         return `hajri_ui_photo_staff_${sanitizeStaffId(staffId)}`;
       }
       function getAccountPhotoSrc() {
@@ -3360,8 +3634,168 @@
       function getStaffPhotoSrc(staff) {
         if (!staff || !staff.id) return null;
         const stored = uiStoreGet(getStaffPhotoKey(staff.id), '');
+        if (stored === '__removed__') return null;
         if (stored && stored.startsWith('data:image/')) return stored;
+        const legacy = uiStoreGet(getLegacyStaffPhotoKey(staff.id), '');
+        if (legacy && legacy.startsWith('data:image/') && localStorage.getItem(OWNER_UID_KEY) === (authUser?.uid || '')) {
+          return legacy;
+        }
         return null;
+      }
+      function getRemoteStaffPhotoSrc(rs) {
+        if (!rs) return null;
+        const staffPhoto = adminStaffPhotoCache.get(rs.docId);
+        if (staffPhoto) return staffPhoto;
+        const prof = adminProfileCache.get(rs.ownerUid);
+        if (prof && prof.photoUrl) return prof.photoUrl;
+        return null;
+      }
+      function safePhotoForCloud(src) {
+        if (!src || typeof src !== 'string') return '';
+        if (src.length > 65000) return '';
+        if (/^https:\/\/[^\s]{1,500}$/.test(src)) return src;
+        if (/^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(src)) return src;
+        return '';
+      }
+      async function syncUserProfileToCloud(userOverride) {
+        const user = userOverride || authUser;
+        if (!fbDb || !user || !user.emailVerified) return;
+        const photoUrl = safePhotoForCloud(getAccountPhotoSrc());
+        const displayName = String(user.displayName || getActiveStaff()?.name || '').trim().slice(0, 100);
+        const hash = JSON.stringify({ displayName, photoUrl });
+        if (lastSyncedProfileHash === hash) return;
+        const ref = doc(fbDb, 'user_profiles', user.uid);
+        try {
+          const existingSnap = await getDoc(ref);
+          if (existingSnap.exists()) {
+            await updateDoc(ref, {
+              displayName,
+              photoUrl,
+              updatedAt: serverTimestamp()
+            });
+          } else {
+            await setDoc(ref, {
+              uid: user.uid,
+              email: user.email,
+              displayName,
+              photoUrl,
+              createdAt: serverTimestamp(),
+              updatedAt: serverTimestamp()
+            });
+          }
+          lastSyncedProfileHash = hash;
+        } catch (err) {
+          console.warn('Profile photo sync skipped:', err && err.message ? err.message : err);
+        }
+      }
+      async function syncStaffPhotoToCloud(staffId, photoSrc) {
+        if (!fbDb || !authUser || !authUser.emailVerified) return;
+        const cleanId = sanitizeStaffId(staffId);
+        const docId = getCloudDocId(authUser.uid, cleanId);
+        const photoUrl = safePhotoForCloud(photoSrc);
+        if (lastSyncedPhotoHash.get(docId) === photoUrl) return;
+        const ref = doc(fbDb, 'staff_photos', docId);
+        try {
+          if (knownPhotoDocs.has(docId)) {
+            await updateDoc(ref, { photoUrl, updatedAt: serverTimestamp() });
+          } else {
+            const snap = await getDoc(ref);
+            if (snap.exists()) {
+              knownPhotoDocs.add(docId);
+              await updateDoc(ref, { photoUrl, updatedAt: serverTimestamp() });
+            } else if (photoUrl) {
+              await setDoc(ref, {
+                ownerUid: authUser.uid,
+                staffId: cleanId,
+                photoUrl,
+                createdAt: serverTimestamp(),
+                updatedAt: serverTimestamp()
+              });
+              knownPhotoDocs.add(docId);
+            }
+          }
+          lastSyncedPhotoHash.set(docId, photoUrl);
+        } catch (err) {
+          console.warn('Staff photo sync skipped:', err && err.message ? err.message : err);
+        }
+      }
+      async function loadOwnCloudPhotos(user) {
+        if (!fbDb || !user || !user.emailVerified) return;
+        try {
+          const profSnap = await getDoc(doc(fbDb, 'user_profiles', user.uid));
+          if (profSnap.exists()) {
+            const p = profSnap.data();
+            if (p.photoUrl && typeof p.photoUrl === 'string' && p.photoUrl.startsWith('data:image/')) {
+              const curLocal = uiStoreGet(getAccountPhotoKey(), '');
+              if (!curLocal) {
+                uiStoreSet(getAccountPhotoKey(), p.photoUrl);
+              }
+            }
+          }
+        } catch {}
+        try {
+          const q = query(collection(fbDb, 'staff_photos'), where('ownerUid', '==', user.uid), limit(50));
+          const snap = await getDocs(q);
+          snap.forEach(docSnap => {
+            const d = docSnap.data();
+            knownPhotoDocs.add(docSnap.id);
+            lastSyncedPhotoHash.set(docSnap.id, d.photoUrl || '');
+            if (d.photoUrl && d.photoUrl.startsWith('data:image/') && d.staffId) {
+              const cur = uiStoreGet(getStaffPhotoKey(d.staffId), '');
+              if (!cur) {
+                uiStoreSet(getStaffPhotoKey(d.staffId), d.photoUrl);
+              }
+            }
+          });
+        } catch {}
+      }
+      async function hydrateAdminRemotePhotos(sheets) {
+        if (!fbDb || !isCurrentUserAdmin() || !Array.isArray(sheets) || !sheets.length) return;
+        let updated = false;
+        const missingUids = Array.from(new Set(sheets.map(s => s.ownerUid).filter(uid => uid && !adminProfileCache.has(uid))));
+        const missingDocs = sheets.filter(s => s.docId && !adminStaffPhotoCache.has(s.docId)).map(s => s.docId);
+        await Promise.all([
+          ...missingUids.slice(0, 30).map(async uid => {
+            adminProfileCache.set(uid, { photoUrl: '', displayName: '' });
+            try {
+              const snap = await getDoc(doc(fbDb, 'user_profiles', uid));
+              if (snap.exists()) {
+                const d = snap.data();
+                adminProfileCache.set(uid, { photoUrl: d.photoUrl || '', displayName: d.displayName || '' });
+                if (d.photoUrl) updated = true;
+              }
+            } catch {}
+          }),
+          ...missingDocs.slice(0, 30).map(async docId => {
+            adminStaffPhotoCache.set(docId, '');
+            try {
+              const snap = await getDoc(doc(fbDb, 'staff_photos', docId));
+              if (snap.exists()) {
+                const d = snap.data();
+                adminStaffPhotoCache.set(docId, d.photoUrl || '');
+                if (d.photoUrl) updated = true;
+              }
+            } catch {}
+          })
+        ]);
+        if (updated && state.viewMode === 'overview') {
+          render();
+        }
+      }
+      function openPhotoViewer(src, title, sub) {
+        const titleEl = document.getElementById('photoViewerTitle');
+        const bodyEl = document.getElementById('photoViewerBody');
+        const subEl = document.getElementById('photoViewerSub');
+        if (!bodyEl) return;
+        if (titleEl) titleEl.textContent = title || 'Profile Photo';
+        if (subEl) subEl.textContent = sub || '';
+        if (src) {
+          bodyEl.innerHTML = `<img src="${escapeHTML(src)}" alt="" class="photo-viewer-img" referrerpolicy="no-referrer" />`;
+        } else {
+          bodyEl.innerHTML = `<div class="photo-viewer-initials">${escapeHTML(getInitials(title || '?'))}</div>`;
+        }
+        haptic(6);
+        openSheet('photoViewerBackdrop');
       }
       function renderAvatarMarkup(src, initials) {
         const safeInit = escapeHTML(initials || '?');
@@ -3433,12 +3867,21 @@
 
       if (typeof window !== 'undefined') {
         window.addEventListener('online', () => {
-          uiSyncState = isAuthenticatedUser() ? 'synced' : 'idle';
+          uiSyncState = isAuthenticatedUser() ? 'syncing' : 'idle';
           syncAuthUI();
+          if (isAuthenticatedUser() && cloudSyncReady) {
+            syncAllLocalStaffToCloud(false).catch(() => {});
+          }
         });
         window.addEventListener('offline', () => {
           uiSyncState = 'offline';
           syncAuthUI();
+        });
+        window.addEventListener('beforeunload', e => {
+          if (hasPendingCloudChanges && isAuthenticatedUser() && (typeof navigator === 'undefined' || navigator.onLine !== false)) {
+            e.preventDefault();
+            e.returnValue = '';
+          }
         });
       }
 
@@ -3461,8 +3904,6 @@
         try {
           const result = await signInWithPopup(fbAuth, fbGoogleProvider);
           fbGoogleProvider.setCustomParameters({});
-          const credential = GoogleAuthProvider.credentialFromResult(result);
-          cachedAccessToken = credential?.accessToken || null;
           haptic(12);
           return result;
         } catch (err) {
@@ -3472,10 +3913,47 @@
           }
           if (code === 'auth/popup-blocked') {
             showToast('Popup blocked — allow popups or open in Chrome/Safari');
+          } else if (code === 'auth/unauthorized-domain') {
+            showToast('This domain is not authorized in Firebase Authentication');
           } else if (code === 'auth/network-request-failed' || (typeof navigator !== 'undefined' && !navigator.onLine)) {
             showToast('No internet connection — check network and retry');
           } else {
             showToast('Sign-in failed — please try again');
+          }
+          return null;
+        }
+      }
+
+      async function requestSheetsAccessToken() {
+        if (!fbAuth || !fbSheetsProvider) {
+          showToast('Google Sheets initializing, try again');
+          return null;
+        }
+        try {
+          const params = {};
+          if (sheetsRequireConsent) params.prompt = 'consent';
+          if (authUser && authUser.email) params.login_hint = authUser.email;
+          fbSheetsProvider.setCustomParameters(params);
+          const result = await signInWithPopup(fbAuth, fbSheetsProvider);
+          sheetsRequireConsent = false;
+          fbSheetsProvider.setCustomParameters({});
+          const credential = GoogleAuthProvider.credentialFromResult(result);
+          cachedAccessToken = credential?.accessToken || null;
+          haptic(12);
+          return cachedAccessToken;
+        } catch (err) {
+          const code = err && err.code;
+          if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+            return null;
+          }
+          if (code === 'auth/popup-blocked') {
+            showToast('Popup blocked — allow popups or open in Chrome/Safari');
+          } else if (code === 'auth/unauthorized-domain') {
+            showToast('This domain is not authorized in Firebase Authentication');
+          } else if (code === 'auth/network-request-failed' || (typeof navigator !== 'undefined' && !navigator.onLine)) {
+            showToast('No internet connection — check network and retry');
+          } else {
+            showToast('Google Sheets access denied — check OAuth test users or permissions');
           }
           return null;
         }
@@ -3505,7 +3983,7 @@
           if (state.activeStaffId && !state.staff.some(s => s.id === state.activeStaffId)) {
             state.activeStaffId = staffId;
           }
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          safePersistState();
         }
         const docId = getCloudDocId(authUser.uid, staffId);
         const core = buildCloudPayloadCore(staff);
@@ -3557,6 +4035,7 @@
             await syncSingleStaffToCloud(staff);
           }
           uiSyncState = 'synced';
+          hasPendingCloudChanges = false;
           uiLastSyncAt = Date.now();
           syncAuthUI();
           if (showNotice) showToast('Cloud sync complete');
@@ -3572,21 +4051,44 @@
         clearTimeout(syncTimer);
         syncTimer = setTimeout(() => {
           syncAllLocalStaffToCloud(false).catch(() => {});
-        }, 1200);
+        }, 1500);
       }
 
       async function deleteCloudSheet(staffId) {
         if (!fbDb || !authUser || !authUser.emailVerified) return;
         const docId = getCloudDocId(authUser.uid, staffId);
-        if (!knownCloudDocs.has(docId)) return;
         const docPath = `staff_sheets/${docId}`;
-        try {
-          await deleteDoc(doc(fbDb, 'staff_sheets', docId));
-          knownCloudDocs.delete(docId);
-          lastSyncedHash.delete(docId);
-        } catch (error) {
-          handleFirestoreError(error, OperationType.DELETE, docPath);
+        if (knownCloudDocs.has(docId)) {
+          try {
+            await deleteDoc(doc(fbDb, 'staff_sheets', docId));
+            knownCloudDocs.delete(docId);
+            lastSyncedHash.delete(docId);
+          } catch (error) {
+            handleFirestoreError(error, OperationType.DELETE, docPath);
+          }
         }
+        if (knownPhotoDocs.has(docId)) {
+          try {
+            await deleteDoc(doc(fbDb, 'staff_photos', docId));
+            knownPhotoDocs.delete(docId);
+            lastSyncedPhotoHash.delete(docId);
+          } catch {}
+        }
+      }
+
+      function mergeRecordsSafe(localRecs, cloudRecs, preferCloud) {
+        const out = {};
+        const l = localRecs && typeof localRecs === 'object' ? localRecs : {};
+        const c = cloudRecs && typeof cloudRecs === 'object' ? cloudRecs : {};
+        const keys = new Set([...Object.keys(l), ...Object.keys(c)]);
+        keys.forEach(k => {
+          const lv = l[k];
+          const cv = c[k];
+          if (lv && !cv) out[k] = lv;
+          else if (!lv && cv) out[k] = cv;
+          else if (lv && cv) out[k] = preferCloud ? cv : lv;
+        });
+        return sanitizeRecordsForCloud(out);
       }
 
       async function loadOwnCloudSheets(user) {
@@ -3619,26 +4121,33 @@
               });
               if (!state.activeStaffId) state.activeStaffId = d.staffId;
               changed = true;
-            } else if (
-              (!localMatch.records || Object.keys(localMatch.records).length === 0) &&
-              d.records &&
-              Object.keys(d.records).length > 0
-            ) {
-              localMatch.records = d.records;
-              changed = true;
-            } else if (localTs > 0 && cloudUpdatedMs > localTs + 2000) {
-              localMatch.name = d.name || localMatch.name;
-              localMatch.dutyRate = Number(d.dutyRate) || 0;
-              localMatch.otRate = Number(d.otRate) || 0;
-              localMatch.records = d.records && typeof d.records === 'object' ? d.records : {};
-              changed = true;
+            } else {
+              const preferCloud = localTs > 0 && cloudUpdatedMs > localTs + 2000;
+              const merged = mergeRecordsSafe(localMatch.records, d.records, preferCloud);
+              const prevJson = JSON.stringify(sanitizeRecordsForCloud(localMatch.records));
+              const nextJson = JSON.stringify(merged);
+              if (prevJson !== nextJson) {
+                localMatch.records = merged;
+                changed = true;
+              }
+              if (preferCloud) {
+                localMatch.name = d.name || localMatch.name;
+                localMatch.dutyRate = Number(d.dutyRate) || 0;
+                localMatch.otRate = Number(d.otRate) || 0;
+                changed = true;
+              }
             }
           });
           if (changed) {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-            localStorage.setItem(LOCAL_TS_KEY, String(Date.now()));
+            safePersistState();
           }
+          await loadOwnCloudPhotos(user);
+          await syncUserProfileToCloud(user);
           await syncAllLocalStaffToCloud(false);
+          for (const s of state.staff) {
+            const p = getStaffPhotoSrc(s);
+            if (p) await syncStaffPhotoToCloud(s.id, p);
+          }
         } catch (error) {
           handleFirestoreError(error, OperationType.LIST, path);
         }
@@ -3650,7 +4159,27 @@
           adminOverviewUnsub = null;
         }
         adminOverviewListening = false;
+        adminOverviewLastDoc = null;
+        adminOverviewHasMore = false;
         adminRemoteSheets = [];
+        adminProfileCache.clear();
+        adminStaffPhotoCache.clear();
+      }
+
+      function mapAdminSheetDoc(docSnap) {
+        const d = docSnap.data();
+        return {
+          docId: docSnap.id,
+          ownerUid: d.ownerUid,
+          ownerEmail: d.ownerEmail || '',
+          staffId: d.staffId,
+          id: docSnap.id,
+          name: d.name || 'Staff',
+          dutyRate: Number(d.dutyRate) || 0,
+          otRate: Number(d.otRate) || 0,
+          records: d.records && typeof d.records === 'object' ? d.records : {},
+          updatedAtMs: d.updatedAt && typeof d.updatedAt.toMillis === 'function' ? d.updatedAt.toMillis() : 0
+        };
       }
 
       function ensureAdminOverviewListener() {
@@ -3658,26 +4187,22 @@
         if (adminOverviewListening) return;
         adminOverviewListening = true;
         const path = 'staff_sheets';
-        const q = query(collection(fbDb, path), limit(100));
+        const q = query(collection(fbDb, path), orderBy('updatedAt', 'desc'), limit(ADMIN_PAGE_SIZE));
         adminOverviewUnsub = onSnapshot(
           q,
           snap => {
-            const list = [];
-            snap.forEach(docSnap => {
-              const d = docSnap.data();
-              list.push({
-                docId: docSnap.id,
-                ownerUid: d.ownerUid,
-                ownerEmail: d.ownerEmail || '',
-                staffId: d.staffId,
-                id: docSnap.id,
-                name: d.name || 'Staff',
-                dutyRate: Number(d.dutyRate) || 0,
-                otRate: Number(d.otRate) || 0,
-                records: d.records && typeof d.records === 'object' ? d.records : {}
-              });
-            });
-            adminRemoteSheets = list;
+            const firstPage = [];
+            snap.forEach(docSnap => firstPage.push(mapAdminSheetDoc(docSnap)));
+            const firstIds = new Set(firstPage.map(x => x.docId));
+            const olderKept = adminRemoteSheets.filter(x => !firstIds.has(x.docId) && adminOverviewLastDoc);
+            adminRemoteSheets = [...firstPage, ...olderKept];
+            if (snap.docs.length > 0 && !adminOverviewLastDoc) {
+              adminOverviewLastDoc = snap.docs[snap.docs.length - 1];
+              adminOverviewHasMore = snap.docs.length === ADMIN_PAGE_SIZE;
+            } else if (!adminOverviewLastDoc) {
+              adminOverviewHasMore = false;
+            }
+            hydrateAdminRemotePhotos(firstPage);
             if (state.viewMode === 'overview') {
               render();
             }
@@ -3689,6 +4214,36 @@
         );
       }
 
+      async function loadMoreAdminOverview() {
+        if (!fbDb || !isCurrentUserAdmin() || !adminOverviewLastDoc || adminOverviewLoadingMore) return;
+        adminOverviewLoadingMore = true;
+        render();
+        const path = 'staff_sheets';
+        try {
+          const q = query(
+            collection(fbDb, path),
+            orderBy('updatedAt', 'desc'),
+            startAfter(adminOverviewLastDoc),
+            limit(ADMIN_PAGE_SIZE)
+          );
+          const snap = await getDocs(q);
+          const extra = [];
+          snap.forEach(docSnap => extra.push(mapAdminSheetDoc(docSnap)));
+          const existingIds = new Set(adminRemoteSheets.map(x => x.docId));
+          extra.forEach(item => {
+            if (!existingIds.has(item.docId)) adminRemoteSheets.push(item);
+          });
+          adminOverviewLastDoc = snap.docs.length ? snap.docs[snap.docs.length - 1] : adminOverviewLastDoc;
+          adminOverviewHasMore = snap.docs.length === ADMIN_PAGE_SIZE;
+          hydrateAdminRemotePhotos(extra);
+        } catch (err) {
+          showToast('Could not load more staff');
+        } finally {
+          adminOverviewLoadingMore = false;
+          if (state.viewMode === 'overview') render();
+        }
+      }
+
       async function initFirebase() {
         try {
           const cfg = await fetch('/firebase-applet-config.json').then(r => r.json());
@@ -3698,27 +4253,39 @@
             ? getFirestore(fbApp, cfg.firestoreDatabaseId)
             : getFirestore(fbApp);
           fbGoogleProvider = new GoogleAuthProvider();
-          SCOPES.forEach(scope => fbGoogleProvider.addScope(scope));
+          fbSheetsProvider = new GoogleAuthProvider();
+          SCOPES.forEach(scope => fbSheetsProvider.addScope(scope));
           testConnection();
 
           onAuthStateChanged(fbAuth, async user => {
             authUser = user;
             authReady = true;
             cloudSyncReady = false;
+            hasPendingCloudChanges = false;
             if (!user) {
               cachedAccessToken = null;
+              isDbAdmin = false;
+              lastSyncedProfileHash = '';
+              unsubscribeAdminOverview();
             }
             knownCloudDocs.clear();
             lastSyncedHash.clear();
+            knownPhotoDocs.clear();
+            lastSyncedPhotoHash.clear();
 
             if (user && user.emailVerified) {
               const prevUid = localStorage.getItem(OWNER_UID_KEY);
               if (prevUid && prevUid !== user.uid) {
                 state = defaultState();
-                localStorage.removeItem(STORAGE_KEY);
-                localStorage.removeItem(LOCAL_TS_KEY);
+                try {
+                  localStorage.removeItem(STORAGE_KEY);
+                  localStorage.removeItem(LOCAL_TS_KEY);
+                } catch {}
+                unsubscribeAdminOverview();
+                inspectedRemoteStaff = null;
               }
-              localStorage.setItem(OWNER_UID_KEY, user.uid);
+              try { localStorage.setItem(OWNER_UID_KEY, user.uid); } catch {}
+              await checkOwnAdminRecord(user);
             }
 
             if (!isCurrentUserAdmin()) {
@@ -3726,7 +4293,7 @@
               unsubscribeAdminOverview();
               if (state.viewMode === 'overview') {
                 state.viewMode = 'sheet';
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                safePersistState();
               }
             }
 
@@ -3739,6 +4306,7 @@
               try {
                 await loadOwnCloudSheets(user);
                 uiSyncState = 'synced';
+                hasPendingCloudChanges = false;
                 uiLastSyncAt = Date.now();
               } catch {
                 uiSyncState = (typeof navigator !== 'undefined' && navigator.onLine === false) ? 'offline' : 'failed';
@@ -3764,12 +4332,36 @@
         }
       }
 
+      function safePersistState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          localStorage.setItem(LOCAL_TS_KEY, String(Date.now()));
+          return true;
+        } catch (err) {
+          if (err && (err.name === 'QuotaExceededError' || err.code === 22 || err.code === 1014)) {
+            showToast('Device storage full — export JSON backup to stay safe');
+          }
+          return false;
+        }
+      }
+
+      function saveRecoverySnapshot(reason) {
+        try {
+          const payload = {
+            savedAt: Date.now(),
+            reason: reason || 'auto',
+            state
+          };
+          localStorage.setItem(RECOVERY_KEY, JSON.stringify(payload));
+        } catch {}
+      }
+
       function saveState() {
         if (!isCurrentUserAdmin() && state.viewMode === 'overview') {
           state.viewMode = 'sheet';
         }
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        localStorage.setItem(LOCAL_TS_KEY, String(Date.now()));
+        safePersistState();
+        hasPendingCloudChanges = isAuthenticatedUser();
         scheduleCloudSync();
       }
 
@@ -3893,16 +4485,17 @@
         return staff.records[dateKey] || { a: false, b: false, c: false, note: '' };
       }
 
-      function setEntry(staff, dateKey, patch) {
+      function setEntry(staff, dateKey, patch, skipSave) {
         if (!staff.records) staff.records = {};
         const prev = getEntry(staff, dateKey);
         const next = Object.assign({}, prev, patch);
+        next.note = typeof next.note === 'string' ? next.note.trim().slice(0, 200) : '';
         if (!next.a && !next.b && !next.c && !next.note) {
           delete staff.records[dateKey];
         } else {
           staff.records[dateKey] = next;
         }
-        saveState();
+        if (!skipSave) saveState();
       }
 
       function calcRow(entry) {
@@ -3982,7 +4575,17 @@
       let activeCycleDates = [];
       let heroObserver = null;
       let pickerYear = state.activeYear;
-      const sheetOrder = ['photoCropBackdrop', 'photoActionBackdrop', 'confirmSheetBackdrop', 'customShiftsBackdrop', 'daySheetBackdrop', 'cycleActionsBackdrop', 'cyclePickerBackdrop', 'profileModal', 'toolsSheetBackdrop', 'profileSheetBackdrop'];
+      const sheetOrder = ['photoViewerBackdrop', 'photoCropBackdrop', 'photoActionBackdrop', 'goalSheetBackdrop', 'confirmSheetBackdrop', 'customShiftsBackdrop', 'daySheetBackdrop', 'cycleActionsBackdrop', 'cyclePickerBackdrop', 'profileModal', 'toolsSheetBackdrop', 'profileSheetBackdrop'];
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && openSheetStack.length > 0) {
+          const topId = openSheetStack[openSheetStack.length - 1];
+          if (topId === 'photoCropBackdrop') {
+            cancelPhotoCrop();
+          } else {
+            closeSheet(topId);
+          }
+        }
+      });
       let openSheetStack = [];
       let popstateSuppressCount = 0;
 
@@ -4504,22 +5107,29 @@
             nameErr.textContent = 'Please enter your name.';
             nameErr.classList.add('visible');
             valid = false;
+          } else if (name.length > 100) {
+            nameInput.classList.add('is-invalid');
+            nameErr.textContent = 'Name must be 100 characters or fewer.';
+            nameErr.classList.add('visible');
+            valid = false;
           } else {
             nameInput.classList.remove('is-invalid');
             nameErr.classList.remove('visible');
           }
-          if (dutyRaw === '' || Number(dutyRaw) < 0 || Number.isNaN(Number(dutyRaw))) {
+          const dutyNum = Number(dutyRaw);
+          const otNum = Number(otRaw);
+          if (dutyRaw === '' || !Number.isFinite(dutyNum) || dutyNum < 0 || dutyNum > 1000000) {
             dutyInput.classList.add('is-invalid');
-            dutyErr.textContent = 'Enter 0 or more.';
+            dutyErr.textContent = 'Enter a rate between 0 and 1,000,000.';
             dutyErr.classList.add('visible');
             valid = false;
           } else {
             dutyInput.classList.remove('is-invalid');
             dutyErr.classList.remove('visible');
           }
-          if (otRaw === '' || Number(otRaw) < 0 || Number.isNaN(Number(otRaw))) {
+          if (otRaw === '' || !Number.isFinite(otNum) || otNum < 0 || otNum > 1000000) {
             otInput.classList.add('is-invalid');
-            otErr.textContent = 'Enter 0 or more.';
+            otErr.textContent = 'Enter a rate between 0 and 1,000,000.';
             otErr.classList.add('visible');
             valid = false;
           } else {
@@ -4599,9 +5209,10 @@
         closeSheet('profileModal');
         openConfirmSheet({
           title: 'Delete Staff Profile',
-          message: `Remove "${staff.name}" and their saved shifts from this device?`,
+          message: `Remove "${staff.name}" and their saved shifts? A recovery copy is kept until Undo expires.`,
           confirmLabel: 'Delete Staff',
           onConfirm: () => {
+            saveRecoverySnapshot('delete_staff');
             const idx = state.staff.findIndex(s => s.id === staff.id);
             if (idx === -1) return;
             const removedStaff = JSON.parse(JSON.stringify(staff));
@@ -4610,6 +5221,7 @@
             state.activeStaffId = state.staff.length ? state.staff[0].id : null;
             saveState();
             const pendingDeleteTimer = setTimeout(() => {
+              uiStoreRemove(getStaffPhotoKey(removedStaff.id));
               deleteCloudSheet(removedStaff.id).catch(() => {});
             }, 4200);
             haptic(20);
@@ -4641,27 +5253,27 @@
         const otRate = Number(otRaw) || 0;
 
         let valid = true;
-        if (!name) {
+        if (!name || name.length > 100) {
           nameEl.classList.add('is-invalid');
-          nameErr.textContent = 'Please enter a staff name.';
+          nameErr.textContent = !name ? 'Please enter a staff name.' : 'Keep name under 100 characters.';
           nameErr.classList.add('visible');
           valid = false;
         } else {
           nameEl.classList.remove('is-invalid');
           nameErr.classList.remove('visible');
         }
-        if (dutyRaw === '' || Number(dutyRaw) < 0 || Number.isNaN(Number(dutyRaw))) {
+        if (dutyRaw === '' || Number(dutyRaw) < 0 || Number(dutyRaw) > 1000000 || Number.isNaN(Number(dutyRaw))) {
           dutyEl.classList.add('is-invalid');
-          dutyErr.textContent = 'Enter 0 or more.';
+          dutyErr.textContent = 'Enter a value between 0 and 10,00,000.';
           dutyErr.classList.add('visible');
           valid = false;
         } else {
           dutyEl.classList.remove('is-invalid');
           dutyErr.classList.remove('visible');
         }
-        if (otRaw === '' || Number(otRaw) < 0 || Number.isNaN(Number(otRaw))) {
+        if (otRaw === '' || Number(otRaw) < 0 || Number(otRaw) > 1000000 || Number.isNaN(Number(otRaw))) {
           otEl.classList.add('is-invalid');
-          otErr.textContent = 'Enter 0 or more.';
+          otErr.textContent = 'Enter a value between 0 and 10,00,000.';
           otErr.classList.add('visible');
           valid = false;
         } else {
@@ -4678,6 +5290,7 @@
           state.viewMode = 'sheet';
           if (typeof pendingStaffPhoto === 'string') {
             uiStoreSet(getStaffPhotoKey(id), pendingStaffPhoto);
+            syncStaffPhotoToCloud(id, pendingStaffPhoto);
           }
           pendingStaffPhoto = undefined;
           closeSheet('profileModal');
@@ -4699,9 +5312,11 @@
             staff.dutyRate = dutyRate;
             staff.otRate = otRate;
             if (pendingStaffPhoto === null) {
-              uiStoreRemove(getStaffPhotoKey(staff.id));
+              uiStoreSet(getStaffPhotoKey(staff.id), '__removed__');
+              syncStaffPhotoToCloud(staff.id, '');
             } else if (typeof pendingStaffPhoto === 'string') {
               uiStoreSet(getStaffPhotoKey(staff.id), pendingStaffPhoto);
+              syncStaffPhotoToCloud(staff.id, pendingStaffPhoto);
             }
             pendingStaffPhoto = undefined;
             closeSheet('profileModal');
@@ -5051,11 +5666,11 @@
 
       async function ensureSheetsAccessToken() {
         if (cachedAccessToken) return cachedAccessToken;
-        const result = await signInWithGoogle();
-        if (!result || !cachedAccessToken) {
+        const token = await requestSheetsAccessToken();
+        if (!token) {
           throw new Error('PERMISSION_CANCELLED');
         }
-        return cachedAccessToken;
+        return token;
       }
 
       function throwIfAuthError(res) {
@@ -5181,8 +5796,9 @@
               if (code === 'AUTH_EXPIRED') {
                 showToast('Session expired — tap Backup to Google Sheets again');
               } else if (code === 'PERMISSION_DENIED') {
-                if (fbGoogleProvider) {
-                  fbGoogleProvider.setCustomParameters({ prompt: 'consent' });
+                sheetsRequireConsent = true;
+                if (fbSheetsProvider) {
+                  fbSheetsProvider.setCustomParameters({ prompt: 'consent' });
                 }
                 showToast('Please allow Google Sheets permission and try again');
               } else if (code === 'PERMISSION_CANCELLED') {
@@ -5390,7 +6006,8 @@
         const prevTotals = calcCycleTotals(staff, state.activeYear, state.activeCycle);
         const prevMap = {};
         keys.forEach(k => { prevMap[k] = Object.assign({}, getEntry(staff, k)); });
-        keys.forEach(k => setEntry(staff, k, patch));
+        keys.forEach(k => setEntry(staff, k, patch, true));
+        saveState();
         const count = keys.length;
         haptic(15);
         exitSelectMode(true);
@@ -5400,7 +6017,8 @@
           ? `${count} day${count === 1 ? '' : 's'} marked`
           : `Updated ${count} day${count === 1 ? '' : 's'}`;
         handlePostMutationFeedback(staff, prevTotals, nextTotals, label, () => {
-          keys.forEach(k => setEntry(staff, k, prevMap[k]));
+          keys.forEach(k => setEntry(staff, k, prevMap[k], true));
+          saveState();
           render();
         });
       }
@@ -5514,12 +6132,14 @@
         const dates = getCycleDates(state.activeYear, state.activeCycle);
         const prevMap = {};
         dates.forEach(d => { prevMap[d.key] = Object.assign({}, getEntry(staff, d.key)); });
-        dates.forEach(d => setEntry(staff, d.key, { a: true }));
+        dates.forEach(d => setEntry(staff, d.key, { a: true }, true));
+        saveState();
         haptic(15);
         render();
         const nextTotals = calcCycleTotals(staff, state.activeYear, state.activeCycle);
         handlePostMutationFeedback(staff, prevTotals, nextTotals, 'Marked Shift A for cycle', () => {
-          dates.forEach(d => setEntry(staff, d.key, prevMap[d.key]));
+          dates.forEach(d => setEntry(staff, d.key, prevMap[d.key], true));
+          saveState();
           render();
         });
       });
@@ -5537,14 +6157,16 @@
         dates.forEach((d, idx) => {
           if (prevDates[idx]) {
             const pe = getEntry(staff, prevDates[idx].key);
-            setEntry(staff, d.key, { a: pe.a, b: pe.b, c: pe.c });
+            setEntry(staff, d.key, { a: pe.a, b: pe.b, c: pe.c }, true);
           }
         });
+        saveState();
         haptic(15);
         render();
         const nextTotals = calcCycleTotals(staff, state.activeYear, state.activeCycle);
         handlePostMutationFeedback(staff, prevTotals, nextTotals, 'Copied previous cycle', () => {
-          dates.forEach(d => setEntry(staff, d.key, prevMap[d.key]));
+          dates.forEach(d => setEntry(staff, d.key, prevMap[d.key], true));
+          saveState();
           render();
         });
       });
@@ -5561,32 +6183,39 @@
           message: `Clear all shifts for ${staff.name} in ${CYCLES[state.activeCycle].label} ${state.activeYear}?`,
           confirmLabel: 'Clear Cycle',
           onConfirm: () => {
+            saveRecoverySnapshot('clear_cycle');
             const prevMap = {};
             dates.forEach(d => { prevMap[d.key] = Object.assign({}, getEntry(staff, d.key)); });
-            dates.forEach(d => setEntry(staff, d.key, { a: false, b: false, c: false }));
+            dates.forEach(d => setEntry(staff, d.key, { a: false, b: false, c: false }, true));
+            saveState();
             haptic(15);
             render();
             showToast('Cleared cycle shifts', () => {
-              dates.forEach(d => setEntry(staff, d.key, prevMap[d.key]));
+              dates.forEach(d => setEntry(staff, d.key, prevMap[d.key], true));
+              saveState();
               render();
             });
           }
         });
       });
 
-      /* Reset with Confirmation Sheet + Undo */
+      /* Reset with Confirmation Sheet + Recovery Snapshot + Undo */
       function confirmResetAll() {
         openConfirmSheet({
           title: 'Reset All Records',
-          message: 'Clear all saved attendance records on this device?',
+          message: 'Clear all saved attendance records? Tip: Download a Full Backup (.json) first so nothing is lost.',
           confirmLabel: 'Reset',
           onConfirm: () => {
+            saveRecoverySnapshot('reset_all');
             const prevSnapshot = JSON.stringify(state);
             const oldStaffIds = state.staff.map(s => s.id);
-            localStorage.removeItem(STORAGE_KEY);
             state = defaultState();
+            safePersistState();
             const pendingDeleteTimer = setTimeout(() => {
-              oldStaffIds.forEach(sid => deleteCloudSheet(sid).catch(() => {}));
+              oldStaffIds.forEach(sid => {
+                uiStoreRemove(getStaffPhotoKey(sid));
+                deleteCloudSheet(sid).catch(() => {});
+              });
             }, 4200);
             haptic(20);
             render();
@@ -5888,6 +6517,7 @@
       });
       document.getElementById('photoUseGoogleBtn').addEventListener('click', () => {
         uiStoreRemove(getAccountPhotoKey());
+        syncUserProfileToCloud();
         closeSheet('photoActionBackdrop');
         syncAuthUI();
         render();
@@ -5900,6 +6530,7 @@
           } else {
             uiStoreRemove(getAccountPhotoKey());
           }
+          syncUserProfileToCloud();
           closeSheet('photoActionBackdrop');
           syncAuthUI();
           render();
@@ -5908,7 +6539,7 @@
           pendingStaffPhoto = null;
           syncModalAvatarUI(document.getElementById('modalName').value, null);
           closeSheet('photoActionBackdrop');
-          showToast('Photo removed');
+          showToast('Photo removed — tap Save');
         }
       });
 
@@ -5985,26 +6616,28 @@
       document.getElementById('photoCropCancelBtn').addEventListener('click', cancelPhotoCrop);
       document.getElementById('photoCropSaveBtn').addEventListener('click', () => {
         if (!cropState.img) return;
+        const size = 160;
         const out = document.createElement('canvas');
-        out.width = 256;
-        out.height = 256;
+        out.width = size;
+        out.height = size;
         const ctx = out.getContext('2d');
-        const ratio = 256 / 240;
+        const ratio = size / 240;
         const s = cropState.baseScale * cropState.zoom * ratio;
         const dw = cropState.w * s;
         const dh = cropState.h * s;
-        const dx = (256 - dw) / 2 + cropState.offX * ratio;
-        const dy = (256 - dh) / 2 + cropState.offY * ratio;
+        const dx = (size - dw) / 2 + cropState.offX * ratio;
+        const dy = (size - dh) / 2 + cropState.offY * ratio;
         ctx.drawImage(cropState.img, dx, dy, dw, dh);
-        const dataUrl = out.toDataURL('image/jpeg', 0.85);
+        const dataUrl = out.toDataURL('image/jpeg', 0.78);
         cancelPhotoCrop();
 
         if (photoTarget.kind === 'account') {
           if (uiStoreSet(getAccountPhotoKey(), dataUrl)) {
+            syncUserProfileToCloud();
             haptic(12);
             syncAuthUI();
             render();
-            showToast('Profile photo updated');
+            showToast('Profile photo updated & synced');
           }
         } else {
           pendingStaffPhoto = dataUrl;
@@ -6013,6 +6646,7 @@
           showToast('Photo ready — tap Save');
         }
       });
+      document.getElementById('photoViewerCloseX')?.addEventListener('click', () => closeSheet('photoViewerBackdrop'));
 
       /* Auth Topbar & Tools Sheet Wiring */
       document.getElementById('authHeaderBtn').addEventListener('click', () => {
@@ -6059,7 +6693,158 @@
 
       document.getElementById('toolsSheetCloseX').addEventListener('click', () => closeSheet('toolsSheetBackdrop'));
       document.getElementById('toolsSheetCloseBtn').addEventListener('click', () => closeSheet('toolsSheetBackdrop'));
+      /* Full JSON Backup & Safe Restore */
+      function exportFullJsonBackup() {
+        const payload = {
+          app: 'hajri-register',
+          version: 2,
+          exportedAt: new Date().toISOString(),
+          ownerEmail: authUser?.email || '',
+          state
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const day = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `hajri-backup-${day}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        haptic(12);
+        showToast('Full JSON backup saved');
+      }
+
+      function handleRestoreJsonFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || ''));
+            const incomingState = parsed && parsed.state && Array.isArray(parsed.state.staff) ? parsed.state : (parsed && Array.isArray(parsed.staff) ? parsed : null);
+            if (!incomingState) {
+              showToast('Invalid backup file format');
+              return;
+            }
+            const cleanStaff = incomingState.staff
+              .filter(s => s && typeof s === 'object' && String(s.name || '').trim())
+              .map(s => ({
+                id: sanitizeStaffId(s.id || ('s_' + Date.now())),
+                name: String(s.name).trim().slice(0, 100),
+                dutyRate: Math.min(1000000, Math.max(0, Number(s.dutyRate) || 0)),
+                otRate: Math.min(1000000, Math.max(0, Number(s.otRate) || 0)),
+                records: sanitizeRecordsForCloud(s.records)
+              }));
+            if (!cleanStaff.length) {
+              showToast('Backup file has no staff records');
+              return;
+            }
+            const totalDays = cleanStaff.reduce((sum, s) => sum + Object.keys(s.records).length, 0);
+            openConfirmSheet({
+              title: 'Restore Backup',
+              message: `Merge ${cleanStaff.length} staff profile(s) and ${totalDays} attendance day(s) from "${file.name}" into your register? Existing dates stay safe.`,
+              confirmLabel: 'Restore Safely',
+              isDanger: false,
+              onConfirm: () => {
+                saveRecoverySnapshot('before_restore');
+                const prevSnapshot = JSON.stringify(state);
+                cleanStaff.forEach(imp => {
+                  const match = state.staff.find(s => sanitizeStaffId(s.id) === imp.id || s.name.toLowerCase() === imp.name.toLowerCase());
+                  if (match) {
+                    match.records = mergeRecordsSafe(match.records, imp.records, false);
+                    if (!match.dutyRate && imp.dutyRate) match.dutyRate = imp.dutyRate;
+                    if (!match.otRate && imp.otRate) match.otRate = imp.otRate;
+                  } else {
+                    state.staff.push(imp);
+                  }
+                });
+                if (!state.activeStaffId && state.staff.length) state.activeStaffId = state.staff[0].id;
+                saveState();
+                haptic(16);
+                render();
+                showToast(`Restored ${cleanStaff.length} profile(s)`, () => {
+                  state = JSON.parse(prevSnapshot);
+                  saveState();
+                  render();
+                });
+              }
+            });
+          } catch {
+            showToast('Could not read JSON backup file');
+          }
+        };
+        reader.onerror = () => showToast('Failed to read file');
+        reader.readAsText(file);
+      }
+
+      /* Personal Monthly Goal Helpers */
+      function getGoalsMap() {
+        try {
+          const parsed = JSON.parse(uiStoreGet(UI_GOALS_KEY, '{}') || '{}');
+          return parsed && typeof parsed === 'object' ? parsed : {};
+        } catch {
+          return {};
+        }
+      }
+      function getStaffGoal(staffId) {
+        const m = getGoalsMap();
+        const g = m[sanitizeStaffId(staffId)];
+        return g && typeof g === 'object' ? { duty: Number(g.duty) || 0, salary: Number(g.salary) || 0 } : { duty: 0, salary: 0 };
+      }
+      function saveStaffGoal(staffId, duty, salary) {
+        const m = getGoalsMap();
+        const id = sanitizeStaffId(staffId);
+        if (!duty && !salary) delete m[id];
+        else m[id] = { duty: Math.max(0, Math.min(31, Number(duty) || 0)), salary: Math.max(0, Math.min(1000000, Number(salary) || 0)) };
+        uiStoreSet(UI_GOALS_KEY, JSON.stringify(m));
+      }
+      function openGoalSheet(staff) {
+        if (!staff) return;
+        const g = getStaffGoal(staff.id);
+        const dutyEl = document.getElementById('goalDutyInput');
+        const salEl = document.getElementById('goalSalaryInput');
+        if (dutyEl) dutyEl.value = g.duty ? String(g.duty) : '';
+        if (salEl) salEl.value = g.salary ? String(g.salary) : '';
+        haptic(6);
+        openSheet('goalSheetBackdrop');
+      }
+      document.getElementById('goalSheetCloseX')?.addEventListener('click', () => closeSheet('goalSheetBackdrop'));
+      document.getElementById('goalClearBtn')?.addEventListener('click', () => {
+        const staff = getActiveStaff();
+        if (!staff) return;
+        saveStaffGoal(staff.id, 0, 0);
+        closeSheet('goalSheetBackdrop');
+        render();
+        showToast('Monthly goal cleared');
+      });
+      document.getElementById('goalForm')?.addEventListener('submit', e => {
+        e.preventDefault();
+        const staff = getActiveStaff();
+        if (!staff) return;
+        const duty = Number(document.getElementById('goalDutyInput')?.value) || 0;
+        const salary = Number(document.getElementById('goalSalaryInput')?.value) || 0;
+        saveStaffGoal(staff.id, duty, salary);
+        closeSheet('goalSheetBackdrop');
+        haptic(10);
+        render();
+        showToast(duty || salary ? 'Monthly goal saved' : 'Monthly goal cleared');
+      });
+
       document.getElementById('sheetExportCsvBtn').addEventListener('click', () => { closeSheet('toolsSheetBackdrop'); exportCSV(); });
+      document.getElementById('sheetExportJsonBtn')?.addEventListener('click', () => { closeSheet('toolsSheetBackdrop'); exportFullJsonBackup(); });
+      document.getElementById('sheetRestoreJsonBtn')?.addEventListener('click', () => {
+        const inp = document.getElementById('restoreJsonInput');
+        if (inp) { inp.value = ''; inp.click(); }
+      });
+      document.getElementById('restoreJsonInput')?.addEventListener('change', e => {
+        const f = e.target.files && e.target.files[0];
+        e.target.value = '';
+        if (f) {
+          closeSheet('toolsSheetBackdrop');
+          handleRestoreJsonFile(f);
+        }
+      });
       document.getElementById('sheetExportGSheetBtn').addEventListener('click', () => { closeSheet('toolsSheetBackdrop'); backupToGoogleSheets(); });
       document.getElementById('sheetResetBtn').addEventListener('click', () => { closeSheet('toolsSheetBackdrop'); confirmResetAll(); });
       document.getElementById('stickySummaryBar').addEventListener('click', () => {
@@ -6301,7 +7086,19 @@
         `;
       }
 
-      function renderInsightsMarkup(insights, totals) {
+      function calcShiftMix(staff, dates) {
+        let a = 0; let b = 0; let c = 0;
+        if (!staff || !Array.isArray(dates)) return { a, b, c, total: 0 };
+        dates.forEach(d => {
+          const en = getEntry(staff, d.key);
+          if (en.a) a += 1;
+          if (en.b) b += 1;
+          if (en.c) c += 1;
+        });
+        return { a, b, c, total: a + b + c };
+      }
+
+      function renderInsightsMarkup(insights, totals, staff) {
         if (!insights || uiStoreGet(UI_INSIGHTS_DISMISS_KEY, '') === '1') return '';
         const diffHtml = !insights.hasPrev
           ? `<span class="neg-amt">No prior cycle</span>`
@@ -6310,6 +7107,10 @@
             : insights.prevDiff < 0
               ? `<span class="insight-val neg-amt">-${formatINR(Math.abs(insights.prevDiff))}</span>`
               : `<span class="insight-val neg-amt">Same as last</span>`;
+        const mix = calcShiftMix(staff || getActiveStaff(), totals ? totals.dates : []);
+        const mixPctA = mix.total > 0 ? Math.round((mix.a / mix.total) * 100) : 0;
+        const mixPctB = mix.total > 0 ? Math.round((mix.b / mix.total) * 100) : 0;
+        const mixPctC = mix.total > 0 ? Math.max(0, 100 - mixPctA - mixPctB) : 0;
         return `
           <div class="insights-wrap" id="insightsWrap" role="region" aria-label="Cycle insights">
             <div class="insights-scroller">
@@ -6327,6 +7128,20 @@
                 </div>
                 <div class="insight-val amt-nowrap">${formatINR(insights.avgPerDuty)}</div>
                 <div class="insight-sub">${totals.totalDuty} duty</div>
+              </div>
+              <div class="insight-card">
+                <div class="insight-head">
+                  <span class="insight-icon" aria-hidden="true">◔</span>
+                  <span>Shift mix</span>
+                </div>
+                <div class="shift-mix-bar" aria-hidden="true">
+                  ${mix.total > 0 ? `
+                    ${mix.a ? `<span class="shift-mix-seg is-a" style="width:${mixPctA}%;"></span>` : ''}
+                    ${mix.b ? `<span class="shift-mix-seg is-b" style="width:${mixPctB}%;"></span>` : ''}
+                    ${mix.c ? `<span class="shift-mix-seg is-c" style="width:${mixPctC}%;"></span>` : ''}
+                  ` : ''}
+                </div>
+                <div class="shift-mix-legend"><span>A:${mix.a}</span><span>B:${mix.b}</span><span>C:${mix.c}</span></div>
               </div>
               <div class="insight-card">
                 <div class="insight-head">
@@ -6535,8 +7350,10 @@
         ctx.lineWidth = 3;
         ctx.stroke();
 
-        /* Avatar Circle */
-        const photoSrc = (!inspectedRemoteStaff && getStaffPhotoSrc(staff)) || getAccountPhotoSrc();
+        /* Avatar Circle (never leak owner photo onto a remote staff summary card) */
+        const photoSrc = inspectedRemoteStaff
+          ? getRemoteStaffPhotoSrc(inspectedRemoteStaff)
+          : (getStaffPhotoSrc(staff) || getAccountPhotoSrc());
         const avatarImg = await loadImageForCanvas(photoSrc);
         const ax = 120;
         const ay = 208;
@@ -6829,9 +7646,54 @@
             <div class="hero-meta-row">
               <span class="hero-breakdown" id="kpiBreakdown">${breakdownText}</span>
             </div>
+            ${!isReadOnlyRemote ? (() => {
+              const g = getStaffGoal(staff.id);
+              const hasGoal = g.duty > 0 || g.salary > 0;
+              const pctSalary = g.salary > 0 ? Math.min(100, Math.round((totals.salary / g.salary) * 100)) : -1;
+              const pctDuty = g.duty > 0 ? Math.min(100, Math.round((totals.totalDuty / g.duty) * 100)) : -1;
+              const mainPct = pctSalary >= 0 ? pctSalary : (pctDuty >= 0 ? pctDuty : 0);
+              const goalTitle = !hasGoal
+                ? 'Set a monthly duty or salary target'
+                : (g.salary > 0 && g.duty > 0
+                  ? `Goal: ${totals.totalDuty}/${g.duty} duty · ${formatINR(totals.salary)} / ${formatINR(g.salary)}`
+                  : (g.salary > 0
+                    ? `Salary goal: ${formatINR(totals.salary)} / ${formatINR(g.salary)}`
+                    : `Duty goal: ${totals.totalDuty} / ${g.duty} duties`));
+              return `
+                <button type="button" id="heroGoalBtn" class="hero-goal-row" aria-label="Edit monthly goal">
+                  <div class="hero-goal-copy">
+                    <span class="hero-goal-title" id="heroGoalTitle">${escapeHTML(goalTitle)}</span>
+                    ${hasGoal ? `<div class="hero-goal-bar" aria-hidden="true"><div class="hero-goal-fill" id="heroGoalFill" style="width:${mainPct}%;"></div></div>` : ''}
+                  </div>
+                  <span class="hero-goal-pct" id="heroGoalPct">${hasGoal ? `${mainPct}%` : 'Set →'}</span>
+                </button>
+              `;
+            })() : ''}
           </section>
-          ${funOn && !selectMode ? `<div id="engagementLiveHost">${renderStreakMarkup(streakInfo)}${renderInsightsMarkup(insightsData, totals)}</div>` : ''}
+          ${funOn && !selectMode ? `<div id="engagementLiveHost">${renderStreakMarkup(streakInfo)}${renderInsightsMarkup(insightsData, totals, staff)}</div>` : ''}
         `;
+
+        const todayObj = totals.dates.find(d => d.isToday);
+        const todayQuickHtml = (!isReadOnlyRemote && !selectMode && todayObj) ? (() => {
+          const tEn = getEntry(staff, todayObj.key);
+          const { duty: tDuty, ot: tOt } = calcRow(tEn);
+          const tSub = tDuty === 0 ? 'Tap a shift to log today instantly' : (tOt > 0 ? `Logged: ${tDuty} duty + ${tOt} OT` : `Logged: ${tDuty} duty`);
+          return `
+            <div class="today-quick-card" id="todayQuickCard" role="region" aria-label="Quick mark today's attendance">
+              <div class="today-quick-meta">
+                <div class="today-quick-title">Today · ${escapeHTML(`${todayObj.dayNum} ${todayObj.monthShort}`)}</div>
+                <div class="today-quick-sub" id="todayQuickSub">${escapeHTML(tSub)}</div>
+              </div>
+              <div class="today-quick-btns">
+                ${['a', 'b', 'c'].map(s => `
+                  <button type="button" class="today-pill-btn ${tEn[s] ? 'is-on' : ''}" data-today-shift="${s}" data-today-key="${todayObj.key}" aria-pressed="${tEn[s] ? 'true' : 'false'}" aria-label="Toggle Shift ${s.toUpperCase()} for today">
+                    ${s.toUpperCase()}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        })() : '';
 
         const missedHtml = showMissed ? `
           <div class="missed-banner" id="missedBanner" role="region" aria-label="Not marked past days">
@@ -6966,15 +7828,23 @@
 
         root.innerHTML = `
           <div class="view-stage">
-            ${isReadOnlyRemote ? `
-              <div class="remote-banner" role="region" aria-label="Synced staff sheet banner">
-                <div>
-                  <div class="remote-banner-text">${escapeHTML(staff.name)} · Synced Sheet (Read-only)</div>
-                  <div class="remote-banner-sub">From ${escapeHTML(staff.ownerEmail || 'Staff account')}</div>
+            ${isReadOnlyRemote ? (() => {
+              const rPhoto = getRemoteStaffPhotoSrc(staff);
+              return `
+                <div class="remote-banner" role="region" aria-label="Synced staff sheet banner">
+                  <div class="remote-banner-left">
+                    <button type="button" id="remoteBannerAvatarBtn" class="remote-banner-avatar" aria-label="View profile photo for ${escapeHTML(staff.name)}">
+                      ${renderAvatarMarkup(rPhoto, getInitials(staff.name))}
+                    </button>
+                    <div>
+                      <div class="remote-banner-text">${escapeHTML(staff.name)} · Synced Sheet (Read-only)</div>
+                      <div class="remote-banner-sub">From ${escapeHTML(staff.ownerEmail || 'Staff account')}</div>
+                    </div>
+                  </div>
+                  <button type="button" id="backToOverviewBtn" class="btn-primary" style="min-height:40px;padding:6px 14px;">Back to Overview</button>
                 </div>
-                <button type="button" id="backToOverviewBtn" class="btn-primary" style="min-height:40px;padding:6px 14px;">Back to Overview</button>
-              </div>
-            ` : renderStaffAndNavBar(staff)}
+              `;
+            })() : renderStaffAndNavBar(staff)}
 
             ${renderCycleNavigator(isReadOnlyRemote, false)}
 
@@ -6984,6 +7854,7 @@
                   ${heroHtml}
                 </div>
                 <div>
+                  ${todayQuickHtml}
                   ${viewSwitchHtml}
                   ${shortcutsHtml}
                   ${renderCalendarMarkup(staff, totals.dates, isReadOnlyRemote)}
@@ -6991,6 +7862,7 @@
               </div>
             ` : `
               ${heroHtml}
+              ${todayQuickHtml}
               ${viewSwitchHtml}
               ${shortcutsHtml}
               ${listHtml}
@@ -7018,6 +7890,24 @@
           inspectedRemoteStaff = null;
           state.viewMode = 'overview';
           render();
+        });
+        document.getElementById('remoteBannerAvatarBtn')?.addEventListener('click', () => {
+          openPhotoViewer(getRemoteStaffPhotoSrc(staff), staff.name, staff.ownerEmail || 'Staff account');
+        });
+        document.getElementById('heroGoalBtn')?.addEventListener('click', () => {
+          if (!isReadOnlyRemote) openGoalSheet(staff);
+        });
+        root.querySelectorAll('.today-pill-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (isReadOnlyRemote) return;
+            const s = btn.dataset.todayShift;
+            const tKey = btn.dataset.todayKey;
+            if (!s || !tKey) return;
+            const cur = getEntry(staff, tKey);
+            setEntry(staff, tKey, { [s]: !cur[s] });
+            haptic(8);
+            syncRowAndTotals(staff, tKey);
+          });
         });
         document.getElementById('heroRatesChip')?.addEventListener('click', () => {
           if (!isReadOnlyRemote) openModal('rename');
@@ -7273,11 +8163,51 @@
         if (mobOt) mobOt.textContent = totals.totalOt;
         if (mobSalary) mobSalary.textContent = formatINR(totals.salary);
 
+        if (!inspectedRemoteStaff) {
+          const g = getStaffGoal(staff.id);
+          const hasGoal = g.duty > 0 || g.salary > 0;
+          const pctSalary = g.salary > 0 ? Math.min(100, Math.round((totals.salary / g.salary) * 100)) : -1;
+          const pctDuty = g.duty > 0 ? Math.min(100, Math.round((totals.totalDuty / g.duty) * 100)) : -1;
+          const mainPct = pctSalary >= 0 ? pctSalary : (pctDuty >= 0 ? pctDuty : 0);
+          const goalTitleEl = document.getElementById('heroGoalTitle');
+          const goalFillEl = document.getElementById('heroGoalFill');
+          const goalPctEl = document.getElementById('heroGoalPct');
+          if (goalTitleEl) {
+            goalTitleEl.textContent = !hasGoal
+              ? 'Set a monthly duty or salary target'
+              : (g.salary > 0 && g.duty > 0
+                ? `Goal: ${totals.totalDuty}/${g.duty} duty · ${formatINR(totals.salary)} / ${formatINR(g.salary)}`
+                : (g.salary > 0
+                  ? `Salary goal: ${formatINR(totals.salary)} / ${formatINR(g.salary)}`
+                  : `Duty goal: ${totals.totalDuty} / ${g.duty} duties`));
+          }
+          if (goalFillEl) goalFillEl.style.width = `${mainPct}%`;
+          if (goalPctEl) goalPctEl.textContent = hasGoal ? `${mainPct}%` : 'Set →';
+
+          const todayCard = document.getElementById('todayQuickCard');
+          if (todayCard) {
+            const firstBtn = todayCard.querySelector('.today-pill-btn[data-today-key]');
+            const tKey = firstBtn ? firstBtn.dataset.todayKey : '';
+            if (tKey) {
+              const tEn = getEntry(staff, tKey);
+              const { duty: tDuty, ot: tOt } = calcRow(tEn);
+              const subEl = document.getElementById('todayQuickSub');
+              if (subEl) subEl.textContent = tDuty === 0 ? 'Tap a shift to log today instantly' : (tOt > 0 ? `Logged: ${tDuty} duty + ${tOt} OT` : `Logged: ${tDuty} duty`);
+              todayCard.querySelectorAll('.today-pill-btn').forEach(btn => {
+                const s = btn.dataset.todayShift;
+                const on = !!tEn[s];
+                btn.classList.toggle('is-on', on);
+                btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+              });
+            }
+          }
+        }
+
         const engHost = document.getElementById('engagementLiveHost');
         if (engHost && !inspectedRemoteStaff && isFunEnabled() && !selectMode) {
           const streakInfo = calcStreakInfo(staff);
           const insightsData = calcInsightsData(staff, state.activeYear, state.activeCycle, totals);
-          engHost.innerHTML = `${renderStreakMarkup(streakInfo)}${renderInsightsMarkup(insightsData, totals)}`;
+          engHost.innerHTML = `${renderStreakMarkup(streakInfo)}${renderInsightsMarkup(insightsData, totals, staff)}`;
           bindInsightInteractions(engHost);
         }
       }
@@ -7327,20 +8257,47 @@
         setupHeroObserver();
         syncChrome();
 
+        const todayKey = getTodayKeyAndCycle().key;
+        const prevSearch = document.getElementById('ovSearchInput');
+        const wasSearchFocused = prevSearch && document.activeElement === prevSearch;
+        const prevSelStart = wasSearchFocused ? prevSearch.selectionStart : null;
+        const prevSelEnd = wasSearchFocused ? prevSearch.selectionEnd : null;
+
         const combined = buildAdminOverviewList();
-        const rows = combined.map(item => {
+        const allRows = combined.map(item => {
           const t = calcCycleTotals(item.staff, state.activeYear, state.activeCycle);
-          return { ...item, ...t };
+          const todayRec = item.staff.records && item.staff.records[todayKey];
+          const markedToday = !!(todayRec && (todayRec.a || todayRec.b || todayRec.c));
+          const photoSrc = item.localId ? getStaffPhotoSrc(item.staff) : getRemoteStaffPhotoSrc(item.remoteStaff);
+          return { ...item, ...t, markedToday, photoSrc };
         });
-        const grandSalary = rows.reduce((a, r) => a + r.salary, 0);
-        const grandDuty = rows.reduce((a, r) => a + r.totalDuty, 0);
-        const grandOt = rows.reduce((a, r) => a + r.totalOt, 0);
+
+        const grandSalary = allRows.reduce((a, r) => a + r.salary, 0);
+        const grandDuty = allRows.reduce((a, r) => a + r.totalDuty, 0);
+        const grandOt = allRows.reduce((a, r) => a + r.totalOt, 0);
+        const markedTodayCount = allRows.filter(r => r.markedToday).length;
+        const avgSalary = allRows.length ? Math.round(grandSalary / allRows.length) : 0;
+
+        const needle = (adminSearchQuery || '').trim().toLowerCase();
+        const rows = allRows
+          .filter(r => {
+            if (!needle) return true;
+            return (r.staff.name || '').toLowerCase().includes(needle)
+              || (r.ownerLabel || '').toLowerCase().includes(needle);
+          })
+          .sort((a, b) => {
+            if (adminSortMode === 'duty') return b.totalDuty - a.totalDuty || b.salary - a.salary;
+            if (adminSortMode === 'ot') return b.totalOt - a.totalOt || b.salary - a.salary;
+            if (adminSortMode === 'name') return String(a.staff.name || '').localeCompare(String(b.staff.name || ''));
+            return b.salary - a.salary;
+          });
+
         const ovCacheKey = `ov_${state.activeYear}_${state.activeCycle}`;
         const ovCached = heroPrevCache.get(ovCacheKey);
         const startOvSal = ovCached ? ovCached.salary : grandSalary;
         const startOvDut = ovCached ? ovCached.duty : grandDuty;
         const startOvOt = ovCached ? ovCached.ot : grandOt;
-        const startOvCnt = ovCached ? ovCached.count : rows.length;
+        const startOvCnt = ovCached ? ovCached.count : allRows.length;
 
         root.innerHTML = `
           <div class="view-stage">
@@ -7368,30 +8325,61 @@
                   <span class="hero-metric-val" id="ovCount">${startOvCnt}</span>
                 </div>
               </div>
+              <div class="hero-meta-row">
+                <span class="hero-breakdown">Marked today: ${markedTodayCount}/${allRows.length} · Avg: ${formatINR(avgSalary)}</span>
+              </div>
             </section>
 
-            ${rows.length === 0 ? `
+            <div class="ov-controls-bar" role="region" aria-label="Filter and sort staff">
+              <div class="ov-search-row">
+                <input id="ovSearchInput" type="search" class="ov-search-input" value="${escapeHTML(adminSearchQuery)}" placeholder="Search staff name or email..." aria-label="Search staff name or email" />
+                <button type="button" id="ovRefreshBtn" class="ov-sort-chip" style="min-height:44px;padding:6px 14px;" aria-label="Refresh staff list">Refresh</button>
+              </div>
+              <div class="ov-sort-scroller" role="group" aria-label="Sort staff list">
+                ${[
+                  { id: 'salary', label: 'Highest Salary' },
+                  { id: 'duty', label: 'Most Duty' },
+                  { id: 'ot', label: 'Most OT' },
+                  { id: 'name', label: 'Name A–Z' }
+                ].map(opt => `
+                  <button type="button" class="ov-sort-chip ${adminSortMode === opt.id ? 'is-active' : ''}" data-ov-sort="${opt.id}" aria-pressed="${adminSortMode === opt.id ? 'true' : 'false'}">${opt.label}</button>
+                `).join('')}
+              </div>
+            </div>
+
+            ${allRows.length === 0 ? `
               <section class="onboarding" style="text-align:center;">
                 <h2>No synced staff sheets yet</h2>
                 <p>When staff members sign in with Google and save their attendance, their sheets will appear here automatically.</p>
+              </section>
+            ` : rows.length === 0 ? `
+              <section class="onboarding" style="text-align:center;">
+                <h2>No matching staff</h2>
+                <p>No staff sheet matches "${escapeHTML(adminSearchQuery)}". Try a different name or clear your search.</p>
               </section>
             ` : `
               <!-- Mobile Overview Cards -->
               <section class="overview-cards" aria-label="Staff payroll cards">
                 ${rows.map((r, idx) => `
-                  <button type="button" class="overview-card open-staff-btn" data-ov-idx="${idx}">
+                  <div class="overview-card">
                     <div class="overview-card-head">
-                      <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-                        <span class="staff-avatar" aria-hidden="true">${renderAvatarMarkup(r.localId ? getStaffPhotoSrc(r.staff) : null, getInitials(r.staff.name))}</span>
-                        <div style="min-width:0;">
-                          <div style="font-weight:700;font-size:1rem;">${escapeHTML(r.staff.name)}</div>
-                          <div class="owner-meta-tag">${escapeHTML(r.ownerLabel)}</div>
-                          <div class="day-name-sub mono">Duty ${formatINR(r.staff.dutyRate)} · OT ${formatINR(r.staff.otRate)}</div>
-                        </div>
+                      <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
+                        <button type="button" class="ov-avatar-btn" data-ov-photo="${idx}" aria-label="View profile photo for ${escapeHTML(r.staff.name)}">
+                          <span class="staff-avatar" aria-hidden="true">${renderAvatarMarkup(r.photoSrc, getInitials(r.staff.name))}</span>
+                        </button>
+                        <button type="button" class="btn-quiet open-staff-btn" data-ov-idx="${idx}" style="padding:0;min-height:auto;text-align:left;min-width:0;flex:1;justify-content:flex-start;">
+                          <div style="min-width:0;">
+                            <div style="font-weight:700;font-size:1rem;color:var(--ink);">${escapeHTML(r.staff.name)} ${r.markedToday ? '<span class="today-badge">Today</span>' : ''}</div>
+                            <div class="owner-meta-tag">${escapeHTML(r.ownerLabel)}</div>
+                            <div class="day-name-sub mono">Duty ${formatINR(r.staff.dutyRate)} · OT ${formatINR(r.staff.otRate)}</div>
+                          </div>
+                        </button>
                       </div>
-                      <span class="mono amt-nowrap" style="font-weight:700;font-size:1.05rem;color:var(--ink);">${formatINR(r.salary)}</span>
+                      <button type="button" class="btn-quiet open-staff-btn" data-ov-idx="${idx}" style="padding:4px 0 4px 8px;min-height:auto;">
+                        <span class="mono amt-nowrap" style="font-weight:700;font-size:1.05rem;color:var(--ink);">${formatINR(r.salary)}</span>
+                      </button>
                     </div>
-                    <div class="overview-card-stats">
+                    <button type="button" class="overview-card-stats open-staff-btn" data-ov-idx="${idx}" style="width:100%;background:transparent;border:none;padding:0;text-align:left;cursor:pointer;">
                       <div class="hero-metric">
                         <span class="hero-metric-label">Active Days</span>
                         <span class="mono" style="font-weight:600;color:var(--ink);">${r.activeDays}</span>
@@ -7404,8 +8392,8 @@
                         <span class="hero-metric-label">Total OT</span>
                         <span class="mono" style="font-weight:600;color:var(--ink);">${r.totalOt}</span>
                       </div>
-                    </div>
-                  </button>
+                    </button>
+                  </div>
                 `).join('')}
               </section>
 
@@ -7427,7 +8415,14 @@
                   <tbody>
                     ${rows.map((r, idx) => `
                       <tr>
-                        <td><button type="button" class="btn-quiet open-staff-btn" data-ov-idx="${idx}" style="padding-left:0;color:var(--ink);font-weight:600;">${escapeHTML(r.staff.name)}</button></td>
+                        <td>
+                          <div style="display:flex;align-items:center;gap:10px;">
+                            <button type="button" class="ov-avatar-btn" data-ov-photo="${idx}" aria-label="View profile photo for ${escapeHTML(r.staff.name)}">
+                              <span class="staff-avatar" style="width:32px;height:32px;font-size:0.75rem;" aria-hidden="true">${renderAvatarMarkup(r.photoSrc, getInitials(r.staff.name))}</span>
+                            </button>
+                            <button type="button" class="btn-quiet open-staff-btn" data-ov-idx="${idx}" style="padding-left:0;color:var(--ink);font-weight:600;">${escapeHTML(r.staff.name)}${r.markedToday ? '<span class="today-badge">Today</span>' : ''}</button>
+                          </div>
+                        </td>
                         <td class="owner-meta-tag">${escapeHTML(r.ownerLabel)}</td>
                         <td class="right mono amt-nowrap" style="color:var(--muted);">${formatINR(r.staff.dutyRate)}</td>
                         <td class="right mono amt-nowrap" style="color:var(--muted);">${formatINR(r.staff.otRate)}</td>
@@ -7441,16 +8436,72 @@
                 </table>
               </div>
             `}
+
+            ${adminOverviewHasMore ? `
+              <div class="ov-load-more-wrap">
+                <button type="button" id="ovLoadMoreBtn" class="btn-primary" style="min-height:44px;padding:8px 20px;" ${adminOverviewLoadingMore ? 'disabled' : ''}>
+                  ${adminOverviewLoadingMore ? 'Loading more staff…' : 'Load more staff'}
+                </button>
+              </div>
+            ` : ''}
           </div>
         `;
 
         animateCountUp(document.getElementById('ovSalary'), grandSalary, formatINR, startOvSal);
         animateCountUp(document.getElementById('ovDuty'), grandDuty, null, startOvDut);
         animateCountUp(document.getElementById('ovOt'), grandOt, null, startOvOt);
-        animateCountUp(document.getElementById('ovCount'), rows.length, null, startOvCnt);
-        heroPrevCache.set(ovCacheKey, { salary: grandSalary, duty: grandDuty, ot: grandOt, count: rows.length });
+        animateCountUp(document.getElementById('ovCount'), allRows.length, null, startOvCnt);
+        heroPrevCache.set(ovCacheKey, { salary: grandSalary, duty: grandDuty, ot: grandOt, count: allRows.length });
 
         bindToolbarEvents(false);
+
+        const searchEl = document.getElementById('ovSearchInput');
+        if (searchEl) {
+          if (wasSearchFocused) {
+            searchEl.focus();
+            if (prevSelStart !== null && prevSelEnd !== null) {
+              try { searchEl.setSelectionRange(prevSelStart, prevSelEnd); } catch {}
+            }
+          }
+          searchEl.addEventListener('input', () => {
+            adminSearchQuery = searchEl.value;
+            renderOverview(root, activeStaff);
+          });
+        }
+
+        document.getElementById('ovRefreshBtn')?.addEventListener('click', () => {
+          haptic(6);
+          unsubscribeAdminOverview();
+          ensureAdminOverviewListener();
+          renderOverview(root, activeStaff);
+          showToast('Overview refreshed');
+        });
+
+        root.querySelectorAll('[data-ov-sort]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const nextSort = btn.dataset.ovSort;
+            if (!nextSort || nextSort === adminSortMode) return;
+            adminSortMode = nextSort;
+            haptic(6);
+            renderOverview(root, activeStaff);
+          });
+        });
+
+        document.getElementById('ovLoadMoreBtn')?.addEventListener('click', () => {
+          haptic(6);
+          loadMoreAdminOverview();
+        });
+
+        root.querySelectorAll('[data-ov-photo]').forEach(btn => {
+          btn.addEventListener('click', e => {
+            e.stopPropagation();
+            const idx = Number(btn.dataset.ovPhoto);
+            const item = rows[idx];
+            if (!item) return;
+            haptic(6);
+            openPhotoViewer(item.photoSrc, item.staff.name, item.ownerLabel);
+          });
+        });
 
         root.querySelectorAll('.open-staff-btn').forEach(btn => {
           btn.addEventListener('click', () => {
