@@ -1,13 +1,16 @@
-const CACHE_NAME = 'hajri-register-v3';
+const CACHE_NAME = 'hajri-register-v5';
 const ASSETS_TO_PRECACHE = [
   '/',
+  '/css/styles.css',
+  '/js/constants.js',
+  '/js/i18n.js',
+  '/js/app.js',
   '/manifest.json?v=3',
   '/favicon.ico?v=3',
   '/favicon-32.png?v=3',
   '/icon-192.png?v=3',
   '/icon-512.png?v=3',
-  '/apple-touch-icon.png?v=3',
-  '/firebase-applet-config.json'
+  '/apple-touch-icon.png?v=3'
 ];
 
 self.addEventListener('install', (e) => {
@@ -37,6 +40,9 @@ self.addEventListener('fetch', (e) => {
   // Never intercept non-GET or cross-origin API hosts (Firestore, identitytoolkit, securetoken)
   if (e.request.method !== 'GET') return;
   if (url.hostname.includes('firestore.googleapis.com') || url.hostname.includes('identitytoolkit.googleapis.com') || url.hostname.includes('securetoken.googleapis.com')) {
+    return;
+  }
+  if (url.origin === location.origin && url.pathname === '/firebase-applet-config.json') {
     return;
   }
 
