@@ -175,6 +175,121 @@
         }
       },
       "required": ["uid", "email", "createdAt"]
+    },
+    "CommunityMember": {
+      "title": "CommunityMember",
+      "description": "Opt-in company team membership record for Adda. Stores only display name, optional photo (only when opted in), opt-in flag, and join timestamp. Never stores rates, salary, OT, or email.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Display name shown in Adda when opted in.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "Compact HTTPS URL or base64 image data URI (must be empty string when optIn is false).",
+          "minLength": 0,
+          "maxLength": 65000
+        },
+        "optIn": {
+          "type": "boolean",
+          "description": "Whether the member wants their name and today's shift visible in Adda."
+        },
+        "joinedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the user joined Adda."
+        }
+      },
+      "required": ["name", "photoUrl", "optIn", "joinedAt"]
+    },
+    "AddaDaily": {
+      "title": "AddaDaily",
+      "description": "Single daily document holding visible team members and their shift code only (A, B, C, or OFF). Strictly zero salary, rate, OT, email, or note fields.",
+      "type": "object",
+      "properties": {
+        "members": {
+          "type": "object",
+          "description": "Map keyed by uid where each value contains strictly { name, shift } with shift in ['A','B','C','OFF']."
+        }
+      },
+      "required": ["members"]
+    },
+    "AddaReaction": {
+      "title": "AddaReaction",
+      "description": "Daily peer reaction (👏, 🔥, ☕) keyed by {fromUid}_{toUid} so each user can hold one reaction per person per day.",
+      "type": "object",
+      "properties": {
+        "fromUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the reacting user.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "toUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the teammate receiving the reaction.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "emoji": {
+          "type": "string",
+          "enum": ["👏", "🔥", "☕"],
+          "description": "Reaction emoji."
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the reaction was set."
+        }
+      },
+      "required": ["fromUid", "toUid", "emoji", "at"]
+    },
+    "AddaPollVote": {
+      "title": "AddaPollVote",
+      "description": "Single user's vote for today's Adda poll, keyed by uid.",
+      "type": "object",
+      "properties": {
+        "choice": {
+          "type": "integer",
+          "description": "Zero-based index into adda_poll/{date}.options."
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the vote was cast."
+        }
+      },
+      "required": ["choice", "at"]
+    },
+    "AddaPoll": {
+      "title": "AddaPoll",
+      "description": "Daily team poll created and managed only by verified owner/admin.",
+      "type": "object",
+      "properties": {
+        "question": {
+          "type": "string",
+          "description": "Poll question shown in Adda.",
+          "minLength": 2,
+          "maxLength": 200
+        },
+        "options": {
+          "type": "array",
+          "description": "List of 2 to 4 short poll options (max 80 chars each)."
+        },
+        "createdBy": {
+          "type": "string",
+          "description": "Firebase Auth UID of the admin who created the poll.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        }
+      },
+      "required": ["question", "options", "createdBy"]
     }
   },
   "firestore": {
@@ -201,6 +316,36 @@
         "$ref": "#/entities/AdminRecord"
       },
       "description": "Admin role registry readable and writable only by verified admins."
+    },
+    "/community/{uid}": {
+      "schema": {
+        "$ref": "#/entities/CommunityMember"
+      },
+      "description": "Adda membership records; own doc readable/writable by verified user, other docs readable only by joined users (no list scrape)."
+    },
+    "/adda_daily/{date}": {
+      "schema": {
+        "$ref": "#/entities/AddaDaily"
+      },
+      "description": "Daily shift board keyed by YYYY-MM-DD; single-doc read by joined users only, users may only edit/delete their own entry inside members."
+    },
+    "/adda_daily/{date}/reactions/{reactionId}": {
+      "schema": {
+        "$ref": "#/entities/AddaReaction"
+      },
+      "description": "Daily reactions keyed by {fromUid}_{toUid}; readable by joined users, writable/deletable only by fromUid."
+    },
+    "/adda_daily/{date}/poll_votes/{uid}": {
+      "schema": {
+        "$ref": "#/entities/AddaPollVote"
+      },
+      "description": "Daily poll votes keyed by uid; readable by joined users, writable/deletable only by owner uid."
+    },
+    "/adda_poll/{date}": {
+      "schema": {
+        "$ref": "#/entities/AddaPoll"
+      },
+      "description": "Daily team poll keyed by YYYY-MM-DD; readable by joined users, writable only by verified owner/admin."
     }
   }
 }

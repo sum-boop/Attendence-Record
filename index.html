@@ -171,11 +171,21 @@
         </svg>
         <span data-i18n="navSheet">Staff Sheet</span>
       </button>
+      <button type="button" class="nav-tab" id="navAddaTab" data-nav="adda" data-i18n-aria="navAdda" aria-label="Adda">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+          <circle cx="9" cy="7" r="4"></circle>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+        </svg>
+        <span data-i18n="navAdda">Adda</span>
+      </button>
       <button type="button" class="nav-tab" id="navOverviewTab" data-nav="overview" data-i18n-aria="openAllStaff" aria-label="All Staff Overview" style="display:none;">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
-          <circle cx="9" cy="7" r="4"></circle>
-          <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path>
+          <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+          <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+          <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+          <rect x="3" y="14" width="7" height="7" rx="1"></rect>
         </svg>
         <span data-i18n="navOverview">Overview</span>
       </button>
@@ -552,6 +562,15 @@
                 <span class="toggle-knob"></span>
               </button>
             </div>
+            <div class="profile-row" id="profileAddaOptInRow" style="display:none;">
+              <div class="profile-row-info">
+                <div class="profile-row-title" data-i18n="addaOptInTitle">Show my name and today’s shift in Adda</div>
+                <div class="profile-row-sub" data-i18n="addaOptInSub">If turned OFF, you will not appear in Adda at all.</div>
+              </div>
+              <button type="button" id="profileAddaOptInToggle" class="toggle-pill is-on" role="switch" aria-checked="true" data-i18n-aria="addaOptInTitle" aria-label="Show my name and today's shift in Adda">
+                <span class="toggle-knob"></span>
+              </button>
+            </div>
             <div class="profile-row">
               <div class="profile-row-info">
                 <div class="profile-row-title" data-i18n="themeTitle">Theme</div>
@@ -664,6 +683,43 @@
     </div>
   </div>
 
+  <!-- Admin Daily Poll Modal -->
+  <div id="pollModalBackdrop" class="sheet-backdrop" inert role="dialog" aria-modal="true" aria-labelledby="pollModalTitle">
+    <div class="sheet" id="pollModalSheet">
+      <div class="sheet-drag-zone" data-drag-close="pollModalBackdrop"><span class="sheet-handle"></span></div>
+      <div class="sheet-header">
+        <h3 id="pollModalTitle" class="sheet-title" data-i18n="addaPollModalTitle">Today’s Team Poll</h3>
+        <button id="pollModalCloseX" type="button" class="btn-quiet" data-i18n-aria="close" aria-label="Close">✕</button>
+      </div>
+      <form id="pollModalForm" novalidate style="display:flex;flex-direction:column;flex:1;min-height:0;">
+        <div class="sheet-body form-stack">
+          <div class="field">
+            <label for="pollQuestionInput" data-i18n="addaPollQuestionLabel">Question</label>
+            <input id="pollQuestionInput" type="text" maxlength="200" data-i18n-placeholder="addaPollQuestionPlaceholder" placeholder="Question" autocomplete="off" />
+            <div id="pollQuestionError" class="field-error" role="alert"></div>
+          </div>
+          <div class="field">
+            <label data-i18n="addaPollOptionsLabel">Options (2 to 4)</label>
+            <div class="form-stack" style="gap:8px;">
+              <input id="pollOpt0" type="text" maxlength="80" autocomplete="off" />
+              <input id="pollOpt1" type="text" maxlength="80" autocomplete="off" />
+              <input id="pollOpt2" type="text" maxlength="80" autocomplete="off" />
+              <input id="pollOpt3" type="text" maxlength="80" autocomplete="off" />
+            </div>
+            <div id="pollOptionsError" class="field-error" role="alert"></div>
+          </div>
+          <div id="pollDeleteZone" style="display:none;padding-top:var(--sp-2);border-top:1px solid var(--rule);">
+            <button id="pollDeleteBtn" type="button" class="btn-danger" style="width:100%;" data-i18n="addaPollDeleteBtn">Delete poll</button>
+          </div>
+        </div>
+        <div class="sheet-footer">
+          <button id="pollCancelBtn" type="button" data-i18n="cancel">Cancel</button>
+          <button type="submit" class="btn-primary" data-i18n="addaPollSaveBtn">Publish Poll</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="confettiHost" class="confetti-host" aria-hidden="true"></div>
 
   <div id="toast" class="toast" role="status" aria-live="polite">
@@ -671,6 +727,6 @@
     <button id="toastUndoBtn" type="button" class="toast-undo" style="display:none;" data-i18n="undo">Undo</button>
   </div>
 
-  <script type="module" src="/js/app.js"></script>
+  <script type="module" src="/js/app.js?v=7"></script>
 </body>
 </html>

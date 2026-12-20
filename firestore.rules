@@ -13,6 +13,10 @@ service cloud.firestore {
       return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
     }
 
+    function isValidDateId(id) {
+      return id is string && id.size() == 10 && id.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
     function incoming() {
       return request.resource.data;
     }
@@ -37,6 +41,13 @@ service cloud.firestore {
       return isVerifiedUser() && (
         request.auth.token.email == 'sa8518430@gmail.com' ||
         exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isJoinedUser() {
+      return isVerifiedUser() && (
+        exists(/databases/$(database)/documents/community/$(request.auth.uid)) ||
+        isAdmin()
       );
     }
 
@@ -175,7 +186,85 @@ service cloud.firestore {
         data.createdAt is timestamp;
     }
 
-    // --- Collection Rules ---
+    function isValidCommunityMember(data) {
+      return data.keys().hasAll(['name', 'photoUrl', 'optIn', 'joinedAt']) &&
+        data.keys().hasOnly(['name', 'photoUrl', 'optIn', 'joinedAt']) &&
+        data.name is string &&
+        data.name.size() >= 1 &&
+        data.name.size() <= 100 &&
+        data.optIn is bool &&
+        isValidPhotoUrl(data.photoUrl) &&
+        (data.optIn == true || data.photoUrl == '') &&
+        data.joinedAt is timestamp;
+    }
+
+    function isValidAddaMemberEntry(entry) {
+      return entry is map &&
+        entry.keys().hasAll(['name', 'shift']) &&
+        entry.keys().hasOnly(['name', 'shift']) &&
+        entry.name is string &&
+        entry.name.size() >= 1 &&
+        entry.name.size() <= 100 &&
+        entry.shift in ['A', 'B', 'C', 'OFF'];
+    }
+
+    function isValidAddaDailyDoc(data) {
+      return data.keys().hasAll(['members']) &&
+        data.keys().hasOnly(['members']) &&
+        data.members is map &&
+        data.members.size() <= 200;
+    }
+
+    function isValidAddaReaction(data) {
+      return data.keys().hasAll(['fromUid', 'toUid', 'emoji', 'at']) &&
+        data.keys().hasOnly(['fromUid', 'toUid', 'emoji', 'at']) &&
+        data.fromUid is string &&
+        data.fromUid == request.auth.uid &&
+        data.fromUid.size() >= 1 &&
+        data.fromUid.size() <= 128 &&
+        data.fromUid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.toUid is string &&
+        data.toUid.size() >= 1 &&
+        data.toUid.size() <= 128 &&
+        data.toUid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.emoji in ['👏', '🔥', '☕'] &&
+        data.at is timestamp;
+    }
+
+    function isValidAddaPollVote(data) {
+      return data.keys().hasAll(['choice', 'at']) &&
+        data.keys().hasOnly(['choice', 'at']) &&
+        data.choice is int &&
+        data.choice >= 0 &&
+        data.choice < 4 &&
+        data.at is timestamp;
+    }
+
+    function isValidAddaPoll(data) {
+      return data.keys().hasAll(['question', 'options', 'createdBy']) &&
+        data.keys().hasOnly(['question', 'options', 'createdBy']) &&
+        data.question is string &&
+        data.question.size() >= 2 &&
+        data.question.size() <= 200 &&
+        data.options is list &&
+        data.options.size() >= 2 &&
+        data.options.size() <= 4 &&
+        data.options[0] is string &&
+        data.options[0].size() >= 1 &&
+        data.options[0].size() <= 80 &&
+        data.options[1] is string &&
+        data.options[1].size() >= 1 &&
+        data.options[1].size() <= 80 &&
+        (data.options.size() < 3 || (data.options[2] is string && data.options[2].size() >= 1 && data.options[2].size() <= 80)) &&
+        (data.options.size() < 4 || (data.options[3] is string && data.options[3].size() >= 1 && data.options[3].size() <= 80)) &&
+        data.createdBy is string &&
+        data.createdBy == request.auth.uid &&
+        data.createdBy.size() >= 1 &&
+        data.createdBy.size() <= 128 &&
+        data.createdBy.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // --- Existing Private Collection Rules (Unchanged) ---
     match /staff_sheets/{sheetId} {
       allow get: if isVerifiedUser() && isValidId(sheetId) && (
         existing().ownerUid == request.auth.uid || isAdmin()
@@ -293,6 +382,136 @@ service cloud.firestore {
         incoming().createdAt == request.time;
       allow update: if false;
       allow delete: if isAdmin() && isValidId(adminUid);
+    }
+
+    // --- Adda Community Rules (Strictly Isolated from Payroll/Rates) ---
+    match /community/{uid} {
+      allow get: if isVerifiedUser() && isValidId(uid) && (
+        request.auth.uid == uid || isJoinedUser()
+      );
+
+      allow list: if false;
+
+      allow create: if isVerifiedUser() &&
+        isValidId(uid) &&
+        uid == request.auth.uid &&
+        isValidCommunityMember(incoming()) &&
+        incoming().joinedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(uid) &&
+        uid == request.auth.uid &&
+        isValidCommunityMember(incoming()) &&
+        incoming().joinedAt == existing().joinedAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name',
+          'photoUrl',
+          'optIn'
+        ]);
+
+      allow delete: if isVerifiedUser() && isValidId(uid) && (
+        request.auth.uid == uid || isAdmin()
+      );
+    }
+
+    match /adda_daily/{date} {
+      allow get: if isJoinedUser() && isValidDateId(date);
+
+      allow list: if false;
+
+      allow create: if isJoinedUser() &&
+        isValidDateId(date) &&
+        isValidAddaDailyDoc(incoming()) &&
+        incoming().members.keys().hasOnly([request.auth.uid]) &&
+        (
+          !(request.auth.uid in incoming().members) ||
+          isValidAddaMemberEntry(incoming().members[request.auth.uid])
+        );
+
+      allow update: if isJoinedUser() &&
+        isValidDateId(date) &&
+        isValidAddaDailyDoc(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['members']) &&
+        incoming().members.diff(existing().members).affectedKeys().hasOnly([request.auth.uid]) &&
+        (
+          !(request.auth.uid in incoming().members) ||
+          isValidAddaMemberEntry(incoming().members[request.auth.uid])
+        );
+
+      allow delete: if false;
+
+      match /reactions/{reactionId} {
+        allow get: if isJoinedUser() && isValidDateId(date) && isValidId(reactionId);
+        allow list: if isJoinedUser() && isValidDateId(date);
+
+        allow create: if isJoinedUser() &&
+          isValidDateId(date) &&
+          isValidId(reactionId) &&
+          isValidAddaReaction(incoming()) &&
+          reactionId == (request.auth.uid + '_' + incoming().toUid) &&
+          incoming().at == request.time;
+
+        allow update: if isJoinedUser() &&
+          isValidDateId(date) &&
+          isValidId(reactionId) &&
+          isValidAddaReaction(incoming()) &&
+          existing().fromUid == request.auth.uid &&
+          incoming().fromUid == existing().fromUid &&
+          incoming().toUid == existing().toUid &&
+          incoming().at == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['emoji', 'at']);
+
+        allow delete: if isJoinedUser() &&
+          isValidDateId(date) &&
+          isValidId(reactionId) &&
+          existing().fromUid == request.auth.uid;
+      }
+
+      match /poll_votes/{uid} {
+        allow get: if isJoinedUser() && isValidDateId(date) && isValidId(uid);
+        allow list: if isJoinedUser() && isValidDateId(date);
+
+        allow create: if isJoinedUser() &&
+          isValidDateId(date) &&
+          isValidId(uid) &&
+          uid == request.auth.uid &&
+          isValidAddaPollVote(incoming()) &&
+          incoming().at == request.time &&
+          exists(/databases/$(database)/documents/adda_poll/$(date)) &&
+          incoming().choice < get(/databases/$(database)/documents/adda_poll/$(date)).data.options.size();
+
+        allow update: if isJoinedUser() &&
+          isValidDateId(date) &&
+          isValidId(uid) &&
+          uid == request.auth.uid &&
+          isValidAddaPollVote(incoming()) &&
+          incoming().at == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['choice', 'at']) &&
+          exists(/databases/$(database)/documents/adda_poll/$(date)) &&
+          incoming().choice < get(/databases/$(database)/documents/adda_poll/$(date)).data.options.size();
+
+        allow delete: if isJoinedUser() &&
+          isValidDateId(date) &&
+          isValidId(uid) &&
+          uid == request.auth.uid;
+      }
+    }
+
+    match /adda_poll/{date} {
+      allow get: if isJoinedUser() && isValidDateId(date);
+      allow list: if false;
+
+      allow create: if isAdmin() &&
+        isValidDateId(date) &&
+        isValidAddaPoll(incoming());
+
+      allow update: if isAdmin() &&
+        isValidDateId(date) &&
+        isValidAddaPoll(incoming()) &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['question', 'options']);
+
+      allow delete: if isAdmin() && isValidDateId(date);
     }
   }
 }

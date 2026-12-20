@@ -16,6 +16,7 @@ import {
   setDoc,
   updateDoc,
   deleteDoc,
+  deleteField,
   onSnapshot,
   query,
   where,
@@ -46,7 +47,14 @@ import {
   MONTHS,
   DAYS,
   SCOPES,
-  OperationType
+  OperationType,
+  COMPANY_JOIN_CODE,
+  ADDA_EMPTY_THRESHOLD,
+  ADDA_REACTIONS,
+  UI_ADDA_JOINED_PREFIX,
+  UI_ADDA_OPTIN_PREFIX,
+  UI_ADDA_NAME_PREFIX,
+  UI_ADDA_CACHE_PREFIX
 } from './constants.js';
 import { I18N } from './i18n.js';
 
@@ -107,6 +115,16 @@ import { I18N } from './i18n.js';
       const txt = t(k);
       if (typeof txt === 'string') el.setAttribute('title', txt);
     });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+      const k = el.getAttribute('data-i18n-placeholder');
+      if (!k) return;
+      const txt = t(k);
+      if (typeof txt === 'string') el.setAttribute('placeholder', txt);
+    });
+    for (let pi = 0; pi < 4; pi++) {
+      const optEl = document.getElementById(`pollOpt${pi}`);
+      if (optEl) optEl.placeholder = t('addaPollOptionPlaceholder', { n: pi + 1 });
+    }
     const dsNote = document.getElementById('dsNoteInput');
     if (dsNote) dsNote.placeholder = t('notePlaceholder');
     const mName = document.getElementById('modalName');
@@ -237,6 +255,25 @@ import { I18N } from './i18n.js';
   const knownPhotoDocs = new Set();
   let lastSyncedProfileHash = '';
   const lastSyncedPhotoHash = new Map();
+  const addaState = {
+    checked: false,
+    joined: false,
+    optIn: true,
+    name: '',
+    dateKey: '',
+    members: {},
+    reactions: {},
+    poll: null,
+    pollVotes: {},
+    filterShift: 'A',
+    filterTouched: false,
+    searchQuery: '',
+    syncTimer: null,
+    lastPublishedHash: '',
+    loadedOnce: false,
+    offlineError: false,
+    unsubs: []
+  };
 
   function isCurrentUserAdmin() {
     if (!isAuthenticatedUser()) return false;
@@ -752,6 +789,13 @@ import { I18N } from './i18n.js';
       uiSyncState = (typeof navigator !== 'undefined' && navigator.onLine === false) ? 'offline' : 'failed';
       syncAuthUI();
     });
+    if (addaState.joined && addaState.optIn) {
+      scheduleAddaTodaySync();
+    }
+    if (state.viewMode === 'adda' && addaState.joined) {
+      subscribeAddaToday();
+      render();
+    }
   }
 
   function checkDayRollover() {
@@ -767,6 +811,9 @@ import { I18N } from './i18n.js';
     const isInputFocused = activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT' || !!(activeEl && activeEl.isContentEditable);
     if (openSheetStack.length > 0 || selectMode || isInputFocused) return;
     lastKnownDateKey = currentKey;
+    if (state.viewMode === 'adda' && addaState.joined) {
+      subscribeAddaToday();
+    }
     render();
   }
 
@@ -777,6 +824,7 @@ import { I18N } from './i18n.js';
     window.addEventListener('offline', () => {
       uiSyncState = 'offline';
       syncAuthUI();
+      if (state.viewMode === 'adda') render();
     });
     window.addEventListener('focus', () => {
       checkDayRollover();
@@ -877,7 +925,7 @@ import { I18N } from './i18n.js';
   async function logOutGoogle() {
     if (!fbAuth) return;
     try {
-      ['confirmSheetBackdrop', 'daySheetBackdrop', 'profileModal', 'toolsSheetBackdrop', 'profileSheetBackdrop', 'photoActionBackdrop', 'photoCropBackdrop', 'goalSheetBackdrop', 'photoViewerBackdrop'].forEach(closeSheet);
+      ['confirmSheetBackdrop', 'daySheetBackdrop', 'profileModal', 'toolsSheetBackdrop', 'profileSheetBackdrop', 'photoActionBackdrop', 'photoCropBackdrop', 'goalSheetBackdrop', 'photoViewerBackdrop', 'pollModalBackdrop'].forEach(closeSheet);
       clearTimeout(syncTimer);
       syncTimer = null;
       cachedAccessToken = null;
@@ -886,6 +934,7 @@ import { I18N } from './i18n.js';
       uiSyncState = 'idle';
       uiLastSyncAt = 0;
       unsubscribeAdminOverview();
+      resetAddaState();
       await signOut(fbAuth);
       showToast(t('toastSignedOut'));
     } catch {
@@ -1283,6 +1332,7 @@ import { I18N } from './i18n.js';
           inspectedRemoteStaff = null;
           lastSyncedProfileHash = '';
           unsubscribeAdminOverview();
+          resetAddaState();
         }
         knownCloudDocs.clear();
         lastSyncedHash.clear();
@@ -1312,10 +1362,12 @@ import { I18N } from './i18n.js';
               localStorage.removeItem(UI_PENDING_DELETES_KEY);
             } catch {}
             unsubscribeAdminOverview();
+            resetAddaState();
             inspectedRemoteStaff = null;
           }
           try { localStorage.setItem(OWNER_UID_KEY, user.uid); } catch {}
           await checkOwnAdminRecord(user);
+          await loadOwnCommunityRecord(user);
         }
 
         if (!isCurrentUserAdmin()) {
@@ -1386,12 +1438,15 @@ import { I18N } from './i18n.js';
             cloudSyncReady = true;
           }
           if (isCurrentUserAdmin()) {
-            if (state.staff.length === 0) {
+            if (state.staff.length === 0 && state.viewMode !== 'adda') {
               state.viewMode = 'overview';
             }
             if (state.viewMode === 'overview') {
               ensureAdminOverviewListener();
             }
+          }
+          if (state.viewMode === 'adda' && addaState.joined) {
+            subscribeAddaToday();
           }
           syncAuthUI();
           render();
@@ -1569,7 +1624,12 @@ import { I18N } from './i18n.js';
     } else {
       staff.records[dateKey] = next;
     }
-    if (!skipSave) saveState();
+    if (!skipSave) {
+      saveState();
+      if (typeof getTodayKeyAndCycle === 'function' && dateKey === getTodayKeyAndCycle().key) {
+        scheduleAddaTodaySync();
+      }
+    }
   }
 
   function calcRow(entry) {
@@ -1649,7 +1709,7 @@ import { I18N } from './i18n.js';
   let activeCycleDates = [];
   let heroObserver = null;
   let pickerYear = state.activeYear;
-  const sheetOrder = ['photoViewerBackdrop', 'photoCropBackdrop', 'photoActionBackdrop', 'goalSheetBackdrop', 'confirmSheetBackdrop', 'customShiftsBackdrop', 'daySheetBackdrop', 'cycleActionsBackdrop', 'cyclePickerBackdrop', 'profileModal', 'toolsSheetBackdrop', 'profileSheetBackdrop'];
+  const sheetOrder = ['photoViewerBackdrop', 'photoCropBackdrop', 'photoActionBackdrop', 'goalSheetBackdrop', 'confirmSheetBackdrop', 'customShiftsBackdrop', 'daySheetBackdrop', 'cycleActionsBackdrop', 'cyclePickerBackdrop', 'profileModal', 'toolsSheetBackdrop', 'profileSheetBackdrop', 'pollModalBackdrop'];
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && openSheetStack.length > 0) {
       const topId = openSheetStack[openSheetStack.length - 1];
@@ -1789,7 +1849,17 @@ import { I18N } from './i18n.js';
     }
 
     const staff = inspectedRemoteStaff || getActiveStaff();
-    if (!staff && !(adminMode && state.viewMode === 'overview')) {
+    const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
+    const onJoinGate = addaState.checked && !addaState.joined && !(adminMode && state.viewMode === 'overview') && (!isOffline || !staff);
+    if (onJoinGate) {
+      if (bottomNav) bottomNav.style.display = adminMode ? '' : 'none';
+      if (actionBar) actionBar.style.display = 'none';
+      document.body.classList.remove('has-action-bar');
+      exitSelectMode(true);
+      return;
+    }
+
+    if (!staff && !(adminMode && state.viewMode === 'overview') && state.viewMode !== 'adda') {
       if (bottomNav) bottomNav.style.display = adminMode ? '' : 'none';
       if (actionBar) actionBar.style.display = 'none';
       document.body.classList.remove('has-action-bar');
@@ -1978,6 +2048,7 @@ import { I18N } from './i18n.js';
   });
   setupSheetBehavior('goalSheetBackdrop');
   setupSheetBehavior('photoViewerBackdrop');
+  setupSheetBehavior('pollModalBackdrop');
 
   function getTopmostOpenSheet() {
     for (let i = openSheetStack.length - 1; i >= 0; i--) {
@@ -3188,8 +3259,11 @@ import { I18N } from './i18n.js';
     const prevTotals = calcCycleTotals(staff, state.activeYear, state.activeCycle);
     const prevMap = {};
     keys.forEach(k => { prevMap[k] = Object.assign({}, getEntry(staff, k)); });
+    const todayKey = getTodayKeyAndCycle().key;
+    const touchesToday = keys.includes(todayKey);
     keys.forEach(k => setEntry(staff, k, patch, true));
     saveState();
+    if (touchesToday) scheduleAddaTodaySync();
     const count = keys.length;
     haptic(15);
     exitSelectMode(true);
@@ -3201,6 +3275,7 @@ import { I18N } from './i18n.js';
     handlePostMutationFeedback(staff, prevTotals, nextTotals, label, () => {
       keys.forEach(k => setEntry(staff, k, prevMap[k], true));
       saveState();
+      if (touchesToday) scheduleAddaTodaySync();
       render();
     });
   }
@@ -3314,14 +3389,18 @@ import { I18N } from './i18n.js';
     const dates = getCycleDates(state.activeYear, state.activeCycle);
     const prevMap = {};
     dates.forEach(d => { prevMap[d.key] = Object.assign({}, getEntry(staff, d.key)); });
+    const todayKeyA = getTodayKeyAndCycle().key;
+    const touchesTodayA = dates.some(d => d.key === todayKeyA);
     dates.forEach(d => setEntry(staff, d.key, { a: true }, true));
     saveState();
+    if (touchesTodayA) scheduleAddaTodaySync();
     haptic(15);
     render();
     const nextTotals = calcCycleTotals(staff, state.activeYear, state.activeCycle);
     handlePostMutationFeedback(staff, prevTotals, nextTotals, t('toastMarkedStdCycle'), () => {
       dates.forEach(d => setEntry(staff, d.key, prevMap[d.key], true));
       saveState();
+      if (touchesTodayA) scheduleAddaTodaySync();
       render();
     });
   });
@@ -3331,6 +3410,8 @@ import { I18N } from './i18n.js';
     closeSheet('cycleActionsBackdrop');
     const prevTotals = calcCycleTotals(staff, state.activeYear, state.activeCycle);
     const dates = getCycleDates(state.activeYear, state.activeCycle);
+    const todayKeyP = getTodayKeyAndCycle().key;
+    const touchesTodayP = dates.some(d => d.key === todayKeyP);
     const prevCycle = state.activeCycle === 0 ? 11 : state.activeCycle - 1;
     const prevYear = state.activeCycle === 0 ? state.activeYear - 1 : state.activeYear;
     const prevDates = getCycleDates(prevYear, prevCycle);
@@ -3343,12 +3424,14 @@ import { I18N } from './i18n.js';
       }
     });
     saveState();
+    if (touchesTodayP) scheduleAddaTodaySync();
     haptic(15);
     render();
     const nextTotals = calcCycleTotals(staff, state.activeYear, state.activeCycle);
     handlePostMutationFeedback(staff, prevTotals, nextTotals, t('toastCopiedPrevCycle'), () => {
       dates.forEach(d => setEntry(staff, d.key, prevMap[d.key], true));
       saveState();
+      if (touchesTodayP) scheduleAddaTodaySync();
       render();
     });
   });
@@ -3360,6 +3443,8 @@ import { I18N } from './i18n.js';
     if (!staff) return;
     closeSheet('cycleActionsBackdrop');
     const dates = getCycleDates(state.activeYear, state.activeCycle);
+    const todayKeyC = getTodayKeyAndCycle().key;
+    const touchesTodayC = dates.some(d => d.key === todayKeyC);
     openConfirmSheet({
       title: t('confirmClearCycleTitle'),
       message: t('confirmClearCycleMsg', { name: staff.name, cycle: CYCLES[state.activeCycle].label, year: state.activeYear }),
@@ -3370,11 +3455,13 @@ import { I18N } from './i18n.js';
         dates.forEach(d => { prevMap[d.key] = Object.assign({}, getEntry(staff, d.key)); });
         dates.forEach(d => setEntry(staff, d.key, { a: false, b: false, c: false }, true));
         saveState();
+        if (touchesTodayC) scheduleAddaTodaySync();
         haptic(15);
         render();
         showToast(t('toastClearedCycle'), () => {
           dates.forEach(d => setEntry(staff, d.key, prevMap[d.key], true));
           saveState();
+          if (touchesTodayC) scheduleAddaTodaySync();
           render();
         });
       }
@@ -3476,6 +3563,16 @@ import { I18N } from './i18n.js';
       funToggle.classList.toggle('is-on', on);
       funToggle.setAttribute('aria-checked', on ? 'true' : 'false');
     }
+    const addaOptRow = document.getElementById('profileAddaOptInRow');
+    const addaOptToggle = document.getElementById('profileAddaOptInToggle');
+    if (addaOptRow) {
+      addaOptRow.style.display = (signedIn && addaState.joined) ? 'flex' : 'none';
+    }
+    if (addaOptToggle) {
+      const on = !!addaState.optIn;
+      addaOptToggle.classList.toggle('is-on', on);
+      addaOptToggle.setAttribute('aria-checked', on ? 'true' : 'false');
+    }
     if (themeSub) {
       themeSub.textContent = document.documentElement.classList.contains('dark') ? t('themeDark') : t('themeLight');
     }
@@ -3557,6 +3654,14 @@ import { I18N } from './i18n.js';
     render();
     showToast(next === '1' ? t('toastFunOn') : t('toastFunOff'));
   });
+  document.getElementById('profileAddaOptInToggle')?.addEventListener('click', () => {
+    if (!addaState.joined) {
+      showToast(t('addaJoinFirstHint'));
+      return;
+    }
+    haptic(8);
+    updateCommunityOptIn(!addaState.optIn);
+  });
   document.querySelectorAll('#profileLangGrid [data-lang-choice]').forEach(btn => {
     btn.addEventListener('click', () => {
       const code = btn.dataset.langChoice;
@@ -3614,6 +3719,7 @@ import { I18N } from './i18n.js';
     uiStoreSet(getAccountNameKey(), val);
     if (editor) editor.classList.remove('is-open');
     syncUserProfileToCloud();
+    syncCommunityIdentity();
     haptic(10);
     syncAuthUI();
     render();
@@ -3765,6 +3871,7 @@ import { I18N } from './i18n.js';
     syncAuthUI();
     render();
     const synced = await syncUserProfileToCloud();
+    syncCommunityIdentity();
     showToast(synced ? t('toastGooglePhotoSynced') : t('toastGooglePhotoLocal'));
   });
   document.getElementById('photoRemoveBtn').addEventListener('click', async () => {
@@ -3779,6 +3886,7 @@ import { I18N } from './i18n.js';
       syncAuthUI();
       render();
       const synced = await syncUserProfileToCloud();
+      syncCommunityIdentity();
       showToast(synced ? t('toastPhotoRemovedSynced') : t('toastPhotoRemovedLocal'));
     } else {
       pendingStaffPhoto = null;
@@ -3898,6 +4006,7 @@ import { I18N } from './i18n.js';
         render();
         if (authUser && authUser.emailVerified) {
           const synced = await syncUserProfileToCloud();
+          syncCommunityIdentity();
           showToast(synced ? t('toastPhotoUpdatedSynced') : t('toastPhotoSavedRetry'));
         } else {
           showToast(t('toastPhotoSavedDevice'));
@@ -3936,12 +4045,21 @@ import { I18N } from './i18n.js';
       const nav = tab.dataset.nav;
       haptic(8);
       if (nav === 'sheet') {
+        unsubscribeAddaToday();
         inspectedRemoteStaff = null;
         state.viewMode = 'sheet';
         saveState();
         render();
+      } else if (nav === 'adda') {
+        exitSelectMode(true);
+        inspectedRemoteStaff = null;
+        state.viewMode = 'adda';
+        if (addaState.joined) subscribeAddaToday();
+        saveState();
+        render();
       } else if (nav === 'overview') {
         if (!isCurrentUserAdmin()) return;
+        unsubscribeAddaToday();
         exitSelectMode(true);
         inspectedRemoteStaff = null;
         state.viewMode = 'overview';
@@ -6014,20 +6132,1072 @@ import { I18N } from './i18n.js';
     });
   }
 
+  /* =========================================================
+     JOIN + INVITE (ONBOARDING) & ADDA TEAM BOARD
+     Strictly isolated from payroll, duty/OT rates, and salaries.
+     Only { name, shift } is ever published to adda_daily/{today}.
+     ========================================================= */
+
+  function getAddaJoinedKey(uid) {
+    return `${UI_ADDA_JOINED_PREFIX}${uid}`;
+  }
+  function getAddaOptInKey(uid) {
+    return `${UI_ADDA_OPTIN_PREFIX}${uid}`;
+  }
+  function getAddaNameKey(uid) {
+    return `${UI_ADDA_NAME_PREFIX}${uid}`;
+  }
+  function getAddaCacheKey(dateKey) {
+    return `${UI_ADDA_CACHE_PREFIX}${dateKey}`;
+  }
+
+  function isClientOffline() {
+    return typeof navigator !== 'undefined' && navigator.onLine === false;
+  }
+
+  function sanitizeAddaName(raw) {
+    return String(raw || '').trim().replace(/\s+/g, ' ').slice(0, 100);
+  }
+
+  function getCommunityPhotoUrl(optIn) {
+    if (!optIn) return '';
+    const src = String(getAccountPhotoSrc() || '').trim();
+    if (!src || src.length > 65000) return '';
+    if (/^https:\/\/[^\s]{1,500}$/.test(src)) return src;
+    if (/^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(src)) return src;
+    return '';
+  }
+
+  function saveAddaLocalCache() {
+    const dk = addaState.dateKey || getTodayKeyAndCycle().key;
+    if (!dk) return;
+    try {
+      localStorage.setItem(getAddaCacheKey(dk), JSON.stringify({
+        dateKey: dk,
+        members: addaState.members || {},
+        reactions: addaState.reactions || {},
+        poll: addaState.poll || null,
+        pollVotes: addaState.pollVotes || {},
+        savedAt: Date.now()
+      }));
+    } catch {}
+  }
+
+  function loadAddaLocalCache(dateKey) {
+    try {
+      const raw = localStorage.getItem(getAddaCacheKey(dateKey));
+      if (!raw) return false;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return false;
+      addaState.members = (parsed.members && typeof parsed.members === 'object') ? parsed.members : {};
+      addaState.reactions = (parsed.reactions && typeof parsed.reactions === 'object') ? parsed.reactions : {};
+      addaState.poll = (parsed.poll && typeof parsed.poll === 'object') ? parsed.poll : null;
+      addaState.pollVotes = (parsed.pollVotes && typeof parsed.pollVotes === 'object') ? parsed.pollVotes : {};
+      addaState.loadedOnce = true;
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function unsubscribeAddaToday() {
+    if (addaState.unsubs && addaState.unsubs.length) {
+      addaState.unsubs.forEach(fn => {
+        try { if (typeof fn === 'function') fn(); } catch {}
+      });
+      addaState.unsubs = [];
+    }
+    addaState.dateKey = '';
+  }
+
+  function resetAddaState() {
+    clearTimeout(addaState.syncTimer);
+    addaState.syncTimer = null;
+    unsubscribeAddaToday();
+    addaState.checked = false;
+    addaState.joined = false;
+    addaState.optIn = true;
+    addaState.name = '';
+    addaState.members = {};
+    addaState.reactions = {};
+    addaState.poll = null;
+    addaState.pollVotes = {};
+    addaState.filterShift = 'A';
+    addaState.filterTouched = false;
+    addaState.searchQuery = '';
+    addaState.lastPublishedHash = '';
+    addaState.loadedOnce = false;
+    addaState.offlineError = false;
+  }
+
+  function getOwnTodayShiftInfo(staffOverride) {
+    const todayKey = getTodayKeyAndCycle().key;
+    const staff = staffOverride || getActiveStaff();
+    if (!staff) return { marked: false, shift: 'OFF' };
+    const entry = getEntry(staff, todayKey);
+    if (!entry.a && !entry.b && !entry.c) return { marked: false, shift: 'OFF' };
+    // Publish ONLY primary shift so OT / multi-shift count stays private
+    const shift = entry.a ? 'A' : entry.b ? 'B' : entry.c ? 'C' : 'OFF';
+    return { marked: true, shift };
+  }
+
+  function getOwnAddaDisplayName() {
+    const fromState = sanitizeAddaName(addaState.name);
+    if (fromState) return fromState;
+    const fromProfile = sanitizeAddaName(getEffectiveDisplayName());
+    if (fromProfile) return fromProfile;
+    const staff = getActiveStaff();
+    if (staff && sanitizeAddaName(staff.name)) return sanitizeAddaName(staff.name);
+    return sanitizeAddaName(authUser?.email ? authUser.email.split('@')[0] : '') || 'Member';
+  }
+
+  function getInviteMessage() {
+    const link = (typeof window !== 'undefined' && window.location && window.location.origin) ? window.location.origin : '';
+    return t('inviteMessage', { link, code: COMPANY_JOIN_CODE });
+  }
+
+  function getWhatsAppInviteUrl() {
+    return `https://wa.me/?text=${encodeURIComponent(getInviteMessage())}`;
+  }
+
+  async function copyInviteMessage() {
+    const msg = getInviteMessage();
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        await navigator.clipboard.writeText(msg);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = msg;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+      haptic(10);
+      showToast(t('inviteCopied'));
+    } catch {
+      showToast(t('inviteCopyFailed'));
+    }
+  }
+
+  function formatAddaDisplayDate(dateKey) {
+    try {
+      const [y, m, d] = String(dateKey || '').split('-').map(Number);
+      if (!y || !m || !d) return dateKey;
+      const dt = new Date(y, m - 1, d);
+      const locale = (LANG_META[getLang()] && LANG_META[getLang()].htmlLang) || 'en';
+      return dt.toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short' });
+    } catch {
+      return dateKey;
+    }
+  }
+
+  async function loadOwnCommunityRecord(user) {
+    if (!user || !user.uid) return;
+    const uid = user.uid;
+    let cachedJoined = false;
+    let cachedOptIn = true;
+    let cachedName = '';
+    try {
+      cachedJoined = localStorage.getItem(getAddaJoinedKey(uid)) === '1';
+      const optRaw = localStorage.getItem(getAddaOptInKey(uid));
+      if (optRaw === '0') cachedOptIn = false;
+      cachedName = sanitizeAddaName(localStorage.getItem(getAddaNameKey(uid)) || '');
+    } catch {}
+
+    addaState.joined = cachedJoined;
+    addaState.optIn = cachedOptIn;
+    addaState.name = cachedName;
+
+    if (!fbDb || isClientOffline()) {
+      addaState.checked = true;
+      return;
+    }
+
+    try {
+      const snap = await getDoc(doc(fbDb, 'community', uid));
+      if (snap.exists()) {
+        const data = snap.data() || {};
+        addaState.joined = true;
+        addaState.optIn = data.optIn !== false;
+        addaState.name = sanitizeAddaName(data.name || cachedName || getEffectiveDisplayName());
+        try {
+          localStorage.setItem(getAddaJoinedKey(uid), '1');
+          localStorage.setItem(getAddaOptInKey(uid), addaState.optIn ? '1' : '0');
+          if (addaState.name) localStorage.setItem(getAddaNameKey(uid), addaState.name);
+        } catch {}
+        if (addaState.optIn) {
+          scheduleAddaTodaySync();
+        }
+      } else {
+        addaState.joined = false;
+        addaState.optIn = true;
+        try {
+          localStorage.removeItem(getAddaJoinedKey(uid));
+        } catch {}
+      }
+    } catch (err) {
+      console.warn('Community profile read skipped:', err && err.code ? err.code : err);
+    } finally {
+      addaState.checked = true;
+    }
+  }
+
+  async function joinCommunity(rawCode, rawName, optIn) {
+    if (!fbDb || !isAuthenticatedUser()) {
+      showToast(t('addaJoinFailedToast'));
+      return { ok: false, reason: 'auth' };
+    }
+    const code = String(rawCode || '').trim().toUpperCase();
+    const expected = String(COMPANY_JOIN_CODE || '').trim().toUpperCase();
+    if (!code || code !== expected) {
+      return { ok: false, reason: 'code' };
+    }
+    const name = sanitizeAddaName(rawName);
+    if (!isValidRequiredName(name)) {
+      return { ok: false, reason: 'name' };
+    }
+    const uid = authUser.uid;
+    const isOptIn = !!optIn;
+    const photoUrl = getCommunityPhotoUrl(isOptIn);
+
+    try {
+      const ref = doc(fbDb, 'community', uid);
+      const existingSnap = await getDoc(ref);
+      if (existingSnap.exists()) {
+        await updateDoc(ref, {
+          name,
+          photoUrl,
+          optIn: isOptIn
+        });
+      } else {
+        await setDoc(ref, {
+          name,
+          photoUrl,
+          optIn: isOptIn,
+          joinedAt: serverTimestamp()
+        });
+      }
+      addaState.joined = true;
+      addaState.optIn = isOptIn;
+      addaState.name = name;
+      addaState.checked = true;
+      try {
+        localStorage.setItem(getAddaJoinedKey(uid), '1');
+        localStorage.setItem(getAddaOptInKey(uid), isOptIn ? '1' : '0');
+        localStorage.setItem(getAddaNameKey(uid), name);
+        uiStoreSet(getAccountNameKey(), name);
+      } catch {}
+      syncUserProfileToCloud();
+      if (isOptIn) {
+        await syncTodayShiftToAdda();
+      } else {
+        await removeSelfFromAddaToday();
+      }
+      haptic(14);
+      showToast(t('addaJoinedToast'));
+      if (state.viewMode === 'adda') subscribeAddaToday();
+      syncAuthUI();
+      render();
+      return { ok: true };
+    } catch (err) {
+      console.warn('Join community failed:', err && err.code ? err.code : err);
+      showToast(t('addaJoinFailedToast'));
+      return { ok: false, reason: 'network' };
+    }
+  }
+
+  async function updateCommunityOptIn(nextOptIn) {
+    if (!fbDb || !isAuthenticatedUser() || !addaState.joined) return;
+    const uid = authUser.uid;
+    const isOptIn = !!nextOptIn;
+    const name = getOwnAddaDisplayName();
+    const photoUrl = getCommunityPhotoUrl(isOptIn);
+    try {
+      await updateDoc(doc(fbDb, 'community', uid), {
+        name,
+        photoUrl,
+        optIn: isOptIn
+      });
+      addaState.optIn = isOptIn;
+      addaState.name = name;
+      try {
+        localStorage.setItem(getAddaOptInKey(uid), isOptIn ? '1' : '0');
+      } catch {}
+      if (isOptIn) {
+        await syncTodayShiftToAdda();
+        showToast(t('addaOptInSavedOn'));
+      } else {
+        await removeSelfFromAddaToday();
+        showToast(t('addaOptInSavedOff'));
+      }
+      syncProfileSheetUI();
+      if (state.viewMode === 'adda') render();
+    } catch (err) {
+      console.warn('Opt-in update failed:', err && err.code ? err.code : err);
+      showToast(t('addaOptInFailedToast'));
+    }
+  }
+
+  async function syncCommunityIdentity() {
+    if (!fbDb || !isAuthenticatedUser() || !addaState.joined || isClientOffline()) return;
+    const uid = authUser.uid;
+    const name = sanitizeAddaName(getEffectiveDisplayName()) || getOwnAddaDisplayName();
+    const photoUrl = getCommunityPhotoUrl(addaState.optIn);
+    try {
+      await updateDoc(doc(fbDb, 'community', uid), {
+        name,
+        photoUrl,
+        optIn: !!addaState.optIn
+      });
+      addaState.name = name;
+      try { localStorage.setItem(getAddaNameKey(uid), name); } catch {}
+      if (addaState.optIn) scheduleAddaTodaySync();
+    } catch (err) {
+      console.warn('Community identity sync skipped:', err && err.code ? err.code : err);
+    }
+  }
+
+  async function removeSelfFromAddaToday() {
+    if (!fbDb || !isAuthenticatedUser() || !addaState.joined) return;
+    const uid = authUser.uid;
+    const todayKey = getTodayKeyAndCycle().key;
+    const ref = doc(fbDb, 'adda_daily', todayKey);
+    try {
+      await updateDoc(ref, {
+        [`members.${uid}`]: deleteField()
+      });
+      addaState.lastPublishedHash = '';
+      if (addaState.members && addaState.members[uid]) {
+        delete addaState.members[uid];
+        saveAddaLocalCache();
+      }
+    } catch (err) {
+      const code = err && err.code;
+      if (code === 'not-found') {
+        addaState.lastPublishedHash = '';
+        return;
+      }
+      console.warn('Adda remove-self skipped:', code || err);
+    }
+  }
+
+  async function syncTodayShiftToAdda(staffOverride) {
+    if (!fbDb || !isAuthenticatedUser() || !addaState.joined) return;
+    if (!addaState.optIn) {
+      await removeSelfFromAddaToday();
+      return;
+    }
+    const info = getOwnTodayShiftInfo(staffOverride);
+    if (!info.marked) {
+      await removeSelfFromAddaToday();
+      return;
+    }
+    const uid = authUser.uid;
+    const todayKey = getTodayKeyAndCycle().key;
+    const name = getOwnAddaDisplayName();
+    const payload = { name, shift: info.shift };
+    const hash = `${todayKey}|${name}|${info.shift}`;
+    if (addaState.lastPublishedHash === hash) return;
+
+    const ref = doc(fbDb, 'adda_daily', todayKey);
+    try {
+      await updateDoc(ref, {
+        [`members.${uid}`]: payload
+      });
+      addaState.lastPublishedHash = hash;
+    } catch (err) {
+      const code = err && err.code;
+      if (code === 'not-found') {
+        try {
+          await setDoc(ref, {
+            members: { [uid]: payload }
+          });
+          addaState.lastPublishedHash = hash;
+        } catch (createErr) {
+          console.warn('Adda create today failed:', createErr && createErr.code ? createErr.code : createErr);
+        }
+      } else {
+        console.warn('Adda update today failed:', code || err);
+      }
+    }
+  }
+
+  function scheduleAddaTodaySync() {
+    if (!isAuthenticatedUser() || !addaState.joined) return;
+    clearTimeout(addaState.syncTimer);
+    addaState.syncTimer = setTimeout(() => {
+      syncTodayShiftToAdda().catch(() => {});
+    }, 600);
+  }
+
+  function subscribeAddaToday() {
+    const todayKey = getTodayKeyAndCycle().key;
+    if (addaState.dateKey === todayKey && addaState.unsubs.length > 0) return;
+    unsubscribeAddaToday();
+    addaState.dateKey = todayKey;
+
+    loadAddaLocalCache(todayKey);
+
+    if (!addaState.filterTouched) {
+      const ownInfo = getOwnTodayShiftInfo();
+      if (ownInfo.marked) {
+        addaState.filterShift = ownInfo.shift;
+      } else if (authUser && addaState.members[authUser.uid]?.shift) {
+        addaState.filterShift = addaState.members[authUser.uid].shift;
+      } else {
+        addaState.filterShift = 'A';
+      }
+    }
+
+    if (!fbDb || !isAuthenticatedUser() || !addaState.joined) return;
+    if (isClientOffline()) {
+      addaState.offlineError = true;
+      return;
+    }
+    addaState.offlineError = false;
+
+    const uid = authUser.uid;
+    const renderIfAdda = () => {
+      if (state.viewMode === 'adda') {
+        const activeEl = document.activeElement;
+        const isSearching = activeEl && activeEl.id === 'addaSearchInput';
+        if (isSearching) {
+          updateAddaMembersListOnly();
+        } else {
+          render();
+        }
+      }
+    };
+
+    // 1) Single doc listener for today's shift board
+    const dailyRef = doc(fbDb, 'adda_daily', todayKey);
+    const unsubDaily = onSnapshot(dailyRef, snap => {
+      const data = snap.exists() ? (snap.data() || {}) : {};
+      addaState.members = (data.members && typeof data.members === 'object') ? data.members : {};
+      addaState.loadedOnce = true;
+      addaState.offlineError = false;
+      if (!addaState.filterTouched) {
+        const ownMember = addaState.members[uid];
+        if (ownMember && ['A', 'B', 'C', 'OFF'].includes(ownMember.shift)) {
+          addaState.filterShift = ownMember.shift;
+        }
+      }
+      saveAddaLocalCache();
+      renderIfAdda();
+    }, err => {
+      console.warn('Adda daily listener error:', err && err.code ? err.code : err);
+      addaState.offlineError = true;
+      renderIfAdda();
+    });
+
+    // 2) Today's reactions (bounded to 200 docs for Spark free tier)
+    const reactQ = query(collection(fbDb, 'adda_daily', todayKey, 'reactions'), limit(200));
+    const unsubReact = onSnapshot(reactQ, snap => {
+      const map = {};
+      snap.forEach(d => {
+        const val = d.data() || {};
+        if (val.fromUid && val.toUid && ADDA_REACTIONS.includes(val.emoji)) {
+          map[d.id] = val;
+        }
+      });
+      addaState.reactions = map;
+      saveAddaLocalCache();
+      renderIfAdda();
+    }, err => {
+      console.warn('Adda reactions listener error:', err && err.code ? err.code : err);
+    });
+
+    // 3) Single doc listener for today's poll
+    const pollRef = doc(fbDb, 'adda_poll', todayKey);
+    const unsubPoll = onSnapshot(pollRef, snap => {
+      addaState.poll = snap.exists() ? (snap.data() || null) : null;
+      saveAddaLocalCache();
+      renderIfAdda();
+    }, err => {
+      console.warn('Adda poll listener error:', err && err.code ? err.code : err);
+    });
+
+    // 4) Today's poll votes (bounded to 200 docs for Spark free tier)
+    const votesQ = query(collection(fbDb, 'adda_daily', todayKey, 'poll_votes'), limit(200));
+    const unsubVotes = onSnapshot(votesQ, snap => {
+      const map = {};
+      snap.forEach(d => {
+        const val = d.data() || {};
+        if (typeof val.choice === 'number') {
+          map[d.id] = val.choice;
+        }
+      });
+      addaState.pollVotes = map;
+      saveAddaLocalCache();
+      renderIfAdda();
+    }, err => {
+      console.warn('Adda poll votes listener error:', err && err.code ? err.code : err);
+    });
+
+    addaState.unsubs = [unsubDaily, unsubReact, unsubPoll, unsubVotes];
+  }
+
+  async function toggleAddaReaction(toUid, emoji) {
+    if (!fbDb || !isAuthenticatedUser() || !addaState.joined || !toUid || !ADDA_REACTIONS.includes(emoji)) return;
+    if (isClientOffline()) {
+      showToast(t('addaOfflineEmpty'));
+      return;
+    }
+    const todayKey = addaState.dateKey || getTodayKeyAndCycle().key;
+    const fromUid = authUser.uid;
+    const reactionId = `${fromUid}_${toUid}`;
+    const ref = doc(fbDb, 'adda_daily', todayKey, 'reactions', reactionId);
+    const existing = addaState.reactions[reactionId];
+    try {
+      haptic(8);
+      if (existing && existing.emoji === emoji) {
+        await deleteDoc(ref);
+      } else if (existing) {
+        await updateDoc(ref, { emoji, at: serverTimestamp() });
+      } else {
+        await setDoc(ref, {
+          fromUid,
+          toUid,
+          emoji,
+          at: serverTimestamp()
+        });
+      }
+    } catch (err) {
+      console.warn('Reaction toggle failed:', err && err.code ? err.code : err);
+      showToast(t('addaReactionFailedToast'));
+    }
+  }
+
+  async function voteAddaPoll(choiceIdx) {
+    if (!fbDb || !isAuthenticatedUser() || !addaState.joined || !addaState.poll) return;
+    if (isClientOffline()) {
+      showToast(t('addaOfflineEmpty'));
+      return;
+    }
+    const opts = Array.isArray(addaState.poll.options) ? addaState.poll.options : [];
+    const choice = Number(choiceIdx);
+    if (!Number.isInteger(choice) || choice < 0 || choice >= opts.length) return;
+    const todayKey = addaState.dateKey || getTodayKeyAndCycle().key;
+    const uid = authUser.uid;
+    const ref = doc(fbDb, 'adda_daily', todayKey, 'poll_votes', uid);
+    try {
+      haptic(10);
+      if (typeof addaState.pollVotes[uid] === 'number') {
+        await updateDoc(ref, { choice, at: serverTimestamp() });
+      } else {
+        await setDoc(ref, { choice, at: serverTimestamp() });
+      }
+    } catch (err) {
+      console.warn('Poll vote failed:', err && err.code ? err.code : err);
+      showToast(t('addaPollVoteFailedToast'));
+    }
+  }
+
+  function openPollModal() {
+    if (!isCurrentUserAdmin()) return;
+    const qInput = document.getElementById('pollQuestionInput');
+    const qErr = document.getElementById('pollQuestionError');
+    const oErr = document.getElementById('pollOptionsError');
+    const delZone = document.getElementById('pollDeleteZone');
+    if (qErr) { qErr.textContent = ''; qErr.classList.remove('visible'); }
+    if (oErr) { oErr.textContent = ''; oErr.classList.remove('visible'); }
+    const existing = addaState.poll;
+    if (qInput) {
+      qInput.value = existing && existing.question ? existing.question : '';
+      qInput.classList.remove('is-invalid');
+    }
+    for (let i = 0; i < 4; i++) {
+      const el = document.getElementById(`pollOpt${i}`);
+      if (el) {
+        el.value = (existing && Array.isArray(existing.options) && existing.options[i]) ? existing.options[i] : '';
+        el.classList.remove('is-invalid');
+      }
+    }
+    if (delZone) delZone.style.display = existing ? 'block' : 'none';
+    openSheet('pollModalBackdrop');
+  }
+
+  async function saveAddaPoll(e) {
+    e.preventDefault();
+    if (!fbDb || !isCurrentUserAdmin()) return;
+    const qInput = document.getElementById('pollQuestionInput');
+    const qErr = document.getElementById('pollQuestionError');
+    const oErr = document.getElementById('pollOptionsError');
+    const question = String(qInput ? qInput.value : '').trim().slice(0, 200);
+    const options = [];
+    for (let i = 0; i < 4; i++) {
+      const el = document.getElementById(`pollOpt${i}`);
+      const val = String(el ? el.value : '').trim().slice(0, 80);
+      if (val) options.push(val);
+    }
+
+    let valid = true;
+    if (question.length < 2) {
+      if (qInput) qInput.classList.add('is-invalid');
+      if (qErr) { qErr.textContent = t('addaPollQuestionErr'); qErr.classList.add('visible'); }
+      valid = false;
+    } else {
+      if (qInput) qInput.classList.remove('is-invalid');
+      if (qErr) { qErr.textContent = ''; qErr.classList.remove('visible'); }
+    }
+    if (options.length < 2) {
+      if (oErr) { oErr.textContent = t('addaPollOptionsErr'); oErr.classList.add('visible'); }
+      valid = false;
+    } else {
+      if (oErr) { oErr.textContent = ''; oErr.classList.remove('visible'); }
+    }
+    if (!valid) return;
+
+    const todayKey = addaState.dateKey || getTodayKeyAndCycle().key;
+    const ref = doc(fbDb, 'adda_poll', todayKey);
+    try {
+      if (addaState.poll) {
+        await updateDoc(ref, { question, options });
+      } else {
+        await setDoc(ref, {
+          question,
+          options,
+          createdBy: authUser.uid
+        });
+      }
+      closeSheet('pollModalBackdrop');
+      haptic(12);
+      showToast(t('addaPollSavedToast'));
+    } catch (err) {
+      console.warn('Poll save failed:', err && err.code ? err.code : err);
+      showToast(t('addaPollVoteFailedToast'));
+    }
+  }
+
+  function confirmDeleteAddaPoll() {
+    if (!isCurrentUserAdmin() || !addaState.poll) return;
+    closeSheet('pollModalBackdrop');
+    openConfirmSheet({
+      title: t('addaPollConfirmDeleteTitle'),
+      message: t('addaPollConfirmDeleteMsg'),
+      confirmLabel: t('addaPollDeleteBtn'),
+      onConfirm: async () => {
+        if (!fbDb) return;
+        const todayKey = addaState.dateKey || getTodayKeyAndCycle().key;
+        try {
+          await deleteDoc(doc(fbDb, 'adda_poll', todayKey));
+          addaState.poll = null;
+          saveAddaLocalCache();
+          haptic(12);
+          showToast(t('addaPollDeletedToast'));
+          render();
+        } catch (err) {
+          console.warn('Poll delete failed:', err && err.code ? err.code : err);
+          showToast(t('addaPollVoteFailedToast'));
+        }
+      }
+    });
+  }
+
+  document.getElementById('pollModalCloseX')?.addEventListener('click', () => closeSheet('pollModalBackdrop'));
+  document.getElementById('pollCancelBtn')?.addEventListener('click', () => closeSheet('pollModalBackdrop'));
+  document.getElementById('pollModalForm')?.addEventListener('submit', saveAddaPoll);
+  document.getElementById('pollDeleteBtn')?.addEventListener('click', confirmDeleteAddaPoll);
+
+  function renderJoinGate(root) {
+    document.body.dataset.view = 'adda';
+    unsubscribeAddaToday();
+    setupHeroObserver();
+    syncChrome();
+    const prefillName = getEffectiveDisplayName() || addaState.name || '';
+    let optInOn = true;
+    root.innerHTML = `
+      <section class="onboarding view-stage" aria-label="${escapeHTML(t('joinTitle'))}">
+        <div class="onboarding-illustration" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+        </div>
+        <h2>${escapeHTML(t('joinTitle'))}</h2>
+        <p>${escapeHTML(t('joinSub'))}</p>
+        <form id="joinAddaForm" class="form-stack" novalidate>
+          <div class="field">
+            <label for="joinCodeInput">${escapeHTML(t('joinCodeLabel'))} <span aria-hidden="true" style="color:var(--danger);">*</span></label>
+            <input id="joinCodeInput" type="text" maxlength="64" placeholder="${escapeHTML(t('joinCodePlaceholder'))}" autocapitalize="characters" autocomplete="off" spellcheck="false" required />
+            <div id="joinCodeError" class="field-error" role="alert"></div>
+          </div>
+          <div class="field">
+            <label for="joinNameInput">${escapeHTML(t('yourName'))} <span aria-hidden="true" style="color:var(--danger);">*</span></label>
+            <input id="joinNameInput" type="text" maxlength="100" value="${escapeHTML(prefillName)}" placeholder="${escapeHTML(t('namePlaceholder'))}" autocomplete="name" required />
+            <div id="joinNameError" class="field-error" role="alert"></div>
+          </div>
+          <div class="join-privacy-box" role="note">${escapeHTML(t('joinPrivacyNotice'))}</div>
+          <div class="join-optin-row">
+            <div class="join-optin-text">
+              <div class="join-optin-title">${escapeHTML(t('addaOptInTitle'))}</div>
+              <div class="join-optin-sub">${escapeHTML(t('addaOptInSub'))}</div>
+            </div>
+            <button type="button" id="joinOptInToggle" class="toggle-pill is-on" role="switch" aria-checked="true" aria-label="${escapeHTML(t('addaOptInTitle'))}">
+              <span class="toggle-knob"></span>
+            </button>
+          </div>
+          <button type="submit" id="joinSubmitBtn" class="btn-primary" style="width:100%;min-height:48px;">${escapeHTML(t('joinBtn'))}</button>
+          ${isCurrentUserAdmin()
+            ? `<button type="button" id="joinAdminOverviewBtn" style="width:100%;">${escapeHTML(t('openAllStaff'))}</button>`
+            : ''
+          }
+        </form>
+      </section>
+    `;
+
+    const toggleBtn = document.getElementById('joinOptInToggle');
+    toggleBtn?.addEventListener('click', () => {
+      optInOn = !optInOn;
+      toggleBtn.classList.toggle('is-on', optInOn);
+      toggleBtn.setAttribute('aria-checked', optInOn ? 'true' : 'false');
+      haptic(6);
+    });
+
+    document.getElementById('joinAdminOverviewBtn')?.addEventListener('click', () => {
+      if (!isCurrentUserAdmin()) return;
+      state.viewMode = 'overview';
+      ensureAdminOverviewListener();
+      render();
+    });
+
+    document.getElementById('joinAddaForm')?.addEventListener('submit', async e => {
+      e.preventDefault();
+      const codeInput = document.getElementById('joinCodeInput');
+      const nameInput = document.getElementById('joinNameInput');
+      const codeErr = document.getElementById('joinCodeError');
+      const nameErr = document.getElementById('joinNameError');
+      const submitBtn = document.getElementById('joinSubmitBtn');
+
+      if (codeErr) { codeErr.textContent = ''; codeErr.classList.remove('visible'); }
+      if (nameErr) { nameErr.textContent = ''; nameErr.classList.remove('visible'); }
+      codeInput?.classList.remove('is-invalid');
+      nameInput?.classList.remove('is-invalid');
+
+      if (submitBtn) submitBtn.disabled = true;
+      const res = await joinCommunity(codeInput?.value || '', nameInput?.value || '', optInOn);
+      if (submitBtn) submitBtn.disabled = false;
+
+      if (!res.ok) {
+        if (res.reason === 'code') {
+          codeInput?.classList.add('is-invalid');
+          if (codeErr) { codeErr.textContent = t('joinCodeInvalidErr'); codeErr.classList.add('visible'); }
+          codeInput?.focus();
+        } else if (res.reason === 'name') {
+          nameInput?.classList.add('is-invalid');
+          const rawLen = String(nameInput?.value || '').trim().length;
+          if (nameErr) {
+            nameErr.textContent = rawLen > 100 ? t('errNameTooLong') : t('nameRequiredErr');
+            nameErr.classList.add('visible');
+          }
+          nameInput?.focus();
+        }
+      }
+    });
+  }
+
+  function getFilteredAddaMembersMarkup() {
+    const uid = authUser ? authUser.uid : '';
+    const filter = addaState.filterShift || 'A';
+    const q = String(addaState.searchQuery || '').trim().toLowerCase();
+    const entries = Object.entries(addaState.members || {})
+      .filter(([mUid, m]) => {
+        if (!m || typeof m !== 'object') return false;
+        if (!['A', 'B', 'C', 'OFF'].includes(m.shift)) return false;
+        if (m.shift !== filter) return false;
+        if (q && !String(m.name || '').toLowerCase().includes(q)) return false;
+        return !!mUid;
+      })
+      .sort((a, b) => String(a[1].name || '').localeCompare(String(b[1].name || '')));
+
+    if (!entries.length) {
+      const shiftLabel = filter === 'OFF' ? t('addaShiftFilterOff') : t('addaShiftBadge', { s: filter });
+      const msg = q
+        ? t('addaEmptySearch', { q: addaState.searchQuery.trim() })
+        : t('addaEmptyShift', { shift: shiftLabel });
+      return `<div class="card" style="padding:18px;text-align:center;color:var(--muted);font-size:0.875rem;">${escapeHTML(msg)}</div>`;
+    }
+
+    const ownPhoto = getAccountPhotoSrc();
+    return entries.map(([mUid, m]) => {
+      const isMe = mUid === uid;
+      const safeName = sanitizeAddaName(m.name) || '?';
+      const avatarSrc = isMe ? ownPhoto : '';
+      const shiftCls = m.shift === 'A' ? 'is-a' : m.shift === 'B' ? 'is-b' : m.shift === 'C' ? 'is-c' : '';
+      const shiftText = m.shift === 'OFF' ? t('addaShiftFilterOff') : t('addaShiftBadge', { s: m.shift });
+      const myReactionKey = `${uid}_${mUid}`;
+      const myEmoji = (addaState.reactions[myReactionKey] && addaState.reactions[myReactionKey].emoji) || '';
+      const counts = { '👏': 0, '🔥': 0, '☕': 0 };
+      Object.values(addaState.reactions || {}).forEach(r => {
+        if (r && r.toUid === mUid && typeof counts[r.emoji] === 'number') {
+          counts[r.emoji] += 1;
+        }
+      });
+
+      const reactBtns = ADDA_REACTIONS.map(em => {
+        const active = myEmoji === em;
+        const cnt = counts[em];
+        return `<button type="button" class="adda-react-btn${active ? ' is-active' : ''}" data-react-to="${escapeHTML(mUid)}" data-react-emoji="${escapeHTML(em)}" aria-pressed="${active ? 'true' : 'false'}" aria-label="${escapeHTML(t('ariaAddaReaction', { emoji: em, name: safeName }))}"><span>${em}</span>${cnt > 0 ? `<span>${cnt}</span>` : ''}</button>`;
+      }).join('');
+
+      return `
+        <article class="adda-member-row">
+          <div class="adda-member-left">
+            <span class="profile-avatar-circle" style="width:40px;height:40px;font-size:0.875rem;flex-shrink:0;">${renderAvatarMarkup(avatarSrc, getInitials(safeName))}</span>
+            <div class="adda-member-info">
+              <div class="adda-member-name">
+                <span>${escapeHTML(safeName)}</span>
+                ${isMe ? `<span class="adda-you-pill">${escapeHTML(t('addaYouBadge'))}</span>` : ''}
+              </div>
+              <div class="adda-member-meta">
+                <span class="adda-shift-badge ${shiftCls}">${escapeHTML(shiftText)}</span>
+              </div>
+            </div>
+          </div>
+          <div class="adda-reactions">${reactBtns}</div>
+        </article>
+      `;
+    }).join('');
+  }
+
+  function wireAddaReactionButtons(container) {
+    if (!container) return;
+    container.querySelectorAll('[data-react-to][data-react-emoji]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        toggleAddaReaction(btn.dataset.reactTo, btn.dataset.reactEmoji);
+      });
+    });
+  }
+
+  function updateAddaMembersListOnly() {
+    const listEl = document.getElementById('addaMembersList');
+    if (!listEl) return;
+    listEl.innerHTML = getFilteredAddaMembersMarkup();
+    wireAddaReactionButtons(listEl);
+  }
+
+  function renderAdda(root) {
+    document.body.dataset.view = 'adda';
+    setupHeroObserver();
+    syncChrome();
+
+    const todayKey = addaState.dateKey || getTodayKeyAndCycle().key;
+    const displayDate = formatAddaDisplayDate(todayKey);
+    const isOffline = isClientOffline() || addaState.offlineError;
+    const membersObj = addaState.members || {};
+    const memberEntries = Object.entries(membersObj).filter(([, m]) => m && ['A', 'B', 'C', 'OFF'].includes(m.shift));
+    const totalMembers = memberEntries.length;
+
+    const shiftCounts = { A: 0, B: 0, C: 0, OFF: 0 };
+    memberEntries.forEach(([, m]) => {
+      shiftCounts[m.shift] = (shiftCounts[m.shift] || 0) + 1;
+    });
+    const offCount = shiftCounts.OFF;
+    const summaryLines = ['A', 'B', 'C'].map(s => {
+      const line = t('addaShiftCountLine', { s, duty: shiftCounts[s], off: offCount });
+      return `<div class="adda-shift-summary-line${shiftCounts[s] === 0 ? ' is-muted' : ''}"><span>${escapeHTML(line)}</span></div>`;
+    }).join('');
+
+    const waUrl = getWhatsAppInviteUrl();
+    const uid = authUser ? authUser.uid : '';
+    const adminMode = isCurrentUserAdmin();
+
+    // Daily poll card (hidden completely for non-admins when no poll today)
+    let pollMarkup = '';
+    if (addaState.poll && Array.isArray(addaState.poll.options) && addaState.poll.options.length >= 2) {
+      const votesMap = addaState.pollVotes || {};
+      const myChoice = typeof votesMap[uid] === 'number' ? votesMap[uid] : -1;
+      const voteCounts = addaState.poll.options.map(() => 0);
+      let totalVotes = 0;
+      Object.values(votesMap).forEach(v => {
+        if (Number.isInteger(v) && v >= 0 && v < voteCounts.length) {
+          voteCounts[v] += 1;
+          totalVotes += 1;
+        }
+      });
+      const showResults = myChoice >= 0;
+      const optsHtml = addaState.poll.options.map((label, idx) => {
+        const chosen = myChoice === idx;
+        const pct = totalVotes > 0 ? Math.round((voteCounts[idx] / totalVotes) * 100) : 0;
+        return `
+          <button type="button" class="adda-poll-opt${chosen ? ' is-chosen' : ''}" data-poll-choice="${idx}" aria-pressed="${chosen ? 'true' : 'false'}">
+            ${showResults ? `<span class="adda-poll-bar" style="width:${pct}%;"></span>` : ''}
+            <span class="adda-poll-opt-label">${escapeHTML(label)}</span>
+            ${showResults ? `<span class="adda-poll-opt-pct">${pct}%</span>` : ''}
+          </button>
+        `;
+      }).join('');
+
+      pollMarkup = `
+        <section class="adda-poll-card" aria-label="${escapeHTML(t('ariaAddaPoll'))}">
+          <div class="adda-poll-head">
+            <span class="adda-poll-kicker">${escapeHTML(t('addaPollTitle'))}</span>
+            ${adminMode ? `<button type="button" id="addaEditPollBtn" class="btn-quiet" style="min-height:32px;padding:4px 10px;font-size:0.75rem;">${escapeHTML(t('addaPollEditBtn'))}</button>` : ''}
+          </div>
+          <h3 class="adda-poll-question">${escapeHTML(addaState.poll.question)}</h3>
+          <div class="adda-poll-options">${optsHtml}</div>
+          <div class="adda-poll-foot">
+            <span>${escapeHTML(t('addaPollVotes', { n: totalVotes, s: getLang() === 'en' && totalVotes !== 1 ? 's' : '' }))}</span>
+          </div>
+        </section>
+      `;
+    } else if (adminMode) {
+      pollMarkup = `
+        <div style="margin-bottom:12px;">
+          <button type="button" id="addaCreatePollBtn" style="width:100%;">${escapeHTML(t('addaPollCreateBtn'))}</button>
+        </div>
+      `;
+    }
+
+    // Empty state for first users (< 4 people in Adda today)
+    let emptyStateMarkup = '';
+    if (totalMembers < ADDA_EMPTY_THRESHOLD && !(isOffline && !addaState.loadedOnce)) {
+      const remaining = Math.max(1, ADDA_EMPTY_THRESHOLD - totalMembers);
+      const myName = getOwnAddaDisplayName();
+      const myShiftInfo = getOwnTodayShiftInfo();
+      const myShiftLabel = myShiftInfo.marked
+        ? (myShiftInfo.shift === 'OFF' ? t('addaShiftFilterOff') : t('addaShiftBadge', { s: myShiftInfo.shift }))
+        : t('addaNoShiftToday');
+      const myShiftCls = myShiftInfo.marked
+        ? (myShiftInfo.shift === 'A' ? 'is-a' : myShiftInfo.shift === 'B' ? 'is-b' : myShiftInfo.shift === 'C' ? 'is-c' : '')
+        : '';
+      emptyStateMarkup = `
+        <section class="adda-empty-card">
+          <div class="adda-preview-label">${escapeHTML(t('addaPreviewLabel'))}</div>
+          <div class="adda-member-row">
+            <div class="adda-member-left">
+              <span class="profile-avatar-circle" style="width:40px;height:40px;font-size:0.875rem;flex-shrink:0;">${renderAvatarMarkup(getAccountPhotoSrc(), getInitials(myName))}</span>
+              <div class="adda-member-info">
+                <div class="adda-member-name">
+                  <span>${escapeHTML(myName)}</span>
+                  <span class="adda-you-pill">${escapeHTML(t('addaYouBadge'))}</span>
+                </div>
+                <div class="adda-member-meta">
+                  <span class="adda-shift-badge ${myShiftCls}">${escapeHTML(myShiftLabel)}</span>
+                </div>
+              </div>
+            </div>
+            <div class="adda-reactions" aria-hidden="true">
+              ${ADDA_REACTIONS.map(em => `<span class="adda-react-btn" style="pointer-events:none;">${em}</span>`).join('')}
+            </div>
+          </div>
+          <div class="adda-empty-progress">${escapeHTML(t('addaEmptyProgress', { n: remaining, s: getLang() === 'en' && remaining !== 1 ? 's' : '' }))}</div>
+        </section>
+      `;
+    }
+
+    const offlineBanner = isOffline
+      ? `<div class="adda-offline-banner" role="status">${escapeHTML(addaState.loadedOnce ? t('addaOfflineBanner') : t('addaOfflineEmpty'))}</div>`
+      : '';
+
+    const filters = [
+      { key: 'A', label: t('addaShiftFilterA') },
+      { key: 'B', label: t('addaShiftFilterB') },
+      { key: 'C', label: t('addaShiftFilterC') },
+      { key: 'OFF', label: t('addaShiftFilterOff') }
+    ];
+    const filterButtons = filters.map(f => {
+      const active = addaState.filterShift === f.key;
+      return `<button type="button" class="adda-filter-chip${active ? ' is-active' : ''}" data-adda-filter="${f.key}" aria-pressed="${active ? 'true' : 'false'}">${escapeHTML(f.label)} (${shiftCounts[f.key] || 0})</button>`;
+    }).join('');
+
+    root.innerHTML = `
+      <section class="view-stage" aria-label="${escapeHTML(t('navAdda'))}">
+        ${offlineBanner}
+        <div class="hero-card" aria-label="${escapeHTML(t('ariaAddaSummary'))}">
+          <div class="hero-top-row">
+            <span class="hero-label">${escapeHTML(t('addaHeaderPrefix', { date: displayDate }))}</span>
+          </div>
+          <div class="adda-shift-summary-list">${summaryLines}</div>
+        </div>
+
+        <div class="adda-invite-bar">
+          <a href="${escapeHTML(waUrl)}" target="_blank" rel="noopener noreferrer" class="btn-primary adda-invite-wa">${escapeHTML(t('inviteWhatsApp'))}</a>
+          <button type="button" id="addaCopyInviteBtn" class="adda-invite-copy">${escapeHTML(t('inviteCopy'))}</button>
+        </div>
+
+        ${pollMarkup}
+        ${emptyStateMarkup}
+
+        <div class="adda-filter-row" role="group" aria-label="${escapeHTML(t('ariaAddaFilters'))}">
+          ${filterButtons}
+        </div>
+
+        <div class="ov-search-row" style="margin-bottom:10px;">
+          <input id="addaSearchInput" class="ov-search-input" type="search" value="${escapeHTML(addaState.searchQuery)}" placeholder="${escapeHTML(t('addaSearchPlaceholder'))}" aria-label="${escapeHTML(t('addaSearchPlaceholder'))}" autocomplete="off" />
+        </div>
+
+        <div id="addaMembersList" class="adda-members-list">
+          ${getFilteredAddaMembersMarkup()}
+        </div>
+      </section>
+    `;
+
+    document.getElementById('addaCopyInviteBtn')?.addEventListener('click', copyInviteMessage);
+    document.getElementById('addaCreatePollBtn')?.addEventListener('click', openPollModal);
+    document.getElementById('addaEditPollBtn')?.addEventListener('click', openPollModal);
+    root.querySelectorAll('[data-poll-choice]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        voteAddaPoll(btn.dataset.pollChoice);
+      });
+    });
+    root.querySelectorAll('[data-adda-filter]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        addaState.filterShift = btn.dataset.addaFilter;
+        addaState.filterTouched = true;
+        haptic(6);
+        render();
+      });
+    });
+    document.getElementById('addaSearchInput')?.addEventListener('input', e => {
+      addaState.searchQuery = e.target.value || '';
+      updateAddaMembersListOnly();
+    });
+    wireAddaReactionButtons(document.getElementById('addaMembersList'));
+  }
+
   function render() {
     const root = document.getElementById('appRoot');
     if (!isAuthenticatedUser()) {
+      unsubscribeAddaToday();
       renderAuthGate(root);
       return;
     }
-    if (inspectedRemoteStaff && isCurrentUserAdmin()) {
+
+    const adminMode = isCurrentUserAdmin();
+    const isOffline = isClientOffline();
+    const hasLocalStaff = state.staff && state.staff.length > 0;
+    if (addaState.checked && !addaState.joined && !(adminMode && state.viewMode === 'overview') && (!isOffline || !hasLocalStaff)) {
+      renderJoinGate(root);
+      return;
+    }
+
+    if (state.viewMode === 'adda') {
+      if (addaState.joined) {
+        subscribeAddaToday();
+        renderAdda(root);
+      } else {
+        renderJoinGate(root);
+      }
+      return;
+    }
+
+    unsubscribeAddaToday();
+
+    if (inspectedRemoteStaff && adminMode) {
       renderSheet(root, inspectedRemoteStaff, true);
       return;
     }
     inspectedRemoteStaff = null;
 
     const staff = getActiveStaff();
-    if (isCurrentUserAdmin() && state.viewMode === 'overview') {
+    if (adminMode && state.viewMode === 'overview') {
       renderOverview(root, staff);
       return;
     }

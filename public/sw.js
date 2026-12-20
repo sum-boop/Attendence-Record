@@ -1,10 +1,10 @@
-const CACHE_NAME = 'hajri-register-v5';
+const CACHE_NAME = 'hajri-register-v7';
 const ASSETS_TO_PRECACHE = [
   '/',
   '/css/styles.css',
   '/js/constants.js',
   '/js/i18n.js',
-  '/js/app.js',
+  '/js/app.js?v=7',
   '/manifest.json?v=3',
   '/favicon.ico?v=3',
   '/favicon-32.png?v=3',
@@ -73,7 +73,24 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // Runtime cache for static assets, Google Fonts, and Firebase JS SDK hosts (stale-while-revalidate)
+  // Same-origin JS/CSS: network-first with cache fallback so updates apply immediately while staying offline-ready
+  if (isSameOrigin && (url.pathname.endsWith('.js') || url.pathname.endsWith('.css'))) {
+    let cacheWrite = Promise.resolve();
+    const assetFetch = fetch(e.request).then((networkResponse) => {
+      if (networkResponse && networkResponse.status === 200) {
+        const clone = networkResponse.clone();
+        cacheWrite = caches.open(CACHE_NAME).then((cache) => cache.put(e.request, clone)).catch(() => {});
+      }
+      return networkResponse;
+    });
+    e.waitUntil(assetFetch.then(() => cacheWrite).catch(() => {}));
+    e.respondWith(
+      assetFetch.catch(() => caches.match(e.request).then((cached) => cached || Response.error()))
+    );
+    return;
+  }
+
+  // Runtime cache for static images/fonts and Firebase JS SDK hosts (stale-while-revalidate)
   if (isSameOrigin || isAllowedCrossOrigin) {
     const cachedPromise = caches.match(e.request);
     const networkAndCachePromise = fetch(e.request).then((networkResponse) => {

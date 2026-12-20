@@ -23,3 +23,31 @@
 10. **Rate / Photo URL Poisoning**: `user_a` submits `dutyRate: -500`, `otRate: "9999999"`, or `photoUrl: "javascript:alert(1)"` / 100KB string.
 11. **Oversized Name / Denial-of-Wallet Map**: `user_a` submits `name` of 500 chars or `records` with `> 6000` keys.
 12. **Self-Assigned Admin Escalation**: Regular user `user_b` attempts `create('/admins/user_b', { uid: 'user_b', email: 'b@example.com', createdAt: request.time })`.
+
+## 3. Adda & Community Privacy Invariants
+1. **Strict Separation from Private Payroll**:
+   - `/staff_sheets`, `/user_profiles`, and `/staff_photos` remain strictly owner-or-admin only.
+   - `/adda_daily/{date}` holds ONLY `{ members: { [uid]: { name, shift } } }` where `shift` is strictly in `['A', 'B', 'C', 'OFF']` and `name` is `1..100` chars. Any extra field (`dutyRate`, `otRate`, `salary`, `ot`, `email`, `photoUrl`, `note`) is rejected at the rule level.
+2. **Joined-User Gate (Master Gate)**:
+   - Reading `/adda_daily/{date}`, its `reactions` and `poll_votes` subcollections, `/adda_poll/{date}`, or another user's `/community/{uid}` requires `isJoinedUser()` (`isVerifiedUser()` + `exists(/databases/$(database)/documents/community/$(request.auth.uid))` or `isAdmin()`).
+   - Unjoined users may only `get` and `create` their own `/community/{uid}` doc.
+3. **Self-Only Mutations in Shared Daily Board**:
+   - On `/adda_daily/{date}`, `members.diff(existing.members).affectedKeys().hasOnly([request.auth.uid])` prevents any user from modifying or deleting another person's entry.
+   - `list` is disabled on `/community` and `/adda_daily` to prevent scraping past days or directories.
+4. **Opt-Out Photo Guarantee**:
+   - In `/community/{uid}`, when `optIn == false`, `photoUrl` MUST be `''`.
+5. **Reactions & Poll Security**:
+   - `/adda_daily/{date}/reactions/{reactionId}` requires `reactionId == request.auth.uid + '_' + incoming().toUid`, `fromUid == request.auth.uid`, `emoji in ['👏', '🔥', '☕']`, and `at == request.time`. Users can only edit/delete their own reactions.
+   - `/adda_daily/{date}/poll_votes/{uid}` requires `uid == request.auth.uid`, `choice` integer within `adda_poll/{date}.options.size()`, and `at == request.time`.
+   - `/adda_poll/{date}` is writable ONLY by verified `isAdmin()` with bounded `question` (`2..200` chars) and `options` (`2..4` non-empty strings, max 80 chars).
+
+## 4. Adda Adversarial Payloads (Expected: `PERMISSION_DENIED`)
+1. Unjoined user attempts `get('/adda_daily/2026-12-19')`.
+2. User writes `members[otherUid]` or deletes `members[otherUid]` in `/adda_daily/2026-12-19`.
+3. User injects `salary: 20000` or `dutyRate: 690` or `ot: 2` inside `/adda_daily/2026-12-19.members[uid]`.
+4. User sets `shift: "AB"` (revealing OT) in `/adda_daily/2026-12-19`.
+5. User attempts `list('/adda_daily')` or `list('/community')`.
+6. User creates `/community/{uid}` with `optIn: false` and non-empty `photoUrl`.
+7. Regular non-admin user attempts to create/update/delete `/adda_poll/2026-12-19`.
+8. User writes `/adda_daily/2026-12-19/reactions/otherUid_targetUid` or injects extra emoji/fields.
+9. User writes `/adda_daily/2026-12-19/poll_votes/{uid}` with out-of-range `choice: 99`.
