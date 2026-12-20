@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /firebase-applet-config.json
+
+Sitemap: https://myhajri.pages.dev/sitemap.xml
