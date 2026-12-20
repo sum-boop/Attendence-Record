@@ -32,11 +32,12 @@ Cloud-synced PWA for tracking 26th–25th cycle attendance, shifts (A/B/C), duty
 - `npm run build` — Check `server.js` syntax and generate the static `dist/` folder (excludes `public/assets/aistudio/`).
 - `npm run lint` — Syntax-check `server.js`.
 
-## Deploying to Cloudflare (Workers Static Assets or Pages)
+## Deploying to Cloudflare Pages
 
 1. Push this repository to GitHub.
-2. In **Cloudflare Dashboard → Workers & Pages → Create**:
+2. Open **Cloudflare Dashboard → Workers & Pages → Create → Pages → Connect to Git**.
+3. Set:
+   - **Project name:** `myhajri` (gives `https://myhajri.pages.dev`)
    - **Build command:** `npm run build`
-   - **Deploy command (Workers):** `npx wrangler deploy` (uses `wrangler.jsonc`, which serves `./dist`)
-   - **Build output directory (Pages):** `dist`
-3. After deploy, add your `*.workers.dev` / `*.pages.dev` (or custom) domain (e.g., `attendence-record.sa8518430.workers.dev`) to **Firebase Console → Authentication → Settings → Authorized domains**.
+   - **Build output directory:** `dist`
+4. After deploy, add `myhajri.pages.dev` (or your custom domain) to **Firebase Console → Authentication → Settings → Authorized domains**.
