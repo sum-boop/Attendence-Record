@@ -290,6 +290,110 @@
         }
       },
       "required": ["question", "options", "createdBy"]
+    },
+    "ShiftSwap": {
+      "title": "ShiftSwap",
+      "description": "Peer-to-peer shift swap request inside Adda. Contains only name, date, shift codes, optional short note, status, and offline authority name. Strictly zero salary, duty rate, or OT data.",
+      "type": "object",
+      "properties": {
+        "fromUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the requester.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fromName": {
+          "type": "string",
+          "description": "Display name of the requester.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "date": {
+          "type": "string",
+          "description": "Swap shift date in YYYY-MM-DD (for C shift, the night start date).",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "myShift": {
+          "type": "string",
+          "enum": ["A", "B", "C"],
+          "description": "Requester's current shift to give away."
+        },
+        "wantShift": {
+          "type": "string",
+          "enum": ["A", "B", "C"],
+          "description": "Shift the requester wants in return (cannot equal myShift)."
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional short note (max 100 chars).",
+          "minLength": 0,
+          "maxLength": 100
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "accepted", "final", "denied", "cancelled"],
+          "description": "Lifecycle status of the swap request."
+        },
+        "toUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the teammate who accepted (empty string while open).",
+          "minLength": 0,
+          "maxLength": 128
+        },
+        "toName": {
+          "type": "string",
+          "description": "Display name of the teammate who accepted (empty string while open).",
+          "minLength": 0,
+          "maxLength": 100
+        },
+        "permissionByUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the participant who updated the offline authority decision.",
+          "minLength": 0,
+          "maxLength": 128
+        },
+        "permissionByName": {
+          "type": "string",
+          "description": "Display name of the participant who updated the offline authority decision.",
+          "minLength": 0,
+          "maxLength": 100
+        },
+        "authorityName": {
+          "type": "string",
+          "description": "Name of the authority who granted permission (required non-empty max 50 chars when final).",
+          "minLength": 0,
+          "maxLength": 50
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the request was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest status update."
+        }
+      },
+      "required": [
+        "fromUid",
+        "fromName",
+        "date",
+        "myShift",
+        "wantShift",
+        "note",
+        "status",
+        "toUid",
+        "toName",
+        "permissionByUid",
+        "permissionByName",
+        "authorityName",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -346,6 +450,12 @@
         "$ref": "#/entities/AddaPoll"
       },
       "description": "Daily team poll keyed by YYYY-MM-DD; readable by joined users, writable only by verified owner/admin."
+    },
+    "/swaps/{swapId}": {
+      "schema": {
+        "$ref": "#/entities/ShiftSwap"
+      },
+      "description": "Shift swap requests readable by Adda-joined users (optIn true) and admins; state-guarded updates only, no deletes."
     }
   }
 }

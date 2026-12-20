@@ -179,6 +179,7 @@
           <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
         </svg>
         <span data-i18n="navAdda">Adda</span>
+        <span id="navAddaBadge" class="nav-badge-dot" style="display:none;" aria-hidden="true"></span>
       </button>
       <button type="button" class="nav-tab" id="navOverviewTab" data-nav="overview" data-i18n-aria="openAllStaff" aria-label="All Staff Overview" style="display:none;">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -720,6 +721,76 @@
     </div>
   </div>
 
+  <!-- Shift Swap Request Bottom Sheet -->
+  <div id="swapRequestBackdrop" class="sheet-backdrop" inert role="dialog" aria-modal="true" aria-labelledby="swapRequestTitle">
+    <div class="sheet" id="swapRequestSheet">
+      <div class="sheet-drag-zone" data-drag-close="swapRequestBackdrop"><span class="sheet-handle"></span></div>
+      <div class="sheet-header">
+        <h3 id="swapRequestTitle" class="sheet-title" data-i18n="swapModalTitle">Request Shift Swap</h3>
+        <button id="swapRequestCloseX" type="button" class="btn-quiet" data-i18n-aria="close" aria-label="Close">✕</button>
+      </div>
+      <form id="swapRequestForm" novalidate style="display:flex;flex-direction:column;flex:1;min-height:0;">
+        <div class="sheet-body form-stack">
+          <div class="field">
+            <label for="swapDateSelect" data-i18n="swapDateLabel">Swap Date (next 7 days)</label>
+            <select id="swapDateSelect"></select>
+          </div>
+          <div class="field">
+            <label data-i18n="swapMyShiftLabel">My Shift</label>
+            <div class="swap-shift-picker" id="swapMyShiftPicker" role="group">
+              <button type="button" class="swap-shift-chip" data-swap-my="A" data-i18n="swapShiftTimingA">A · 6 AM – 2 PM</button>
+              <button type="button" class="swap-shift-chip" data-swap-my="B" data-i18n="swapShiftTimingB">B · 2 PM – 10 PM</button>
+              <button type="button" class="swap-shift-chip" data-swap-my="C" data-i18n="swapShiftTimingC">C · 10 PM – 6 AM</button>
+            </div>
+            <div class="swap-form-hint" data-i18n="swapNightDateHint">C shift is counted on the night date it starts.</div>
+          </div>
+          <div class="field">
+            <label data-i18n="swapWantShiftLabel">Shift I Want</label>
+            <div class="swap-shift-picker" id="swapWantShiftPicker" role="group">
+              <button type="button" class="swap-shift-chip" data-swap-want="A" data-i18n="swapShiftTimingA">A · 6 AM – 2 PM</button>
+              <button type="button" class="swap-shift-chip" data-swap-want="B" data-i18n="swapShiftTimingB">B · 2 PM – 10 PM</button>
+              <button type="button" class="swap-shift-chip" data-swap-want="C" data-i18n="swapShiftTimingC">C · 10 PM – 6 AM</button>
+            </div>
+          </div>
+          <div id="swapFormDeadlineBox" class="swap-form-deadline" role="status" aria-live="polite" style="display:none;"></div>
+          <div class="field">
+            <label for="swapNoteInput" data-i18n="swapNoteLabel">Short note (optional)</label>
+            <input id="swapNoteInput" type="text" maxlength="100" data-i18n-placeholder="swapNotePlaceholder" placeholder="e.g. Family function, urgent work" autocomplete="off" />
+          </div>
+          <div id="swapFormError" class="field-error" role="alert"></div>
+        </div>
+        <div class="sheet-footer">
+          <button id="swapRequestCancelBtn" type="button" data-i18n="cancel">Cancel</button>
+          <button id="swapRequestSubmitBtn" type="submit" class="btn-primary" data-i18n="swapSubmitBtn">Post Swap Request</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Shift Swap Authority Permission Bottom Sheet -->
+  <div id="swapPermissionBackdrop" class="sheet-backdrop" inert role="dialog" aria-modal="true" aria-labelledby="swapPermissionTitle">
+    <div class="sheet" id="swapPermissionSheet">
+      <div class="sheet-drag-zone" data-drag-close="swapPermissionBackdrop"><span class="sheet-handle"></span></div>
+      <div class="sheet-header">
+        <h3 id="swapPermissionTitle" class="sheet-title" data-i18n="swapPermSheetTitle">Record Authority Permission</h3>
+        <button id="swapPermissionCloseX" type="button" class="btn-quiet" data-i18n-aria="close" aria-label="Close">✕</button>
+      </div>
+      <form id="swapPermissionForm" novalidate style="display:flex;flex-direction:column;flex:1;min-height:0;">
+        <div class="sheet-body form-stack">
+          <div class="field">
+            <label for="swapAuthorityInput" data-i18n="swapPermAuthorityLabel">Which Authority gave permission? Write their name</label>
+            <input id="swapAuthorityInput" type="text" maxlength="50" required data-i18n-placeholder="swapPermAuthorityPlaceholder" placeholder="Authority name" autocomplete="off" />
+            <div id="swapAuthorityError" class="field-error" role="alert"></div>
+          </div>
+        </div>
+        <div class="sheet-footer">
+          <button id="swapPermissionCancelBtn" type="button" data-i18n="cancel">Cancel</button>
+          <button id="swapPermissionSubmitBtn" type="submit" class="btn-primary" data-i18n="swapPermSubmitBtn">Confirm Swap Final</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="confettiHost" class="confetti-host" aria-hidden="true"></div>
 
   <div id="toast" class="toast" role="status" aria-live="polite">
@@ -727,6 +798,6 @@
     <button id="toastUndoBtn" type="button" class="toast-undo" style="display:none;" data-i18n="undo">Undo</button>
   </div>
 
-  <script type="module" src="/js/app.js?v=8"></script>
+  <script type="module" src="/js/app.js?v=9"></script>
 </body>
 </html>

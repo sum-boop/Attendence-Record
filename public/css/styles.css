@@ -1194,6 +1194,7 @@ html.dark .shift-cb:checked::after {
   grid-template-columns: repeat(4, 1fr);
 }
 .nav-tab {
+  position: relative;
   background: transparent;
   border: none;
   border-radius: 22px;
@@ -1204,6 +1205,17 @@ html.dark .shift-cb:checked::after {
   color: var(--muted);
   font-size: 0.75rem;
   font-weight: 600;
+}
+.nav-badge-dot {
+  position: absolute;
+  top: 7px;
+  right: calc(50% - 17px);
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--danger);
+  border: 1.5px solid var(--surface-elevated);
+  pointer-events: none;
 }
 @media (hover: hover) {
   .nav-tab:hover {
@@ -3314,6 +3326,178 @@ html:not(.dark) body[data-view="adda"] {
   gap: 8px;
   font-size: 0.75rem;
   color: var(--muted);
+}
+
+/* Shift Swap inside Adda (matches existing surface/card/button tokens) */
+.swap-section {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-lg);
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.swap-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.swap-section-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.swap-request-btn {
+  min-height: 40px;
+  padding: 8px 14px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.swap-subhead {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.swap-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.swap-card {
+  background: var(--surface-elevated);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md);
+  padding: 11px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.swap-card.is-accepted {
+  border-color: var(--purple-border);
+  background: var(--purple-soft);
+}
+.swap-card.is-final {
+  border-color: var(--success-border, rgba(34, 197, 94, 0.35));
+}
+.swap-card.is-denied,
+.swap-card.is-expired {
+  border-color: var(--danger-border, rgba(239, 68, 68, 0.35));
+}
+.swap-card-main {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.35;
+}
+.swap-card-note {
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.35;
+  word-break: break-word;
+}
+.swap-status-line {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.38;
+}
+.swap-deadline {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.swap-deadline.is-urgent {
+  color: var(--danger);
+  font-weight: 700;
+}
+.swap-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.swap-actions > button {
+  flex: 1 1 120px;
+  min-height: 40px;
+  padding: 8px 12px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.swap-reminder-box {
+  background: var(--surface);
+  border: 1px dashed var(--rule-strong);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.swap-reminder-btn {
+  align-self: flex-start;
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.swap-empty-note {
+  font-size: 0.8125rem;
+  color: var(--muted);
+  padding: 6px 2px;
+}
+.swap-shift-picker {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 7px;
+}
+.swap-shift-chip {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--rule-strong);
+  background: var(--surface-elevated);
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: left;
+}
+.swap-shift-chip.is-active {
+  border-color: var(--purple-border);
+  background: var(--purple-soft);
+  color: var(--ink);
+}
+.swap-shift-chip:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.swap-form-hint {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.swap-form-deadline {
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--purple-soft);
+  border: 1px solid var(--purple-border);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.swap-form-deadline.is-expired {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.4);
+  color: var(--danger);
 }
 
 @media (prefers-reduced-motion: reduce) {

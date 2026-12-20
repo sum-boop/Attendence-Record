@@ -51,3 +51,33 @@
 7. Regular non-admin user attempts to create/update/delete `/adda_poll/2026-12-19`.
 8. User writes `/adda_daily/2026-12-19/reactions/otherUid_targetUid` or injects extra emoji/fields.
 9. User writes `/adda_daily/2026-12-19/poll_votes/{uid}` with out-of-range `choice: 99`.
+
+## 5. Shift Swap Security Invariants
+1. **Strict Adda-Joined Gate**:
+   - Reading (`get`/`list`) `/swaps/{swapId}` requires `isJoinedUser()` (`community/{uid}.optIn == true`) or `isAdmin()`.
+   - Non-joined users cannot read, create, or accept swaps.
+2. **Zero Payroll / Attendance Data**:
+   - `/swaps/{swapId}` allows ONLY `['fromUid', 'fromName', 'date', 'myShift', 'wantShift', 'note', 'status', 'toUid', 'toName', 'permissionByUid', 'permissionByName', 'authorityName', 'createdAt', 'updatedAt']`.
+   - `myShift` and `wantShift` strictly in `['A', 'B', 'C']` with `myShift != wantShift`.
+3. **Strict State Machine & Terminal Locking**:
+   - Create: requester only (`fromUid == request.auth.uid`), `status == 'open'`, empty `toUid`/`toName`/`permissionByUid`/`permissionByName`/`authorityName`, server timestamps.
+   - Accept: joined user other than `fromUid` moves `open -> accepted`, changing ONLY `['toUid', 'toName', 'status', 'updatedAt']` with `toUid == request.auth.uid`.
+   - Cancel (requester): `fromUid` moves `open -> cancelled`, changing ONLY `['status', 'updatedAt']`.
+   - Permission Final: `fromUid` or `toUid` moves `accepted -> final`, changing ONLY `['status', 'permissionByUid', 'permissionByName', 'authorityName', 'updatedAt']` with non-empty `authorityName` (`1..50` chars) and `permissionByUid == request.auth.uid`.
+   - Permission Denied: `fromUid` or `toUid` moves `accepted -> denied`, changing ONLY `['status', 'permissionByUid', 'permissionByName', 'authorityName', 'updatedAt']` with `authorityName == ''` and `permissionByUid == request.auth.uid`.
+   - Admin Cancel: `isAdmin()` may move `open` or `accepted` to `cancelled`, changing ONLY `['status', 'updatedAt']`.
+   - Terminal states (`final`, `denied`, `cancelled`) cannot be updated by anyone.
+   - Immutable fields (`fromUid`, `fromName`, `date`, `myShift`, `wantShift`, `note`, `createdAt`) cannot change after creation.
+   - Delete is forbidden for everyone (`allow delete: if false`).
+
+## 6. Shift Swap Adversarial Payloads (Expected: `PERMISSION_DENIED`)
+1. Non-joined user calls `list('/swaps')` or `create('/swaps/s1', ...)`.
+2. Requester creates swap with `myShift: 'A', wantShift: 'A'` or `status: 'final'`.
+3. Requester injects `dutyRate: 690` or `salary: 20000` into `/swaps/s1`.
+4. Requester accepts their own swap (`toUid == fromUid`).
+5. Uninvolved third user attempts to mark an accepted swap `final` or `denied`.
+6. Participant marks `status: 'final'` with empty `authorityName: ''` or 80-char string.
+7. Requester tries to mutate `date`, `myShift`, `wantShift`, or `fromUid` on update.
+8. Anyone attempts `delete('/swaps/s1')` or updating a `final`/`denied`/`cancelled` swap.
+9. Non-admin attempts to cancel another user's swap.
+

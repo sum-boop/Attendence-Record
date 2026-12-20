@@ -512,5 +512,152 @@ service cloud.firestore {
 
       allow delete: if isAdmin() && isValidDateId(date);
     }
+
+    // --- Shift Swap Rules (Adda-joined users only, no salary/duty/OT fields) ---
+    function isValidSwapShift(s) {
+      return s in ['A', 'B', 'C'];
+    }
+
+    function isValidOptionalId(id) {
+      return id is string && id.size() <= 128 && (
+        id == '' || id.matches('^[a-zA-Z0-9_\\-]+$')
+      );
+    }
+
+    function isValidSwap(data) {
+      return data.keys().hasAll([
+          'fromUid',
+          'fromName',
+          'date',
+          'myShift',
+          'wantShift',
+          'note',
+          'status',
+          'toUid',
+          'toName',
+          'permissionByUid',
+          'permissionByName',
+          'authorityName',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'fromUid',
+          'fromName',
+          'date',
+          'myShift',
+          'wantShift',
+          'note',
+          'status',
+          'toUid',
+          'toName',
+          'permissionByUid',
+          'permissionByName',
+          'authorityName',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidId(data.fromUid) &&
+        data.fromName is string &&
+        data.fromName.size() >= 1 &&
+        data.fromName.size() <= 100 &&
+        isValidDateId(data.date) &&
+        isValidSwapShift(data.myShift) &&
+        isValidSwapShift(data.wantShift) &&
+        data.myShift != data.wantShift &&
+        data.note is string &&
+        data.note.size() <= 100 &&
+        data.status in ['open', 'accepted', 'final', 'denied', 'cancelled'] &&
+        isValidOptionalId(data.toUid) &&
+        data.toName is string &&
+        data.toName.size() <= 100 &&
+        isValidOptionalId(data.permissionByUid) &&
+        data.permissionByName is string &&
+        data.permissionByName.size() <= 100 &&
+        data.authorityName is string &&
+        data.authorityName.size() <= 50 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    match /swaps/{swapId} {
+      allow get: if isValidId(swapId) && (isJoinedUser() || isAdmin());
+      allow list: if isJoinedUser() || isAdmin();
+
+      allow create: if isJoinedUser() &&
+        isValidId(swapId) &&
+        isValidSwap(incoming()) &&
+        incoming().fromUid == request.auth.uid &&
+        incoming().status == 'open' &&
+        incoming().toUid == '' &&
+        incoming().toName == '' &&
+        incoming().permissionByUid == '' &&
+        incoming().permissionByName == '' &&
+        incoming().authorityName == '' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidId(swapId) &&
+        isValidSwap(incoming()) &&
+        incoming().fromUid == existing().fromUid &&
+        incoming().fromName == existing().fromName &&
+        incoming().date == existing().date &&
+        incoming().myShift == existing().myShift &&
+        incoming().wantShift == existing().wantShift &&
+        incoming().note == existing().note &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (existing().status in ['open', 'accepted']) &&
+        (
+          (
+            isJoinedUser() &&
+            existing().status == 'open' &&
+            request.auth.uid != existing().fromUid &&
+            incoming().status == 'accepted' &&
+            incoming().toUid == request.auth.uid &&
+            incoming().toName.size() >= 1 &&
+            incoming().toName.size() <= 100 &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['toUid', 'toName', 'status', 'updatedAt'])
+          ) ||
+          (
+            isJoinedUser() &&
+            existing().status == 'open' &&
+            request.auth.uid == existing().fromUid &&
+            incoming().status == 'cancelled' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          ) ||
+          (
+            isJoinedUser() &&
+            existing().status == 'accepted' &&
+            (request.auth.uid == existing().fromUid || request.auth.uid == existing().toUid) &&
+            incoming().status == 'final' &&
+            incoming().permissionByUid == request.auth.uid &&
+            incoming().permissionByName.size() >= 1 &&
+            incoming().permissionByName.size() <= 100 &&
+            incoming().authorityName.size() >= 1 &&
+            incoming().authorityName.size() <= 50 &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'permissionByUid', 'permissionByName', 'authorityName', 'updatedAt'])
+          ) ||
+          (
+            isJoinedUser() &&
+            existing().status == 'accepted' &&
+            (request.auth.uid == existing().fromUid || request.auth.uid == existing().toUid) &&
+            incoming().status == 'denied' &&
+            incoming().permissionByUid == request.auth.uid &&
+            incoming().permissionByName.size() >= 1 &&
+            incoming().permissionByName.size() <= 100 &&
+            incoming().authorityName == '' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'permissionByUid', 'permissionByName', 'authorityName', 'updatedAt'])
+          ) ||
+          (
+            isAdmin() &&
+            (existing().status == 'open' || existing().status == 'accepted') &&
+            incoming().status == 'cancelled' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+        );
+
+      allow delete: if false;
+    }
   }
 }

@@ -48,3 +48,15 @@ export const UI_ADDA_JOINED_PREFIX = 'hajri_adda_joined_';
 export const UI_ADDA_OPTIN_PREFIX = 'hajri_adda_optin_';
 export const UI_ADDA_NAME_PREFIX = 'hajri_adda_name_';
 export const UI_ADDA_CACHE_PREFIX = 'hajri_adda_cache_';
+
+/* Shift Swap configuration */
+export const SHIFT_START_TIMES = { A: '06:00', B: '14:00', C: '22:00' };
+export const SWAP_SHIFTS = ['A', 'B', 'C'];
+export const SWAP_DEADLINE_HOURS = 7;
+export const SWAP_URGENT_HOURS = 2;
+export const SWAP_WINDOW_DAYS = 7;
+export const SWAP_RETENTION_DAYS = 3;
+export const SWAP_QUERY_LIMIT = 50;
+export const UI_SWAP_LAST_SEEN_PREFIX = 'hajri_swap_last_seen_';
+export const UI_SWAP_CACHE_PREFIX = 'hajri_swap_cache_';
+

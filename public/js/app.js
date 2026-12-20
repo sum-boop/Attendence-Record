@@ -53,7 +53,16 @@ import {
   UI_ADDA_JOINED_PREFIX,
   UI_ADDA_OPTIN_PREFIX,
   UI_ADDA_NAME_PREFIX,
-  UI_ADDA_CACHE_PREFIX
+  UI_ADDA_CACHE_PREFIX,
+  SHIFT_START_TIMES,
+  SWAP_SHIFTS,
+  SWAP_DEADLINE_HOURS,
+  SWAP_URGENT_HOURS,
+  SWAP_WINDOW_DAYS,
+  SWAP_RETENTION_DAYS,
+  SWAP_QUERY_LIMIT,
+  UI_SWAP_LAST_SEEN_PREFIX,
+  UI_SWAP_CACHE_PREFIX
 } from './constants.js';
 import { I18N } from './i18n.js';
 
@@ -272,6 +281,21 @@ import { I18N } from './i18n.js';
     loadedOnce: false,
     offlineError: false,
     unsubs: []
+  };
+  const swapState = {
+    items: [],
+    localHistory: [],
+    unsub: null,
+    windowKey: '',
+    loadedOnce: false,
+    offlineError: false,
+    badgeHasDot: false,
+    badgeCheckDone: false,
+    reqDate: '',
+    reqMyShift: 'A',
+    reqWantShift: 'B',
+    reqNote: '',
+    permSwapId: null
   };
 
   function isCurrentUserAdmin() {
@@ -794,6 +818,8 @@ import { I18N } from './i18n.js';
     if (state.viewMode === 'adda' && isAddaActive()) {
       subscribeAddaToday();
       render();
+    } else if (isAddaActive()) {
+      checkSwapBadgeOnce(true);
     }
   }
 
@@ -924,7 +950,7 @@ import { I18N } from './i18n.js';
   async function logOutGoogle() {
     if (!fbAuth) return;
     try {
-      ['confirmSheetBackdrop', 'daySheetBackdrop', 'profileModal', 'toolsSheetBackdrop', 'profileSheetBackdrop', 'photoActionBackdrop', 'photoCropBackdrop', 'goalSheetBackdrop', 'photoViewerBackdrop', 'pollModalBackdrop'].forEach(closeSheet);
+      ['confirmSheetBackdrop', 'daySheetBackdrop', 'profileModal', 'toolsSheetBackdrop', 'profileSheetBackdrop', 'photoActionBackdrop', 'photoCropBackdrop', 'goalSheetBackdrop', 'photoViewerBackdrop', 'pollModalBackdrop', 'swapRequestBackdrop', 'swapPermissionBackdrop'].forEach(closeSheet);
       clearTimeout(syncTimer);
       syncTimer = null;
       cachedAccessToken = null;
@@ -1446,6 +1472,8 @@ import { I18N } from './i18n.js';
           }
           if (state.viewMode === 'adda' && isAddaActive()) {
             subscribeAddaToday();
+          } else if (isAddaActive()) {
+            checkSwapBadgeOnce(true);
           }
           syncAuthUI();
           render();
@@ -1708,7 +1736,7 @@ import { I18N } from './i18n.js';
   let activeCycleDates = [];
   let heroObserver = null;
   let pickerYear = state.activeYear;
-  const sheetOrder = ['photoViewerBackdrop', 'photoCropBackdrop', 'photoActionBackdrop', 'goalSheetBackdrop', 'confirmSheetBackdrop', 'customShiftsBackdrop', 'daySheetBackdrop', 'cycleActionsBackdrop', 'cyclePickerBackdrop', 'profileModal', 'toolsSheetBackdrop', 'profileSheetBackdrop', 'pollModalBackdrop'];
+  const sheetOrder = ['photoViewerBackdrop', 'photoCropBackdrop', 'photoActionBackdrop', 'goalSheetBackdrop', 'confirmSheetBackdrop', 'customShiftsBackdrop', 'daySheetBackdrop', 'cycleActionsBackdrop', 'cyclePickerBackdrop', 'profileModal', 'toolsSheetBackdrop', 'profileSheetBackdrop', 'pollModalBackdrop', 'swapRequestBackdrop', 'swapPermissionBackdrop'];
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && openSheetStack.length > 0) {
       const topId = openSheetStack[openSheetStack.length - 1];
@@ -1899,6 +1927,7 @@ import { I18N } from './i18n.js';
       const nav = tab.dataset.nav;
       tab.classList.toggle('is-active', nav === state.viewMode);
     });
+    syncAddaBadgeDot();
   }
 
   /* Bottom Sheet Controls: Tap Outside, Swipe Down, Android Back History, Keyboard Viewport, Focus Management */
@@ -2038,6 +2067,8 @@ import { I18N } from './i18n.js';
   setupSheetBehavior('goalSheetBackdrop');
   setupSheetBehavior('photoViewerBackdrop');
   setupSheetBehavior('pollModalBackdrop');
+  setupSheetBehavior('swapRequestBackdrop');
+  setupSheetBehavior('swapPermissionBackdrop');
 
   function getTopmostOpenSheet() {
     for (let i = openSheetStack.length - 1; i >= 0; i--) {
@@ -4043,7 +4074,10 @@ import { I18N } from './i18n.js';
         exitSelectMode(true);
         inspectedRemoteStaff = null;
         state.viewMode = 'adda';
-        if (isAddaActive()) subscribeAddaToday();
+        if (isAddaActive()) {
+          markSwapSeen();
+          subscribeAddaToday();
+        }
         saveState();
         render();
       } else if (nav === 'overview') {
@@ -6197,6 +6231,7 @@ import { I18N } from './i18n.js';
       addaState.unsubs = [];
     }
     addaState.dateKey = '';
+    unsubscribeSwaps();
   }
 
   function resetAddaState() {
@@ -6217,6 +6252,7 @@ import { I18N } from './i18n.js';
     addaState.lastPublishedHash = '';
     addaState.loadedOnce = false;
     addaState.offlineError = false;
+    resetSwapState();
   }
 
   function isAddaActive() {
@@ -6548,9 +6584,11 @@ import { I18N } from './i18n.js';
     if (!fbDb || !isAuthenticatedUser() || !isAddaActive()) return;
     if (isClientOffline()) {
       addaState.offlineError = true;
+      subscribeSwaps();
       return;
     }
     addaState.offlineError = false;
+    subscribeSwaps();
 
     const uid = authUser.uid;
     const renderIfAdda = () => {
@@ -7066,6 +7104,7 @@ import { I18N } from './i18n.js';
         </div>
 
         ${pollMarkup}
+        ${renderSwapSectionMarkup()}
         ${emptyStateMarkup}
 
         <div class="adda-filter-row" role="group" aria-label="${escapeHTML(t('ariaAddaFilters'))}">
@@ -7085,6 +7124,7 @@ import { I18N } from './i18n.js';
     document.getElementById('addaCopyInviteBtn')?.addEventListener('click', copyInviteMessage);
     document.getElementById('addaCreatePollBtn')?.addEventListener('click', openPollModal);
     document.getElementById('addaEditPollBtn')?.addEventListener('click', openPollModal);
+    wireSwapHandlers(root);
     root.querySelectorAll('[data-poll-choice]').forEach(btn => {
       btn.addEventListener('click', () => {
         voteAddaPoll(btn.dataset.pollChoice);
@@ -7104,6 +7144,1003 @@ import { I18N } from './i18n.js';
     });
     wireAddaReactionButtons(document.getElementById('addaMembersList'));
   }
+
+  /* =========================================================
+     SHIFT SWAP (Inside Adda — Adda-joined users only)
+     No salary/duty/OT fields. Never auto-modifies Hajri sheets.
+     Neutral term "Authority" used everywhere.
+     ========================================================= */
+
+  function getSwapCacheKey(uid) {
+    return `${UI_SWAP_CACHE_PREFIX}${uid}`;
+  }
+  function getSwapLastSeenKey(uid) {
+    return `${UI_SWAP_LAST_SEEN_PREFIX}${uid}`;
+  }
+
+  function formatDateKeyLocal(dateObj) {
+    const y = dateObj.getFullYear();
+    const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+    const d = String(dateObj.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  function addDaysToDateKey(dateKey, deltaDays) {
+    const [y, m, d] = String(dateKey || '').split('-').map(Number);
+    if (!y || !m || !d) return dateKey;
+    const dt = new Date(y, m - 1, d + deltaDays);
+    return formatDateKeyLocal(dt);
+  }
+
+  function getSwapWindowBounds() {
+    const todayKey = getTodayKeyAndCycle().key;
+    const maxDateKey = addDaysToDateKey(todayKey, SWAP_WINDOW_DAYS);
+    return { todayKey, maxDateKey };
+  }
+
+  function getSwapDateOptions() {
+    const todayKey = getTodayKeyAndCycle().key;
+    const list = [];
+    for (let i = 0; i <= SWAP_WINDOW_DAYS; i++) {
+      list.push(addDaysToDateKey(todayKey, i));
+    }
+    return list;
+  }
+
+  function getShiftStartMs(dateKey, shift) {
+    const timeStr = SHIFT_START_TIMES[shift];
+    if (!timeStr) return 0;
+    const [y, m, d] = String(dateKey || '').split('-').map(Number);
+    const [hh, mm] = timeStr.split(':').map(Number);
+    if (!y || !m || !d || Number.isNaN(hh) || Number.isNaN(mm)) return 0;
+    return new Date(y, m - 1, d, hh, mm, 0, 0).getTime();
+  }
+
+  function getSwapDeadlineMs(dateKey, myShift, wantShift) {
+    const s1 = getShiftStartMs(dateKey, myShift);
+    const s2 = getShiftStartMs(dateKey, wantShift);
+    if (!s1 || !s2) return 0;
+    return Math.min(s1, s2) - SWAP_DEADLINE_HOURS * 3600000;
+  }
+
+  function tsToMs(val) {
+    if (!val) return 0;
+    if (typeof val === 'number' && Number.isFinite(val)) return val;
+    if (typeof val.toMillis === 'function') return val.toMillis();
+    if (typeof val.seconds === 'number') return val.seconds * 1000 + Math.floor((val.nanoseconds || 0) / 1e6);
+    return 0;
+  }
+
+  function normalizeSwapDoc(id, raw) {
+    const d = raw || {};
+    return {
+      id: String(id || ''),
+      fromUid: String(d.fromUid || ''),
+      fromName: String(d.fromName || ''),
+      date: String(d.date || ''),
+      myShift: String(d.myShift || ''),
+      wantShift: String(d.wantShift || ''),
+      note: String(d.note || '').slice(0, 100),
+      status: String(d.status || 'open'),
+      toUid: String(d.toUid || ''),
+      toName: String(d.toName || ''),
+      permissionByUid: String(d.permissionByUid || ''),
+      permissionByName: String(d.permissionByName || ''),
+      authorityName: String(d.authorityName || '').slice(0, 50),
+      createdAtMs: typeof d.createdAtMs === 'number' ? d.createdAtMs : tsToMs(d.createdAt),
+      updatedAtMs: typeof d.updatedAtMs === 'number' ? d.updatedAtMs : tsToMs(d.updatedAt)
+    };
+  }
+
+  function getSwapMeta(swap, nowMs = Date.now()) {
+    const deadlineMs = getSwapDeadlineMs(swap.date, swap.myShift, swap.wantShift);
+    const pastDeadline = deadlineMs > 0 && nowMs >= deadlineMs;
+    const isExpiredOpen = swap.status === 'open' && pastDeadline;
+    const isExpiredAccepted = swap.status === 'accepted' && pastDeadline;
+    const remainingMs = Math.max(0, deadlineMs - nowMs);
+    const isUrgent = swap.status === 'accepted' && !pastDeadline && remainingMs < SWAP_URGENT_HOURS * 3600000;
+    return { deadlineMs, pastDeadline, isExpiredOpen, isExpiredAccepted, remainingMs, isUrgent };
+  }
+
+  function formatSwapDateLabel(dateKey) {
+    try {
+      const todayKey = getTodayKeyAndCycle().key;
+      const tomorrowKey = addDaysToDateKey(todayKey, 1);
+      const [y, m, d] = String(dateKey || '').split('-').map(Number);
+      if (!y || !m || !d) return dateKey;
+      const dt = new Date(y, m - 1, d);
+      const locale = (LANG_META[getLang()] && LANG_META[getLang()].htmlLang) || 'en';
+      const dayMonth = dt.toLocaleDateString(locale, { day: 'numeric', month: 'short' });
+      if (dateKey === todayKey) return `${t('swapTodayWord')} ${dayMonth}`;
+      if (dateKey === tomorrowKey) return `${t('swapTomorrowWord')} ${dayMonth}`;
+      const weekday = dt.toLocaleDateString(locale, { weekday: 'short' });
+      return `${weekday} ${dayMonth}`;
+    } catch {
+      return dateKey;
+    }
+  }
+
+  function formatSwapDateTime(ms) {
+    if (!ms) return '';
+    try {
+      const locale = (LANG_META[getLang()] && LANG_META[getLang()].htmlLang) || 'en';
+      return new Date(ms).toLocaleString(locale, {
+        day: 'numeric',
+        month: 'short',
+        hour: 'numeric',
+        minute: '2-digit'
+      });
+    } catch {
+      return new Date(ms).toISOString().slice(0, 16).replace('T', ' ');
+    }
+  }
+
+  function formatSwapRemaining(ms) {
+    const totalMins = Math.max(1, Math.ceil(ms / 60000));
+    const h = Math.floor(totalMins / 60);
+    const m = totalMins % 60;
+    if (h > 0 && m > 0) return t('swapTimeUnitHm', { h, m });
+    if (h > 0) return t('swapTimeUnitH', { h });
+    return t('swapTimeUnitM', { m });
+  }
+
+  function getOwnShiftForDate(dateKey) {
+    const staff = getActiveStaff();
+    if (!staff || !dateKey) return '';
+    const entry = getEntry(staff, dateKey);
+    if (entry.a) return 'A';
+    if (entry.b) return 'B';
+    if (entry.c) return 'C';
+    return '';
+  }
+
+  function isWithinRetention(timestampMs, nowMs) {
+    if (!timestampMs) return true;
+    return (nowMs - timestampMs) <= SWAP_RETENTION_DAYS * 86400000;
+  }
+
+  function mergeSwapRecords(liveItems, cachedItems, uid, nowMs = Date.now()) {
+    const map = new Map();
+    (cachedItems || []).forEach(raw => {
+      const item = normalizeSwapDoc(raw.id, raw);
+      if (!item.id) return;
+      const isMine = uid && (item.fromUid === uid || item.toUid === uid);
+      if (!isMine) return;
+      const meta = getSwapMeta(item, nowMs);
+      if (item.status === 'final' || item.status === 'denied') {
+        if (isWithinRetention(item.updatedAtMs || meta.deadlineMs, nowMs)) map.set(item.id, item);
+      } else if (meta.isExpiredAccepted) {
+        if (isWithinRetention(meta.deadlineMs || item.updatedAtMs, nowMs)) map.set(item.id, item);
+      }
+    });
+    (liveItems || []).forEach(raw => {
+      const item = normalizeSwapDoc(raw.id, raw);
+      if (!item.id) return;
+      map.set(item.id, item);
+    });
+    return Array.from(map.values());
+  }
+
+  function saveSwapLocalCache(uid) {
+    if (!uid) return;
+    try {
+      const nowMs = Date.now();
+      const kept = (swapState.items || []).filter(item => {
+        const meta = getSwapMeta(item, nowMs);
+        if (item.status === 'cancelled' || meta.isExpiredOpen) return false;
+        const isMine = item.fromUid === uid || item.toUid === uid;
+        if (item.status === 'final' || item.status === 'denied') {
+          return isMine && isWithinRetention(item.updatedAtMs || meta.deadlineMs, nowMs);
+        }
+        if (meta.isExpiredAccepted) {
+          return isMine && isWithinRetention(meta.deadlineMs || item.updatedAtMs, nowMs);
+        }
+        return true;
+      });
+      swapState.localHistory = kept.filter(item => item.fromUid === uid || item.toUid === uid);
+      localStorage.setItem(getSwapCacheKey(uid), JSON.stringify({
+        items: kept,
+        savedAt: nowMs
+      }));
+    } catch {}
+  }
+
+  function loadSwapLocalCache(uid) {
+    if (!uid) return false;
+    try {
+      const raw = localStorage.getItem(getSwapCacheKey(uid));
+      if (!raw) return false;
+      const parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.items)) return false;
+      const nowMs = Date.now();
+      const normalized = parsed.items.map(it => normalizeSwapDoc(it.id, it)).filter(it => !!it.id);
+      swapState.items = mergeSwapRecords([], normalized, uid, nowMs);
+      swapState.localHistory = normalized.filter(it => it.fromUid === uid || it.toUid === uid);
+      // Keep non-expired open items from cache when offline
+      normalized.forEach(it => {
+        const meta = getSwapMeta(it, nowMs);
+        if (it.status === 'open' && !meta.isExpiredOpen && !swapState.items.some(x => x.id === it.id)) {
+          swapState.items.push(it);
+        }
+      });
+      swapState.loadedOnce = true;
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function getSwapLastSeen(uid) {
+    if (!uid) return 0;
+    try {
+      const n = Number(localStorage.getItem(getSwapLastSeenKey(uid)) || 0);
+      return Number.isFinite(n) && n > 0 ? n : 0;
+    } catch {
+      return 0;
+    }
+  }
+
+  function markSwapSeen() {
+    const uid = authUser ? authUser.uid : '';
+    if (!uid) return;
+    try {
+      localStorage.setItem(getSwapLastSeenKey(uid), String(Date.now()));
+    } catch {}
+    swapState.badgeHasDot = false;
+    syncAddaBadgeDot();
+  }
+
+  function syncAddaBadgeDot() {
+    const dot = document.getElementById('navAddaBadge');
+    const tab = document.getElementById('navAddaTab');
+    const show = !!(isAuthenticatedUser() && isAddaActive() && swapState.badgeHasDot && state.viewMode !== 'adda');
+    if (dot) dot.style.display = show ? '' : 'none';
+    if (tab) {
+      if (show) {
+        tab.setAttribute('aria-label', `${t('navAdda')} — ${t('ariaSwapBadge')}`);
+      } else {
+        tab.setAttribute('aria-label', t('navAdda'));
+      }
+    }
+  }
+
+  function evaluateSwapBadge(records, uid) {
+    if (!uid || !isAddaActive()) {
+      swapState.badgeHasDot = false;
+      syncAddaBadgeDot();
+      return;
+    }
+    if (state.viewMode === 'adda') {
+      markSwapSeen();
+      return;
+    }
+    const lastSeen = getSwapLastSeen(uid);
+    const nowMs = Date.now();
+    let hasNew = false;
+    for (const raw of records || []) {
+      const s = normalizeSwapDoc(raw.id, raw);
+      const meta = getSwapMeta(s, nowMs);
+      if (s.status === 'open' && !meta.isExpiredOpen && s.fromUid !== uid) {
+        const myShiftThatDay = getOwnShiftForDate(s.date);
+        if (myShiftThatDay && myShiftThatDay === s.wantShift && s.createdAtMs > lastSeen) {
+          hasNew = true;
+          break;
+        }
+      }
+      const isMine = s.fromUid === uid || s.toUid === uid;
+      if (isMine) {
+        if (s.status !== 'open' && s.updatedAtMs > lastSeen) {
+          hasNew = true;
+          break;
+        }
+        if (meta.isExpiredAccepted && meta.deadlineMs > lastSeen && meta.deadlineMs <= nowMs) {
+          hasNew = true;
+          break;
+        }
+      }
+    }
+    swapState.badgeHasDot = hasNew;
+    syncAddaBadgeDot();
+  }
+
+  async function checkSwapBadgeOnce(force = false) {
+    if (!fbDb || !isAuthenticatedUser() || !isAddaActive() || isClientOffline()) return;
+    if (state.viewMode === 'adda') return;
+    if (swapState.badgeCheckDone && !force) return;
+    swapState.badgeCheckDone = true;
+    const uid = authUser.uid;
+    const { todayKey, maxDateKey } = getSwapWindowBounds();
+    try {
+      const q = query(
+        collection(fbDb, 'swaps'),
+        where('date', '>=', todayKey),
+        where('date', '<=', maxDateKey),
+        limit(SWAP_QUERY_LIMIT)
+      );
+      const snap = await getDocs(q);
+      const liveItems = [];
+      snap.forEach(docSnap => {
+        liveItems.push(normalizeSwapDoc(docSnap.id, docSnap.data()));
+      });
+      const merged = mergeSwapRecords(liveItems, swapState.localHistory, uid, Date.now());
+      swapState.items = merged;
+      saveSwapLocalCache(uid);
+      evaluateSwapBadge(merged, uid);
+    } catch (err) {
+      console.warn('Swap badge check skipped:', err && err.code ? err.code : err);
+    }
+  }
+
+  function unsubscribeSwaps() {
+    if (typeof swapState.unsub === 'function') {
+      try { swapState.unsub(); } catch {}
+    }
+    swapState.unsub = null;
+    swapState.windowKey = '';
+  }
+
+  function resetSwapState() {
+    unsubscribeSwaps();
+    swapState.items = [];
+    swapState.localHistory = [];
+    swapState.loadedOnce = false;
+    swapState.offlineError = false;
+    swapState.badgeHasDot = false;
+    swapState.badgeCheckDone = false;
+    swapState.permSwapId = null;
+    syncAddaBadgeDot();
+  }
+
+  function subscribeSwaps() {
+    if (!isAuthenticatedUser() || !isAddaActive() || state.viewMode !== 'adda') return;
+    const uid = authUser.uid;
+    const { todayKey, maxDateKey } = getSwapWindowBounds();
+    const wKey = `${todayKey}_${maxDateKey}`;
+    if (swapState.windowKey === wKey && typeof swapState.unsub === 'function') return;
+    unsubscribeSwaps();
+    swapState.windowKey = wKey;
+    loadSwapLocalCache(uid);
+    markSwapSeen();
+
+    if (!fbDb || isClientOffline()) {
+      swapState.offlineError = true;
+      return;
+    }
+    swapState.offlineError = false;
+
+    const q = query(
+      collection(fbDb, 'swaps'),
+      where('date', '>=', todayKey),
+      where('date', '<=', maxDateKey),
+      limit(SWAP_QUERY_LIMIT)
+    );
+    swapState.unsub = onSnapshot(q, snap => {
+      const liveItems = [];
+      snap.forEach(docSnap => {
+        liveItems.push(normalizeSwapDoc(docSnap.id, docSnap.data()));
+      });
+      swapState.items = mergeSwapRecords(liveItems, swapState.localHistory, uid, Date.now());
+      swapState.loadedOnce = true;
+      swapState.offlineError = false;
+      saveSwapLocalCache(uid);
+      if (state.viewMode === 'adda') {
+        markSwapSeen();
+        const activeEl = document.activeElement;
+        if (!(activeEl && activeEl.id === 'addaSearchInput')) {
+          render();
+        }
+      } else {
+        evaluateSwapBadge(swapState.items, uid);
+      }
+    }, err => {
+      console.warn('Swaps listener error:', err && err.code ? err.code : err);
+      swapState.offlineError = true;
+      if (state.viewMode === 'adda') render();
+    });
+  }
+
+  function hasUserActiveSwap(uid, nowMs = Date.now()) {
+    if (!uid) return false;
+    return (swapState.items || []).some(s => {
+      const isMine = s.fromUid === uid || s.toUid === uid;
+      if (!isMine) return false;
+      const meta = getSwapMeta(s, nowMs);
+      if (s.status === 'open' && !meta.isExpiredOpen) return true;
+      if (s.status === 'accepted' && !meta.isExpiredAccepted) return true;
+      return false;
+    });
+  }
+
+  function getSwapById(swapId) {
+    return (swapState.items || []).find(s => s.id === swapId) || null;
+  }
+
+  function generateSwapId() {
+    return `sw_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+  }
+
+  function getSwapRequestFormDeadline() {
+    if (!swapState.reqDate || !swapState.reqMyShift || !swapState.reqWantShift) return 0;
+    if (swapState.reqMyShift === swapState.reqWantShift) return 0;
+    return getSwapDeadlineMs(swapState.reqDate, swapState.reqMyShift, swapState.reqWantShift);
+  }
+
+  function syncSwapRequestFormUI() {
+    const dateSel = document.getElementById('swapDateSelect');
+    if (dateSel && dateSel.value !== swapState.reqDate) {
+      dateSel.value = swapState.reqDate;
+    }
+    document.querySelectorAll('[data-swap-my]').forEach(btn => {
+      const s = btn.dataset.swapMy;
+      btn.classList.toggle('is-active', swapState.reqMyShift === s);
+      btn.setAttribute('aria-pressed', swapState.reqMyShift === s ? 'true' : 'false');
+    });
+    document.querySelectorAll('[data-swap-want]').forEach(btn => {
+      const s = btn.dataset.swapWant;
+      const sameAsMine = s === swapState.reqMyShift;
+      btn.disabled = sameAsMine;
+      btn.classList.toggle('is-active', !sameAsMine && swapState.reqWantShift === s);
+      btn.setAttribute('aria-pressed', !sameAsMine && swapState.reqWantShift === s ? 'true' : 'false');
+    });
+
+    const deadlineBox = document.getElementById('swapFormDeadlineBox');
+    const submitBtn = document.getElementById('swapRequestSubmitBtn');
+    const errEl = document.getElementById('swapFormError');
+    if (errEl) {
+      errEl.textContent = '';
+      errEl.classList.remove('visible');
+    }
+
+    const deadlineMs = getSwapRequestFormDeadline();
+    const nowMs = Date.now();
+    if (deadlineBox && deadlineMs > 0) {
+      deadlineBox.style.display = '';
+      if (nowMs >= deadlineMs) {
+        deadlineBox.classList.add('is-expired');
+        deadlineBox.textContent = t('swapDeadlinePassedErr');
+        if (submitBtn) submitBtn.disabled = true;
+      } else {
+        deadlineBox.classList.remove('is-expired');
+        deadlineBox.textContent = t('swapFormDeadline', { dt: formatSwapDateTime(deadlineMs) });
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    } else if (deadlineBox) {
+      deadlineBox.style.display = 'none';
+      if (submitBtn) submitBtn.disabled = swapState.reqMyShift === swapState.reqWantShift;
+    }
+  }
+
+  function openSwapRequestSheet() {
+    if (!isAuthenticatedUser() || !isAddaActive()) return;
+    if (isClientOffline()) {
+      showToast(t('swapOfflineMsg'));
+      return;
+    }
+    const uid = authUser.uid;
+    if (hasUserActiveSwap(uid)) {
+      showToast(t('swapActiveLimitErr'));
+      return;
+    }
+    const dateOptions = getSwapDateOptions();
+    const dateSel = document.getElementById('swapDateSelect');
+    if (dateSel) {
+      dateSel.innerHTML = dateOptions.map(dk =>
+        `<option value="${escapeHTML(dk)}">${escapeHTML(formatSwapDateLabel(dk))}</option>`
+      ).join('');
+    }
+    const defaultDate = dateOptions[1] || dateOptions[0];
+    const marked = getOwnShiftForDate(defaultDate);
+    swapState.reqDate = defaultDate;
+    swapState.reqMyShift = marked || 'A';
+    swapState.reqWantShift = SWAP_SHIFTS.find(s => s !== swapState.reqMyShift) || 'B';
+    swapState.reqNote = '';
+    const noteEl = document.getElementById('swapNoteInput');
+    if (noteEl) noteEl.value = '';
+    syncSwapRequestFormUI();
+    openSheet('swapRequestBackdrop');
+  }
+
+  async function submitSwapRequest(e) {
+    if (e) e.preventDefault();
+    if (!fbDb || !isAuthenticatedUser() || !isAddaActive()) return;
+    if (isClientOffline()) {
+      showToast(t('swapOfflineMsg'));
+      return;
+    }
+    const errEl = document.getElementById('swapFormError');
+    const showErr = msg => {
+      if (errEl) {
+        errEl.textContent = msg;
+        errEl.classList.add('visible');
+      } else {
+        showToast(msg);
+      }
+    };
+    const uid = authUser.uid;
+    if (hasUserActiveSwap(uid)) {
+      showErr(t('swapActiveLimitErr'));
+      return;
+    }
+    const dateKey = swapState.reqDate;
+    const myShift = swapState.reqMyShift;
+    const wantShift = swapState.reqWantShift;
+    if (!SWAP_SHIFTS.includes(myShift) || !SWAP_SHIFTS.includes(wantShift)) {
+      showErr(t('swapNeedShiftToast'));
+      return;
+    }
+    if (myShift === wantShift) {
+      showErr(t('swapSameShiftErr'));
+      return;
+    }
+    const deadlineMs = getSwapDeadlineMs(dateKey, myShift, wantShift);
+    if (!deadlineMs || Date.now() >= deadlineMs) {
+      showErr(t('swapDeadlinePassedErr'));
+      return;
+    }
+    const noteEl = document.getElementById('swapNoteInput');
+    const note = String(noteEl ? noteEl.value : swapState.reqNote).trim().slice(0, 100);
+    const fromName = getOwnAddaDisplayName().slice(0, 100);
+    const swapId = generateSwapId();
+    const submitBtn = document.getElementById('swapRequestSubmitBtn');
+    if (submitBtn) submitBtn.disabled = true;
+    try {
+      await setDoc(doc(fbDb, 'swaps', swapId), {
+        fromUid: uid,
+        fromName,
+        date: dateKey,
+        myShift,
+        wantShift,
+        note,
+        status: 'open',
+        toUid: '',
+        toName: '',
+        permissionByUid: '',
+        permissionByName: '',
+        authorityName: '',
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      });
+      closeSheet('swapRequestBackdrop');
+      haptic(12);
+      showToast(t('swapCreatedToast'));
+    } catch (err) {
+      console.warn('Create swap failed:', err && err.code ? err.code : err);
+      showErr(t('swapActionFailedToast'));
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
+  }
+
+  function confirmAcceptSwap(swap) {
+    if (!swap || !isAuthenticatedUser() || !isAddaActive()) return;
+    if (isClientOffline()) {
+      showToast(t('swapOfflineMsg'));
+      return;
+    }
+    const uid = authUser.uid;
+    if (swap.fromUid === uid) return;
+    const meta = getSwapMeta(swap);
+    if (swap.status !== 'open' || meta.isExpiredOpen) {
+      showToast(t('swapDeadlinePassedErr'));
+      return;
+    }
+    if (hasUserActiveSwap(uid)) {
+      showToast(t('swapActiveLimitErr'));
+      return;
+    }
+    openConfirmSheet({
+      title: t('swapAcceptConfirmTitle'),
+      message: t('swapAcceptConfirmMsg', {
+        want: swap.wantShift,
+        name: swap.fromName,
+        my: swap.myShift,
+        date: formatSwapDateLabel(swap.date)
+      }),
+      confirmLabel: t('swapAcceptBtn'),
+      isDanger: false,
+      onConfirm: async () => {
+        try {
+          await updateDoc(doc(fbDb, 'swaps', swap.id), {
+            toUid: uid,
+            toName: getOwnAddaDisplayName().slice(0, 100),
+            status: 'accepted',
+            updatedAt: serverTimestamp()
+          });
+          haptic(14);
+          showToast(t('swapAcceptedToast'));
+        } catch (err) {
+          console.warn('Accept swap failed:', err && err.code ? err.code : err);
+          showToast(t('swapActionFailedToast'));
+        }
+      }
+    });
+  }
+
+  function confirmCancelSwap(swap) {
+    if (!swap || !isAuthenticatedUser()) return;
+    if (isClientOffline()) {
+      showToast(t('swapOfflineMsg'));
+      return;
+    }
+    openConfirmSheet({
+      title: t('swapCancelConfirmTitle'),
+      message: t('swapCancelConfirmMsg', { date: formatSwapDateLabel(swap.date) }),
+      confirmLabel: t('swapCancelBtn'),
+      isDanger: true,
+      onConfirm: async () => {
+        try {
+          await updateDoc(doc(fbDb, 'swaps', swap.id), {
+            status: 'cancelled',
+            updatedAt: serverTimestamp()
+          });
+          haptic(10);
+          showToast(t('swapCancelledToast'));
+        } catch (err) {
+          console.warn('Cancel swap failed:', err && err.code ? err.code : err);
+          showToast(t('swapActionFailedToast'));
+        }
+      }
+    });
+  }
+
+  function openSwapPermissionSheet(swap) {
+    if (!swap || !isAuthenticatedUser() || !isAddaActive()) return;
+    if (isClientOffline()) {
+      showToast(t('swapOfflineMsg'));
+      return;
+    }
+    const meta = getSwapMeta(swap);
+    if (swap.status !== 'accepted' || meta.isExpiredAccepted) {
+      showToast(t('swapDeadlinePassedErr'));
+      return;
+    }
+    swapState.permSwapId = swap.id;
+    const input = document.getElementById('swapAuthorityInput');
+    const errEl = document.getElementById('swapAuthorityError');
+    if (input) {
+      input.value = '';
+      input.classList.remove('is-invalid');
+    }
+    if (errEl) {
+      errEl.textContent = '';
+      errEl.classList.remove('visible');
+    }
+    openSheet('swapPermissionBackdrop');
+  }
+
+  async function submitSwapPermission(e) {
+    if (e) e.preventDefault();
+    if (!fbDb || !isAuthenticatedUser() || !isAddaActive()) return;
+    if (isClientOffline()) {
+      showToast(t('swapOfflineMsg'));
+      return;
+    }
+    const swap = getSwapById(swapState.permSwapId);
+    if (!swap) {
+      closeSheet('swapPermissionBackdrop');
+      return;
+    }
+    const input = document.getElementById('swapAuthorityInput');
+    const errEl = document.getElementById('swapAuthorityError');
+    const authorityName = String(input ? input.value : '').trim().replace(/\s+/g, ' ').slice(0, 50);
+    if (!authorityName) {
+      if (input) input.classList.add('is-invalid');
+      if (errEl) {
+        errEl.textContent = t('swapPermAuthorityRequiredErr');
+        errEl.classList.add('visible');
+      }
+      return;
+    }
+    const meta = getSwapMeta(swap);
+    if (swap.status !== 'accepted' || meta.isExpiredAccepted) {
+      closeSheet('swapPermissionBackdrop');
+      showToast(t('swapDeadlinePassedErr'));
+      return;
+    }
+    const submitBtn = document.getElementById('swapPermissionSubmitBtn');
+    if (submitBtn) submitBtn.disabled = true;
+    try {
+      await updateDoc(doc(fbDb, 'swaps', swap.id), {
+        status: 'final',
+        permissionByUid: authUser.uid,
+        permissionByName: getOwnAddaDisplayName().slice(0, 100),
+        authorityName,
+        updatedAt: serverTimestamp()
+      });
+      swapState.permSwapId = null;
+      closeSheet('swapPermissionBackdrop');
+      haptic(14);
+      showToast(t('swapFinalToast'));
+    } catch (err) {
+      console.warn('Finalize swap failed:', err && err.code ? err.code : err);
+      if (errEl) {
+        errEl.textContent = t('swapActionFailedToast');
+        errEl.classList.add('visible');
+      }
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
+  }
+
+  function confirmDenySwap(swap) {
+    if (!swap || !isAuthenticatedUser() || !isAddaActive()) return;
+    if (isClientOffline()) {
+      showToast(t('swapOfflineMsg'));
+      return;
+    }
+    openConfirmSheet({
+      title: t('swapDeniedConfirmTitle'),
+      message: t('swapDeniedConfirmMsg'),
+      confirmLabel: t('swapPermDeniedBtn'),
+      isDanger: true,
+      onConfirm: async () => {
+        try {
+          await updateDoc(doc(fbDb, 'swaps', swap.id), {
+            status: 'denied',
+            permissionByUid: authUser.uid,
+            permissionByName: getOwnAddaDisplayName().slice(0, 100),
+            authorityName: '',
+            updatedAt: serverTimestamp()
+          });
+          haptic(10);
+          showToast(t('swapDeniedToast'));
+        } catch (err) {
+          console.warn('Deny swap failed:', err && err.code ? err.code : err);
+          showToast(t('swapActionFailedToast'));
+        }
+      }
+    });
+  }
+
+  function jumpToDateInSheet(dateKey) {
+    const [y, m, d] = String(dateKey || '').split('-').map(Number);
+    if (!y || !m || !d) return;
+    let cy = y;
+    let cm = m - 1;
+    if (d >= 26) {
+      cm = (cm + 1) % 12;
+      if (cm === 0) cy += 1;
+    }
+    if (YEARS.includes(cy)) {
+      state.activeYear = cy;
+      state.activeCycle = cm;
+    }
+    unsubscribeAddaToday();
+    inspectedRemoteStaff = null;
+    state.viewMode = 'sheet';
+    saveState();
+    render();
+    const targetObj = activeCycleDates.find(item => item.key === dateKey);
+    if (targetObj) {
+      openDaySheet(targetObj);
+    }
+  }
+
+  function renderSwapSectionMarkup() {
+    const uid = authUser ? authUser.uid : '';
+    const adminMode = isCurrentUserAdmin();
+    const nowMs = Date.now();
+    const isOffline = isClientOffline() || swapState.offlineError;
+    const allItems = swapState.items || [];
+
+    const myCards = [];
+    const openCards = [];
+
+    allItems.forEach(s => {
+      const meta = getSwapMeta(s, nowMs);
+      const isMine = uid && (s.fromUid === uid || s.toUid === uid);
+      if (s.status === 'cancelled') return;
+
+      if (s.status === 'accepted') {
+        if (isMine) {
+          if (!meta.isExpiredAccepted || isWithinRetention(meta.deadlineMs || s.updatedAtMs, nowMs)) {
+            myCards.push({ swap: s, meta });
+          }
+        }
+        return;
+      }
+      if ((s.status === 'final' || s.status === 'denied') && isMine) {
+        if (isWithinRetention(s.updatedAtMs || meta.deadlineMs, nowMs)) {
+          myCards.push({ swap: s, meta });
+        }
+        return;
+      }
+      if (s.status === 'open' && !meta.isExpiredOpen) {
+        openCards.push({ swap: s, meta });
+      }
+    });
+
+    // Pin active accepted swaps first, then newest updated
+    myCards.sort((a, b) => {
+      const aActive = a.swap.status === 'accepted' && !a.meta.isExpiredAccepted ? 0 : 1;
+      const bActive = b.swap.status === 'accepted' && !b.meta.isExpiredAccepted ? 0 : 1;
+      if (aActive !== bActive) return aActive - bActive;
+      return (b.swap.updatedAtMs || b.swap.createdAtMs) - (a.swap.updatedAtMs || a.swap.createdAtMs);
+    });
+    openCards.sort((a, b) => a.swap.date.localeCompare(b.swap.date) || (b.swap.createdAtMs - a.swap.createdAtMs));
+
+    const myHtml = myCards.length ? `
+      <div class="swap-subhead">${escapeHTML(t('swapMySectionTitle'))}</div>
+      <div class="swap-list">
+        ${myCards.map(({ swap, meta }) => {
+          const dateLabel = formatSwapDateLabel(swap.date);
+          const pairLine = t('swapAcceptedWith', {
+            from: swap.fromName,
+            my: swap.myShift,
+            to: swap.toName || '—',
+            want: swap.wantShift,
+            date: dateLabel
+          });
+          if (swap.status === 'accepted' && !meta.isExpiredAccepted) {
+            const timeLeft = t('swapTimeLeft', { time: formatSwapRemaining(meta.remainingMs) });
+            return `
+              <article class="swap-card is-accepted">
+                <div class="swap-card-main">${escapeHTML(pairLine)}</div>
+                <div class="swap-status-line">${escapeHTML(t('swapAcceptedStatus'))}</div>
+                <div class="swap-deadline${meta.isUrgent ? ' is-urgent' : ''}">${escapeHTML(timeLeft)}</div>
+                <div class="swap-actions">
+                  <button type="button" class="btn-primary" data-swap-perm-ok="${escapeHTML(swap.id)}">${escapeHTML(t('swapPermGrantedBtn'))}</button>
+                  <button type="button" class="btn-danger" data-swap-perm-no="${escapeHTML(swap.id)}">${escapeHTML(t('swapPermDeniedBtn'))}</button>
+                </div>
+                ${adminMode ? `<div class="swap-actions"><button type="button" class="btn-quiet" data-swap-cancel="${escapeHTML(swap.id)}">${escapeHTML(t('swapCancelBtn'))}</button></div>` : ''}
+              </article>
+            `;
+          }
+          if (swap.status === 'accepted' && meta.isExpiredAccepted) {
+            return `
+              <article class="swap-card is-expired">
+                <div class="swap-card-main">${escapeHTML(pairLine)}</div>
+                <div class="swap-status-line">${escapeHTML(t('swapExpiredStatus'))}</div>
+              </article>
+            `;
+          }
+          if (swap.status === 'final') {
+            return `
+              <article class="swap-card is-final">
+                <div class="swap-card-main">${escapeHTML(pairLine)}</div>
+                <div class="swap-status-line">${escapeHTML(t('swapFinalStatus', { authority: swap.authorityName, by: swap.permissionByName }))}</div>
+                <div class="swap-reminder-box">
+                  <span>${escapeHTML(t('swapSheetReminder'))}</span>
+                  <button type="button" class="swap-reminder-btn" data-swap-jump="${escapeHTML(swap.date)}">${escapeHTML(t('swapJumpToDateBtn', { date: dateLabel }))}</button>
+                </div>
+              </article>
+            `;
+          }
+          return `
+            <article class="swap-card is-denied">
+              <div class="swap-card-main">${escapeHTML(pairLine)}</div>
+              <div class="swap-status-line">${escapeHTML(t('swapDeniedStatus'))}</div>
+            </article>
+          `;
+        }).join('')}
+      </div>
+    ` : '';
+
+    const openHtml = openCards.length ? openCards.map(({ swap, meta }) => {
+      const dateLabel = formatSwapDateLabel(swap.date);
+      const isOwn = uid && swap.fromUid === uid;
+      const line = t('swapOpenCardLine', {
+        name: swap.fromName,
+        date: dateLabel,
+        my: swap.myShift,
+        want: swap.wantShift
+      });
+      const deadlineLine = t('swapCardDeadline', { dt: formatSwapDateTime(meta.deadlineMs) });
+      const canCancel = isOwn || adminMode;
+      return `
+        <article class="swap-card">
+          <div class="swap-card-main">${escapeHTML(line)}</div>
+          ${swap.note ? `<div class="swap-card-note">${escapeHTML(swap.note)}</div>` : ''}
+          <div class="swap-deadline${meta.remainingMs < SWAP_URGENT_HOURS * 3600000 ? ' is-urgent' : ''}">${escapeHTML(deadlineLine)}</div>
+          <div class="swap-actions">
+            ${!isOwn ? `<button type="button" class="btn-primary" data-swap-accept="${escapeHTML(swap.id)}">${escapeHTML(t('swapAcceptBtn'))}</button>` : ''}
+            ${canCancel ? `<button type="button" class="btn-danger" data-swap-cancel="${escapeHTML(swap.id)}">${escapeHTML(t('swapCancelBtn'))}</button>` : ''}
+          </div>
+        </article>
+      `;
+    }).join('') : `<div class="swap-empty-note">${escapeHTML(t('swapOpenEmpty'))}</div>`;
+
+    const hasActive = hasUserActiveSwap(uid, nowMs);
+    return `
+      <section class="swap-section" aria-label="${escapeHTML(t('ariaSwapSection'))}">
+        <div class="swap-section-head">
+          <h3 class="swap-section-title">${escapeHTML(t('swapSectionTitle'))}</h3>
+          <button type="button" id="swapRequestBtn" class="btn-primary swap-request-btn"${hasActive ? ' disabled' : ''}>${escapeHTML(t('swapRequestBtn'))}</button>
+        </div>
+        ${isOffline ? `<div class="swap-empty-note" role="status">${escapeHTML(t('swapOfflineMsg'))}</div>` : ''}
+        ${myHtml}
+        <div class="swap-subhead">${escapeHTML(t('swapOpenSectionTitle'))}</div>
+        <div class="swap-list">${openHtml}</div>
+      </section>
+    `;
+  }
+
+  function wireSwapHandlers(container) {
+    if (!container) return;
+    document.getElementById('swapRequestBtn')?.addEventListener('click', openSwapRequestSheet);
+    container.querySelectorAll('[data-swap-accept]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const swap = getSwapById(btn.dataset.swapAccept);
+        if (swap) confirmAcceptSwap(swap);
+      });
+    });
+    container.querySelectorAll('[data-swap-cancel]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const swap = getSwapById(btn.dataset.swapCancel);
+        if (swap) confirmCancelSwap(swap);
+      });
+    });
+    container.querySelectorAll('[data-swap-perm-ok]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const swap = getSwapById(btn.dataset.swapPermOk);
+        if (swap) openSwapPermissionSheet(swap);
+      });
+    });
+    container.querySelectorAll('[data-swap-perm-no]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const swap = getSwapById(btn.dataset.swapPermNo);
+        if (swap) confirmDenySwap(swap);
+      });
+    });
+    container.querySelectorAll('[data-swap-jump]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        jumpToDateInSheet(btn.dataset.swapJump);
+      });
+    });
+  }
+
+  // Static modal listeners for Shift Swap sheets
+  document.getElementById('swapRequestCloseX')?.addEventListener('click', () => closeSheet('swapRequestBackdrop'));
+  document.getElementById('swapRequestCancelBtn')?.addEventListener('click', () => closeSheet('swapRequestBackdrop'));
+  document.getElementById('swapRequestForm')?.addEventListener('submit', submitSwapRequest);
+  document.getElementById('swapDateSelect')?.addEventListener('change', e => {
+    const nextDate = e.target.value;
+    swapState.reqDate = nextDate;
+    const marked = getOwnShiftForDate(nextDate);
+    if (marked) {
+      swapState.reqMyShift = marked;
+      if (swapState.reqWantShift === swapState.reqMyShift) {
+        swapState.reqWantShift = SWAP_SHIFTS.find(s => s !== swapState.reqMyShift) || 'B';
+      }
+    }
+    syncSwapRequestFormUI();
+  });
+  document.querySelectorAll('[data-swap-my]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const s = btn.dataset.swapMy;
+      if (!SWAP_SHIFTS.includes(s)) return;
+      swapState.reqMyShift = s;
+      if (swapState.reqWantShift === s) {
+        swapState.reqWantShift = SWAP_SHIFTS.find(x => x !== s) || 'B';
+      }
+      haptic(6);
+      syncSwapRequestFormUI();
+    });
+  });
+  document.querySelectorAll('[data-swap-want]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const s = btn.dataset.swapWant;
+      if (!SWAP_SHIFTS.includes(s) || s === swapState.reqMyShift) return;
+      swapState.reqWantShift = s;
+      haptic(6);
+      syncSwapRequestFormUI();
+    });
+  });
+  document.getElementById('swapNoteInput')?.addEventListener('input', e => {
+    swapState.reqNote = String(e.target.value || '').slice(0, 100);
+  });
+
+  document.getElementById('swapPermissionCloseX')?.addEventListener('click', () => closeSheet('swapPermissionBackdrop'));
+  document.getElementById('swapPermissionCancelBtn')?.addEventListener('click', () => closeSheet('swapPermissionBackdrop'));
+  document.getElementById('swapPermissionForm')?.addEventListener('submit', submitSwapPermission);
+  document.getElementById('swapAuthorityInput')?.addEventListener('input', e => {
+    e.target.classList.remove('is-invalid');
+    const errEl = document.getElementById('swapAuthorityError');
+    if (errEl) {
+      errEl.textContent = '';
+      errEl.classList.remove('visible');
+    }
+  });
 
   function render() {
     const root = document.getElementById('appRoot');
