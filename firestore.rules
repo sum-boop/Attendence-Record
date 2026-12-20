@@ -45,10 +45,9 @@ service cloud.firestore {
     }
 
     function isJoinedUser() {
-      return isVerifiedUser() && (
-        exists(/databases/$(database)/documents/community/$(request.auth.uid)) ||
-        isAdmin()
-      );
+      return isVerifiedUser() &&
+        exists(/databases/$(database)/documents/community/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/community/$(request.auth.uid)).data.optIn == true;
     }
 
     function isValidPhotoUrl(url) {

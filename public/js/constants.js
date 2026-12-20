@@ -42,7 +42,6 @@ export const OperationType = {
 };
 
 /* Community / Adda configuration */
-export const COMPANY_JOIN_CODE = 'SEC12345';
 export const ADDA_EMPTY_THRESHOLD = 4;
 export const ADDA_REACTIONS = ['👏', '🔥', '☕'];
 export const UI_ADDA_JOINED_PREFIX = 'hajri_adda_joined_';

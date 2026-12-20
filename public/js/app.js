@@ -48,7 +48,6 @@ import {
   DAYS,
   SCOPES,
   OperationType,
-  COMPANY_JOIN_CODE,
   ADDA_EMPTY_THRESHOLD,
   ADDA_REACTIONS,
   UI_ADDA_JOINED_PREFIX,
@@ -789,10 +788,10 @@ import { I18N } from './i18n.js';
       uiSyncState = (typeof navigator !== 'undefined' && navigator.onLine === false) ? 'offline' : 'failed';
       syncAuthUI();
     });
-    if (addaState.joined && addaState.optIn) {
+    if (isAddaActive()) {
       scheduleAddaTodaySync();
     }
-    if (state.viewMode === 'adda' && addaState.joined) {
+    if (state.viewMode === 'adda' && isAddaActive()) {
       subscribeAddaToday();
       render();
     }
@@ -811,7 +810,7 @@ import { I18N } from './i18n.js';
     const isInputFocused = activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT' || !!(activeEl && activeEl.isContentEditable);
     if (openSheetStack.length > 0 || selectMode || isInputFocused) return;
     lastKnownDateKey = currentKey;
-    if (state.viewMode === 'adda' && addaState.joined) {
+    if (state.viewMode === 'adda' && isAddaActive()) {
       subscribeAddaToday();
     }
     render();
@@ -1445,7 +1444,7 @@ import { I18N } from './i18n.js';
               ensureAdminOverviewListener();
             }
           }
-          if (state.viewMode === 'adda' && addaState.joined) {
+          if (state.viewMode === 'adda' && isAddaActive()) {
             subscribeAddaToday();
           }
           syncAuthUI();
@@ -1849,16 +1848,6 @@ import { I18N } from './i18n.js';
     }
 
     const staff = inspectedRemoteStaff || getActiveStaff();
-    const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
-    const onJoinGate = addaState.checked && !addaState.joined && !(adminMode && state.viewMode === 'overview') && (!isOffline || !staff);
-    if (onJoinGate) {
-      if (bottomNav) bottomNav.style.display = adminMode ? '' : 'none';
-      if (actionBar) actionBar.style.display = 'none';
-      document.body.classList.remove('has-action-bar');
-      exitSelectMode(true);
-      return;
-    }
-
     if (!staff && !(adminMode && state.viewMode === 'overview') && state.viewMode !== 'adda') {
       if (bottomNav) bottomNav.style.display = adminMode ? '' : 'none';
       if (actionBar) actionBar.style.display = 'none';
@@ -3566,10 +3555,10 @@ import { I18N } from './i18n.js';
     const addaOptRow = document.getElementById('profileAddaOptInRow');
     const addaOptToggle = document.getElementById('profileAddaOptInToggle');
     if (addaOptRow) {
-      addaOptRow.style.display = (signedIn && addaState.joined) ? 'flex' : 'none';
+      addaOptRow.style.display = signedIn ? 'flex' : 'none';
     }
     if (addaOptToggle) {
-      const on = !!addaState.optIn;
+      const on = isAddaActive();
       addaOptToggle.classList.toggle('is-on', on);
       addaOptToggle.setAttribute('aria-checked', on ? 'true' : 'false');
     }
@@ -3655,12 +3644,12 @@ import { I18N } from './i18n.js';
     showToast(next === '1' ? t('toastFunOn') : t('toastFunOff'));
   });
   document.getElementById('profileAddaOptInToggle')?.addEventListener('click', () => {
-    if (!addaState.joined) {
-      showToast(t('addaJoinFirstHint'));
-      return;
-    }
     haptic(8);
-    updateCommunityOptIn(!addaState.optIn);
+    if (isAddaActive()) {
+      updateCommunityOptIn(false);
+    } else {
+      joinCommunityOneTap();
+    }
   });
   document.querySelectorAll('#profileLangGrid [data-lang-choice]').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -4054,7 +4043,7 @@ import { I18N } from './i18n.js';
         exitSelectMode(true);
         inspectedRemoteStaff = null;
         state.viewMode = 'adda';
-        if (addaState.joined) subscribeAddaToday();
+        if (isAddaActive()) subscribeAddaToday();
         saveState();
         render();
       } else if (nav === 'overview') {
@@ -6230,6 +6219,10 @@ import { I18N } from './i18n.js';
     addaState.offlineError = false;
   }
 
+  function isAddaActive() {
+    return !!(addaState.joined && addaState.optIn);
+  }
+
   function getOwnTodayShiftInfo(staffOverride) {
     const todayKey = getTodayKeyAndCycle().key;
     const staff = staffOverride || getActiveStaff();
@@ -6241,19 +6234,28 @@ import { I18N } from './i18n.js';
     return { marked: true, shift };
   }
 
+  function getAutoAddaName() {
+    const staff = getActiveStaff();
+    const staffName = staff ? sanitizeAddaName(staff.name) : '';
+    if (isValidRequiredName(staffName)) return staffName;
+    const googleName = sanitizeAddaName(authUser?.displayName || '');
+    if (isValidRequiredName(googleName)) return googleName;
+    const profileName = sanitizeAddaName(getEffectiveDisplayName());
+    if (isValidRequiredName(profileName)) return profileName;
+    const cached = sanitizeAddaName(addaState.name);
+    if (isValidRequiredName(cached)) return cached;
+    return sanitizeAddaName(authUser?.email ? authUser.email.split('@')[0] : '') || 'Member';
+  }
+
   function getOwnAddaDisplayName() {
     const fromState = sanitizeAddaName(addaState.name);
     if (fromState) return fromState;
-    const fromProfile = sanitizeAddaName(getEffectiveDisplayName());
-    if (fromProfile) return fromProfile;
-    const staff = getActiveStaff();
-    if (staff && sanitizeAddaName(staff.name)) return sanitizeAddaName(staff.name);
-    return sanitizeAddaName(authUser?.email ? authUser.email.split('@')[0] : '') || 'Member';
+    return getAutoAddaName();
   }
 
   function getInviteMessage() {
     const link = (typeof window !== 'undefined' && window.location && window.location.origin) ? window.location.origin : '';
-    return t('inviteMessage', { link, code: COMPANY_JOIN_CODE });
+    return t('inviteMessage', { link });
   }
 
   function getWhatsAppInviteUrl() {
@@ -6346,23 +6348,18 @@ import { I18N } from './i18n.js';
     }
   }
 
-  async function joinCommunity(rawCode, rawName, optIn) {
-    if (!fbDb || !isAuthenticatedUser()) {
-      showToast(t('addaJoinFailedToast'));
-      return { ok: false, reason: 'auth' };
+  async function joinCommunityOneTap() {
+    if (!isAuthenticatedUser()) {
+      showToast(t('addaSignInPrompt'));
+      return false;
     }
-    const code = String(rawCode || '').trim().toUpperCase();
-    const expected = String(COMPANY_JOIN_CODE || '').trim().toUpperCase();
-    if (!code || code !== expected) {
-      return { ok: false, reason: 'code' };
-    }
-    const name = sanitizeAddaName(rawName);
-    if (!isValidRequiredName(name)) {
-      return { ok: false, reason: 'name' };
+    if (!fbDb || isClientOffline()) {
+      showToast(t('addaOfflineJoinHint'));
+      return false;
     }
     const uid = authUser.uid;
-    const isOptIn = !!optIn;
-    const photoUrl = getCommunityPhotoUrl(isOptIn);
+    const name = getAutoAddaName();
+    const photoUrl = getCommunityPhotoUrl(true);
 
     try {
       const ref = doc(fbDb, 'community', uid);
@@ -6371,98 +6368,97 @@ import { I18N } from './i18n.js';
         await updateDoc(ref, {
           name,
           photoUrl,
-          optIn: isOptIn
+          optIn: true
         });
       } else {
         await setDoc(ref, {
           name,
           photoUrl,
-          optIn: isOptIn,
+          optIn: true,
           joinedAt: serverTimestamp()
         });
       }
       addaState.joined = true;
-      addaState.optIn = isOptIn;
+      addaState.optIn = true;
       addaState.name = name;
       addaState.checked = true;
+      addaState.offlineError = false;
       try {
         localStorage.setItem(getAddaJoinedKey(uid), '1');
-        localStorage.setItem(getAddaOptInKey(uid), isOptIn ? '1' : '0');
+        localStorage.setItem(getAddaOptInKey(uid), '1');
         localStorage.setItem(getAddaNameKey(uid), name);
-        uiStoreSet(getAccountNameKey(), name);
       } catch {}
-      syncUserProfileToCloud();
-      if (isOptIn) {
-        await syncTodayShiftToAdda();
-      } else {
-        await removeSelfFromAddaToday();
-      }
+      await syncTodayShiftToAdda();
       haptic(14);
       showToast(t('addaJoinedToast'));
       if (state.viewMode === 'adda') subscribeAddaToday();
-      syncAuthUI();
+      syncProfileSheetUI();
       render();
-      return { ok: true };
+      return true;
     } catch (err) {
       console.warn('Join community failed:', err && err.code ? err.code : err);
       showToast(t('addaJoinFailedToast'));
-      return { ok: false, reason: 'network' };
+      return false;
     }
   }
 
   async function updateCommunityOptIn(nextOptIn) {
-    if (!fbDb || !isAuthenticatedUser() || !addaState.joined) return;
+    if (nextOptIn) {
+      return joinCommunityOneTap();
+    }
+    if (!fbDb || !isAuthenticatedUser() || !addaState.joined) return false;
+    if (isClientOffline()) {
+      showToast(t('addaOfflineJoinHint'));
+      return false;
+    }
     const uid = authUser.uid;
-    const isOptIn = !!nextOptIn;
     const name = getOwnAddaDisplayName();
-    const photoUrl = getCommunityPhotoUrl(isOptIn);
     try {
+      // Remove self from today's board BEFORE setting optIn: false so Firestore rules allow the update
+      await removeSelfFromAddaToday();
       await updateDoc(doc(fbDb, 'community', uid), {
         name,
-        photoUrl,
-        optIn: isOptIn
+        photoUrl: '',
+        optIn: false
       });
-      addaState.optIn = isOptIn;
-      addaState.name = name;
+      unsubscribeAddaToday();
+      addaState.optIn = false;
+      addaState.lastPublishedHash = '';
       try {
-        localStorage.setItem(getAddaOptInKey(uid), isOptIn ? '1' : '0');
+        localStorage.setItem(getAddaOptInKey(uid), '0');
       } catch {}
-      if (isOptIn) {
-        await syncTodayShiftToAdda();
-        showToast(t('addaOptInSavedOn'));
-      } else {
-        await removeSelfFromAddaToday();
-        showToast(t('addaOptInSavedOff'));
-      }
+      showToast(t('addaOptInSavedOff'));
       syncProfileSheetUI();
       if (state.viewMode === 'adda') render();
+      return true;
     } catch (err) {
       console.warn('Opt-in update failed:', err && err.code ? err.code : err);
       showToast(t('addaOptInFailedToast'));
+      return false;
     }
   }
 
   async function syncCommunityIdentity() {
-    if (!fbDb || !isAuthenticatedUser() || !addaState.joined || isClientOffline()) return;
+    if (!fbDb || !isAuthenticatedUser() || !isAddaActive() || isClientOffline()) return;
     const uid = authUser.uid;
     const name = sanitizeAddaName(getEffectiveDisplayName()) || getOwnAddaDisplayName();
-    const photoUrl = getCommunityPhotoUrl(addaState.optIn);
+    const photoUrl = getCommunityPhotoUrl(true);
     try {
       await updateDoc(doc(fbDb, 'community', uid), {
         name,
         photoUrl,
-        optIn: !!addaState.optIn
+        optIn: true
       });
       addaState.name = name;
       try { localStorage.setItem(getAddaNameKey(uid), name); } catch {}
-      if (addaState.optIn) scheduleAddaTodaySync();
+      scheduleAddaTodaySync();
     } catch (err) {
       console.warn('Community identity sync skipped:', err && err.code ? err.code : err);
     }
   }
 
   async function removeSelfFromAddaToday() {
-    if (!fbDb || !isAuthenticatedUser() || !addaState.joined) return;
+    if (!fbDb || !isAuthenticatedUser() || !isAddaActive()) return;
     const uid = authUser.uid;
     const todayKey = getTodayKeyAndCycle().key;
     const ref = doc(fbDb, 'adda_daily', todayKey);
@@ -6486,11 +6482,7 @@ import { I18N } from './i18n.js';
   }
 
   async function syncTodayShiftToAdda(staffOverride) {
-    if (!fbDb || !isAuthenticatedUser() || !addaState.joined) return;
-    if (!addaState.optIn) {
-      await removeSelfFromAddaToday();
-      return;
-    }
+    if (!fbDb || !isAuthenticatedUser() || !isAddaActive()) return;
     const info = getOwnTodayShiftInfo(staffOverride);
     if (!info.marked) {
       await removeSelfFromAddaToday();
@@ -6527,7 +6519,7 @@ import { I18N } from './i18n.js';
   }
 
   function scheduleAddaTodaySync() {
-    if (!isAuthenticatedUser() || !addaState.joined) return;
+    if (!isAuthenticatedUser() || !isAddaActive()) return;
     clearTimeout(addaState.syncTimer);
     addaState.syncTimer = setTimeout(() => {
       syncTodayShiftToAdda().catch(() => {});
@@ -6553,7 +6545,7 @@ import { I18N } from './i18n.js';
       }
     }
 
-    if (!fbDb || !isAuthenticatedUser() || !addaState.joined) return;
+    if (!fbDb || !isAuthenticatedUser() || !isAddaActive()) return;
     if (isClientOffline()) {
       addaState.offlineError = true;
       return;
@@ -6642,7 +6634,7 @@ import { I18N } from './i18n.js';
   }
 
   async function toggleAddaReaction(toUid, emoji) {
-    if (!fbDb || !isAuthenticatedUser() || !addaState.joined || !toUid || !ADDA_REACTIONS.includes(emoji)) return;
+    if (!fbDb || !isAuthenticatedUser() || !isAddaActive() || !toUid || !ADDA_REACTIONS.includes(emoji)) return;
     if (isClientOffline()) {
       showToast(t('addaOfflineEmpty'));
       return;
@@ -6673,7 +6665,7 @@ import { I18N } from './i18n.js';
   }
 
   async function voteAddaPoll(choiceIdx) {
-    if (!fbDb || !isAuthenticatedUser() || !addaState.joined || !addaState.poll) return;
+    if (!fbDb || !isAuthenticatedUser() || !isAddaActive() || !addaState.poll) return;
     if (isClientOffline()) {
       showToast(t('addaOfflineEmpty'));
       return;
@@ -6803,102 +6795,53 @@ import { I18N } from './i18n.js';
   document.getElementById('pollModalForm')?.addEventListener('submit', saveAddaPoll);
   document.getElementById('pollDeleteBtn')?.addEventListener('click', confirmDeleteAddaPoll);
 
-  function renderJoinGate(root) {
+  function renderAddaJoinScreen(root) {
     document.body.dataset.view = 'adda';
     unsubscribeAddaToday();
     setupHeroObserver();
     syncChrome();
-    const prefillName = getEffectiveDisplayName() || addaState.name || '';
-    let optInOn = true;
+
+    if (!isAuthenticatedUser()) {
+      root.innerHTML = `
+        <section class="onboarding view-stage" aria-label="${escapeHTML(t('navAdda'))}">
+          <div class="onboarding-illustration" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+          </div>
+          <p style="margin:0 0 16px;color:var(--ink);font-size:0.95rem;font-weight:600;text-align:center;">${escapeHTML(t('addaSignInPrompt'))}</p>
+          <button type="button" id="addaSignInBtn" class="btn-primary" style="width:100%;min-height:48px;">${escapeHTML(t('signInGoogle'))}</button>
+        </section>
+      `;
+      document.getElementById('addaSignInBtn')?.addEventListener('click', () => signInWithGoogle());
+      return;
+    }
+
+    if (isClientOffline()) {
+      root.innerHTML = `
+        <section class="onboarding view-stage" aria-label="${escapeHTML(t('navAdda'))}">
+          <div class="adda-offline-banner" role="status" style="margin:0;text-align:center;">${escapeHTML(t('addaOfflineJoinHint'))}</div>
+        </section>
+      `;
+      return;
+    }
+
     root.innerHTML = `
-      <section class="onboarding view-stage" aria-label="${escapeHTML(t('joinTitle'))}">
-        <div class="onboarding-illustration" aria-hidden="true">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-            <circle cx="9" cy="7" r="4"></circle>
-            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-          </svg>
-        </div>
-        <h2>${escapeHTML(t('joinTitle'))}</h2>
-        <p>${escapeHTML(t('joinSub'))}</p>
-        <form id="joinAddaForm" class="form-stack" novalidate>
-          <div class="field">
-            <label for="joinCodeInput">${escapeHTML(t('joinCodeLabel'))} <span aria-hidden="true" style="color:var(--danger);">*</span></label>
-            <input id="joinCodeInput" type="text" maxlength="64" placeholder="${escapeHTML(t('joinCodePlaceholder'))}" autocapitalize="characters" autocomplete="off" spellcheck="false" required />
-            <div id="joinCodeError" class="field-error" role="alert"></div>
-          </div>
-          <div class="field">
-            <label for="joinNameInput">${escapeHTML(t('yourName'))} <span aria-hidden="true" style="color:var(--danger);">*</span></label>
-            <input id="joinNameInput" type="text" maxlength="100" value="${escapeHTML(prefillName)}" placeholder="${escapeHTML(t('namePlaceholder'))}" autocomplete="name" required />
-            <div id="joinNameError" class="field-error" role="alert"></div>
-          </div>
-          <div class="join-privacy-box" role="note">${escapeHTML(t('joinPrivacyNotice'))}</div>
-          <div class="join-optin-row">
-            <div class="join-optin-text">
-              <div class="join-optin-title">${escapeHTML(t('addaOptInTitle'))}</div>
-              <div class="join-optin-sub">${escapeHTML(t('addaOptInSub'))}</div>
-            </div>
-            <button type="button" id="joinOptInToggle" class="toggle-pill is-on" role="switch" aria-checked="true" aria-label="${escapeHTML(t('addaOptInTitle'))}">
-              <span class="toggle-knob"></span>
-            </button>
-          </div>
-          <button type="submit" id="joinSubmitBtn" class="btn-primary" style="width:100%;min-height:48px;">${escapeHTML(t('joinBtn'))}</button>
-          ${isCurrentUserAdmin()
-            ? `<button type="button" id="joinAdminOverviewBtn" style="width:100%;">${escapeHTML(t('openAllStaff'))}</button>`
-            : ''
-          }
-        </form>
+      <section class="onboarding view-stage" aria-label="${escapeHTML(t('navAdda'))}">
+        <p style="margin:0 0 14px;font-family:var(--font-display);font-size:1.125rem;font-weight:700;color:var(--ink);text-align:center;line-height:1.35;">${escapeHTML(t('addaOneTapLine'))}</p>
+        <div class="join-privacy-box" role="note" style="margin-bottom:18px;font-size:0.78rem;text-align:center;">${escapeHTML(t('joinPrivacyNotice'))}</div>
+        <button type="button" id="addaOneTapJoinBtn" class="btn-primary" style="width:100%;min-height:52px;font-size:1rem;">${escapeHTML(t('joinBtn'))}</button>
       </section>
     `;
 
-    const toggleBtn = document.getElementById('joinOptInToggle');
-    toggleBtn?.addEventListener('click', () => {
-      optInOn = !optInOn;
-      toggleBtn.classList.toggle('is-on', optInOn);
-      toggleBtn.setAttribute('aria-checked', optInOn ? 'true' : 'false');
-      haptic(6);
-    });
-
-    document.getElementById('joinAdminOverviewBtn')?.addEventListener('click', () => {
-      if (!isCurrentUserAdmin()) return;
-      state.viewMode = 'overview';
-      ensureAdminOverviewListener();
-      render();
-    });
-
-    document.getElementById('joinAddaForm')?.addEventListener('submit', async e => {
-      e.preventDefault();
-      const codeInput = document.getElementById('joinCodeInput');
-      const nameInput = document.getElementById('joinNameInput');
-      const codeErr = document.getElementById('joinCodeError');
-      const nameErr = document.getElementById('joinNameError');
-      const submitBtn = document.getElementById('joinSubmitBtn');
-
-      if (codeErr) { codeErr.textContent = ''; codeErr.classList.remove('visible'); }
-      if (nameErr) { nameErr.textContent = ''; nameErr.classList.remove('visible'); }
-      codeInput?.classList.remove('is-invalid');
-      nameInput?.classList.remove('is-invalid');
-
-      if (submitBtn) submitBtn.disabled = true;
-      const res = await joinCommunity(codeInput?.value || '', nameInput?.value || '', optInOn);
-      if (submitBtn) submitBtn.disabled = false;
-
-      if (!res.ok) {
-        if (res.reason === 'code') {
-          codeInput?.classList.add('is-invalid');
-          if (codeErr) { codeErr.textContent = t('joinCodeInvalidErr'); codeErr.classList.add('visible'); }
-          codeInput?.focus();
-        } else if (res.reason === 'name') {
-          nameInput?.classList.add('is-invalid');
-          const rawLen = String(nameInput?.value || '').trim().length;
-          if (nameErr) {
-            nameErr.textContent = rawLen > 100 ? t('errNameTooLong') : t('nameRequiredErr');
-            nameErr.classList.add('visible');
-          }
-          nameInput?.focus();
-        }
-      }
+    const joinBtn = document.getElementById('addaOneTapJoinBtn');
+    joinBtn?.addEventListener('click', async () => {
+      joinBtn.disabled = true;
+      await joinCommunityOneTap();
+      joinBtn.disabled = false;
     });
   }
 
@@ -7171,19 +7114,13 @@ import { I18N } from './i18n.js';
     }
 
     const adminMode = isCurrentUserAdmin();
-    const isOffline = isClientOffline();
-    const hasLocalStaff = state.staff && state.staff.length > 0;
-    if (addaState.checked && !addaState.joined && !(adminMode && state.viewMode === 'overview') && (!isOffline || !hasLocalStaff)) {
-      renderJoinGate(root);
-      return;
-    }
 
     if (state.viewMode === 'adda') {
-      if (addaState.joined) {
+      if (isAddaActive()) {
         subscribeAddaToday();
         renderAdda(root);
       } else {
-        renderJoinGate(root);
+        renderAddaJoinScreen(root);
       }
       return;
     }

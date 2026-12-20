@@ -1,10 +1,10 @@
-const CACHE_NAME = 'hajri-register-v7';
+const CACHE_NAME = 'hajri-register-v8';
 const ASSETS_TO_PRECACHE = [
   '/',
   '/css/styles.css',
   '/js/constants.js',
   '/js/i18n.js',
-  '/js/app.js?v=7',
+  '/js/app.js?v=8',
   '/manifest.json?v=3',
   '/favicon.ico?v=3',
   '/favicon-32.png?v=3',
