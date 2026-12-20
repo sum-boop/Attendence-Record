@@ -76,6 +76,26 @@
       </button>
     </header>
 
+    <!-- In-App PWA Install Banner -->
+    <div id="pwaInstallBanner" class="pwa-install-banner" style="display:none;" role="region" aria-label="Install App">
+      <div class="pwa-install-banner-content">
+        <div class="pwa-install-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="3"></rect>
+            <path d="M16 2v4M8 2v4M3 10h18M9 15l2 2 4-4"></path>
+          </svg>
+        </div>
+        <div class="pwa-install-text">
+          <strong id="pwaInstallTitle" data-i18n="installAppTitle">Install App</strong>
+          <span id="pwaInstallSub" data-i18n="installAppSub">Add Hajri to your home screen</span>
+        </div>
+      </div>
+      <div class="pwa-install-actions">
+        <button type="button" id="pwaInstallActionBtn" class="btn-primary pwa-install-btn" data-i18n="installBtn">Install</button>
+        <button type="button" id="pwaInstallDismissBtn" class="pwa-install-close" aria-label="Dismiss">✕</button>
+      </div>
+    </div>
+
     <main id="appRoot" class="container">
       <div class="card" style="padding:20px;margin-top:12px;">
         <div style="font-family:var(--font-display);font-size:1.125rem;font-weight:700;color:var(--ink);margin-bottom:10px;">Hajri Register</div>

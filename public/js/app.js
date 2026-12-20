@@ -3968,27 +3968,85 @@ import { I18N } from './i18n.js';
     return /iphone|ipad|ipod/i.test(navigator.userAgent || '')
       || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   }
+  const PWA_DISMISSED_KEY = 'hajri_pwa_install_dismissed';
+
+  function isInstallBannerDismissed() {
+    try {
+      const s = sessionStorage.getItem(PWA_DISMISSED_KEY);
+      if (s === '1') return true;
+      const ts = Number(localStorage.getItem(PWA_DISMISSED_KEY) || 0);
+      return (Date.now() - ts) < 86400000;
+    } catch {
+      return false;
+    }
+  }
+
+  function setInstallBannerDismissed() {
+    try {
+      sessionStorage.setItem(PWA_DISMISSED_KEY, '1');
+      localStorage.setItem(PWA_DISMISSED_KEY, String(Date.now()));
+    } catch {}
+  }
+
   function syncInstallAppUI() {
     const row = document.getElementById('toolsInstallRow');
     const sub = document.getElementById('toolsInstallSub');
     const btn = document.getElementById('toolsInstallBtn');
-    if (!row || !sub || !btn) return;
+    const banner = document.getElementById('pwaInstallBanner');
+    const bannerTitle = document.getElementById('pwaInstallTitle');
+    const bannerSub = document.getElementById('pwaInstallSub');
+    const bannerBtn = document.getElementById('pwaInstallActionBtn');
+
     if (isStandaloneMode()) {
-      row.style.display = 'none';
+      if (row) row.style.display = 'none';
+      if (banner) banner.style.display = 'none';
       return;
     }
-    if (deferredInstallPrompt) {
-      row.style.display = 'flex';
-      sub.textContent = t('installAppSub');
-      btn.style.display = '';
-    } else if (isIosDevice()) {
-      row.style.display = 'flex';
-      sub.textContent = t('installIosHint');
-      btn.style.display = 'none';
-    } else {
-      row.style.display = 'none';
+
+    if (row && sub && btn) {
+      if (deferredInstallPrompt) {
+        row.style.display = 'flex';
+        sub.textContent = t('installAppSub');
+        btn.style.display = '';
+      } else if (isIosDevice()) {
+        row.style.display = 'flex';
+        sub.textContent = t('installIosHint');
+        btn.style.display = 'none';
+      } else {
+        row.style.display = 'none';
+      }
+    }
+
+    if (banner) {
+      if (isInstallBannerDismissed()) {
+        banner.style.display = 'none';
+      } else if (deferredInstallPrompt) {
+        banner.style.display = 'flex';
+        if (bannerTitle) bannerTitle.textContent = t('installAppTitle');
+        if (bannerSub) bannerSub.textContent = t('installAppSub');
+        if (bannerBtn) {
+          bannerBtn.style.display = '';
+          bannerBtn.textContent = t('installBtn');
+        }
+      } else if (isIosDevice()) {
+        banner.style.display = 'flex';
+        if (bannerTitle) bannerTitle.textContent = t('installAppTitle');
+        if (bannerSub) bannerSub.textContent = t('installIosHint');
+        if (bannerBtn) bannerBtn.style.display = 'none';
+      } else if (typeof navigator !== 'undefined' && /android|mobile/i.test(navigator.userAgent || '')) {
+        banner.style.display = 'flex';
+        if (bannerTitle) bannerTitle.textContent = t('installAppTitle');
+        if (bannerSub) bannerSub.textContent = t('installAppSub');
+        if (bannerBtn) {
+          bannerBtn.style.display = '';
+          bannerBtn.textContent = t('installBtn');
+        }
+      } else {
+        banner.style.display = 'none';
+      }
     }
   }
+
   if (typeof window !== 'undefined') {
     window.addEventListener('beforeinstallprompt', e => {
       e.preventDefault();
@@ -3997,19 +4055,40 @@ import { I18N } from './i18n.js';
     });
     window.addEventListener('appinstalled', () => {
       deferredInstallPrompt = null;
+      setInstallBannerDismissed();
       syncInstallAppUI();
     });
   }
-  document.getElementById('toolsInstallBtn')?.addEventListener('click', async () => {
-    if (!deferredInstallPrompt) return;
-    const promptEv = deferredInstallPrompt;
-    deferredInstallPrompt = null;
-    try {
-      await promptEv.prompt();
-      await promptEv.userChoice;
-    } catch {}
-    syncInstallAppUI();
+
+  async function triggerInstallFlow() {
+    if (deferredInstallPrompt) {
+      const promptEv = deferredInstallPrompt;
+      deferredInstallPrompt = null;
+      try {
+        await promptEv.prompt();
+        const res = await promptEv.userChoice;
+        if (res && res.outcome === 'accepted') {
+          setInstallBannerDismissed();
+        }
+      } catch {}
+      syncInstallAppUI();
+      return;
+    }
+    if (isIosDevice()) {
+      showToast(t('installIosHint'));
+      return;
+    }
+    showToast(t('toastOpenChromeMenuToInstall'));
+  }
+
+  document.getElementById('pwaInstallDismissBtn')?.addEventListener('click', () => {
+    setInstallBannerDismissed();
+    const banner = document.getElementById('pwaInstallBanner');
+    if (banner) banner.style.display = 'none';
   });
+
+  document.getElementById('pwaInstallActionBtn')?.addEventListener('click', triggerInstallFlow);
+  document.getElementById('toolsInstallBtn')?.addEventListener('click', triggerInstallFlow);
   /* Full JSON Backup & Safe Restore */
   function exportFullJsonBackup() {
     const payload = {
