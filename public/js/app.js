@@ -219,6 +219,15 @@ import { I18N } from './i18n.js';
   let adminProfilesUnsub = null;
   let adminStaffPhotosUnsub = null;
   let adminOverviewListening = false;
+  let adminOverviewEpoch = 0;
+  let authEpoch = 0;
+  let cloudSyncInFlight = false;
+  let cloudSyncDirtyDuringFlight = false;
+  let photoLoadSeq = 0;
+  let addaEpoch = 0;
+  let addaMutationInFlight = false;
+  let swapEpoch = 0;
+  let swapMutationInFlight = false;
   let syncTimer = null;
   const knownCloudDocs = new Set();
   const lastSyncedHash = new Map();
@@ -847,6 +856,10 @@ import { I18N } from './i18n.js';
       triggerOnlineResync();
     });
     window.addEventListener('offline', () => {
+      clearTimeout(syncTimer);
+      syncTimer = null;
+      clearTimeout(addaState.syncTimer);
+      addaState.syncTimer = null;
       uiSyncState = 'offline';
       syncAuthUI();
       if (state.viewMode === 'adda') render();
@@ -950,6 +963,12 @@ import { I18N } from './i18n.js';
   async function logOutGoogle() {
     if (!fbAuth) return;
     try {
+      authEpoch += 1;
+      photoLoadSeq += 1;
+      cloudSyncReady = false;
+      hasPendingCloudChanges = false;
+      cloudSyncInFlight = false;
+      cloudSyncDirtyDuringFlight = false;
       ['confirmSheetBackdrop', 'daySheetBackdrop', 'profileModal', 'toolsSheetBackdrop', 'profileSheetBackdrop', 'photoActionBackdrop', 'photoCropBackdrop', 'goalSheetBackdrop', 'photoViewerBackdrop', 'pollModalBackdrop', 'swapRequestBackdrop', 'swapPermissionBackdrop'].forEach(closeSheet);
       clearTimeout(syncTimer);
       syncTimer = null;
@@ -1020,34 +1039,68 @@ import { I18N } from './i18n.js';
 
   async function syncAllLocalStaffToCloud(showNotice, opts) {
     if (!fbDb || !authUser || !authUser.emailVerified) return;
+    if (isClientOffline()) {
+      uiSyncState = 'offline';
+      syncAuthUI();
+      return;
+    }
+    if (cloudSyncInFlight) {
+      cloudSyncDirtyDuringFlight = true;
+      return;
+    }
+    const epoch = authEpoch;
+    const targetUser = authUser;
     const pullPhotos = !!(opts && opts.pullPhotos);
-    uiSyncState = (typeof navigator !== 'undefined' && navigator.onLine === false) ? 'offline' : 'syncing';
+    cloudSyncInFlight = true;
+    cloudSyncDirtyDuringFlight = false;
+    uiSyncState = 'syncing';
     syncAuthUI();
     try {
-      if (pullPhotos) await loadOwnCloudPhotos(authUser);
-      await syncUserProfileToCloud(authUser);
-      for (const staff of state.staff) {
+      if (pullPhotos) await loadOwnCloudPhotos(targetUser);
+      if (epoch !== authEpoch) return;
+      await syncUserProfileToCloud(targetUser);
+      if (epoch !== authEpoch) return;
+      for (const staff of state.staff.slice()) {
+        if (epoch !== authEpoch) return;
         await syncSingleStaffToCloud(staff);
         const p = getStaffPhotoSrc(staff);
-        if (p) await syncStaffPhotoToCloud(staff.id, p);
+        if (p && epoch === authEpoch) await syncStaffPhotoToCloud(staff.id, p);
       }
-      uiSyncState = 'synced';
-      hasPendingCloudChanges = false;
-      uiLastSyncAt = Date.now();
-      syncAuthUI();
-      render();
-      if (showNotice) showToast(t('toastCloudSyncComplete'));
+      if (epoch !== authEpoch) return;
+      if (cloudSyncDirtyDuringFlight) {
+        hasPendingCloudChanges = true;
+        scheduleCloudSync();
+      } else {
+        uiSyncState = 'synced';
+        hasPendingCloudChanges = false;
+        uiLastSyncAt = Date.now();
+        syncAuthUI();
+        render();
+        if (showNotice) showToast(t('toastCloudSyncComplete'));
+      }
     } catch (err) {
+      if (epoch !== authEpoch) return;
       uiSyncState = (typeof navigator !== 'undefined' && navigator.onLine === false) ? 'offline' : 'failed';
       syncAuthUI();
       throw err;
+    } finally {
+      if (epoch === authEpoch) {
+        cloudSyncInFlight = false;
+      }
     }
   }
 
   function scheduleCloudSync() {
     if (!fbDb || !authUser || !authUser.emailVerified || !cloudSyncReady) return;
     clearTimeout(syncTimer);
+    syncTimer = null;
+    if (isClientOffline()) {
+      uiSyncState = 'offline';
+      syncAuthUI();
+      return;
+    }
     syncTimer = setTimeout(() => {
+      syncTimer = null;
       syncAllLocalStaffToCloud(false).catch(() => {});
     }, 1500);
   }
@@ -1115,6 +1168,7 @@ import { I18N } from './i18n.js';
 
   async function loadOwnCloudSheets(user) {
     if (!fbDb || !user || !user.emailVerified) return;
+    const epoch = authEpoch;
     const path = 'staff_sheets';
     try {
       const q = query(
@@ -1123,6 +1177,7 @@ import { I18N } from './i18n.js';
         limit(50)
       );
       const snap = await getDocs(q);
+      if (epoch !== authEpoch || !authUser || authUser.uid !== user.uid) return;
       const localTs = Number(localStorage.getItem(LOCAL_TS_KEY) || 0);
       let changed = false;
       snap.forEach(docSnap => {
@@ -1164,13 +1219,16 @@ import { I18N } from './i18n.js';
         safePersistState();
       }
       await loadOwnCloudPhotos(user);
+      if (epoch !== authEpoch || !authUser || authUser.uid !== user.uid) return;
       await syncAllLocalStaffToCloud(false);
     } catch (error) {
+      if (epoch !== authEpoch) return;
       handleFirestoreError(error, OperationType.LIST, path);
     }
   }
 
   function unsubscribeAdminOverview() {
+    adminOverviewEpoch += 1;
     if (adminOverviewUnsub) {
       adminOverviewUnsub();
       adminOverviewUnsub = null;
@@ -1184,6 +1242,7 @@ import { I18N } from './i18n.js';
       adminStaffPhotosUnsub = null;
     }
     adminOverviewListening = false;
+    adminOverviewLoadingMore = false;
     adminOverviewLastDoc = null;
     adminOverviewHasMore = false;
     adminRemoteSheets = [];
@@ -1213,12 +1272,14 @@ import { I18N } from './i18n.js';
   function ensureAdminOverviewListener() {
     if (!fbDb || !authReady || !isCurrentUserAdmin()) return;
     if (adminOverviewListening) return;
+    const epoch = adminOverviewEpoch;
     adminOverviewListening = true;
     const path = 'staff_sheets';
     const q = query(collection(fbDb, path), orderBy('updatedAt', 'desc'), limit(ADMIN_PAGE_SIZE));
     adminOverviewUnsub = onSnapshot(
       q,
       snap => {
+        if (epoch !== adminOverviewEpoch || !isCurrentUserAdmin()) return;
         const firstPage = [];
         snap.forEach(docSnap => firstPage.push(mapAdminSheetDoc(docSnap)));
         const firstIds = new Set(firstPage.map(x => x.docId));
@@ -1236,7 +1297,8 @@ import { I18N } from './i18n.js';
         }
       },
       error => {
-        adminOverviewListening = false;
+        if (epoch !== adminOverviewEpoch) return;
+        unsubscribeAdminOverview();
         handleFirestoreError(error, OperationType.LIST, path);
       }
     );
@@ -1244,6 +1306,7 @@ import { I18N } from './i18n.js';
       adminProfilesUnsub = onSnapshot(
         query(collection(fbDb, 'user_profiles'), limit(100)),
         snap => {
+          if (epoch !== adminOverviewEpoch || !isCurrentUserAdmin()) return;
           let changed = false;
           snap.docChanges().forEach(ch => {
             const d = ch.doc.data() || {};
@@ -1265,6 +1328,7 @@ import { I18N } from './i18n.js';
           }
         },
         err => {
+          if (epoch !== adminOverviewEpoch) return;
           console.warn('Admin user_profiles live listener skipped:', err && err.message ? err.message : err);
           adminProfilesUnsub = null;
         }
@@ -1274,6 +1338,7 @@ import { I18N } from './i18n.js';
       adminStaffPhotosUnsub = onSnapshot(
         query(collection(fbDb, 'staff_photos'), limit(100)),
         snap => {
+          if (epoch !== adminOverviewEpoch || !isCurrentUserAdmin()) return;
           let changed = false;
           snap.docChanges().forEach(ch => {
             const d = ch.doc.data() || {};
@@ -1294,6 +1359,7 @@ import { I18N } from './i18n.js';
           }
         },
         err => {
+          if (epoch !== adminOverviewEpoch) return;
           console.warn('Admin staff_photos live listener skipped:', err && err.message ? err.message : err);
           adminStaffPhotosUnsub = null;
         }
@@ -1303,6 +1369,8 @@ import { I18N } from './i18n.js';
 
   async function loadMoreAdminOverview() {
     if (!fbDb || !isCurrentUserAdmin() || !adminOverviewLastDoc || adminOverviewLoadingMore) return;
+    const epoch = adminOverviewEpoch;
+    const cursor = adminOverviewLastDoc;
     adminOverviewLoadingMore = true;
     render();
     const path = 'staff_sheets';
@@ -1310,10 +1378,11 @@ import { I18N } from './i18n.js';
       const q = query(
         collection(fbDb, path),
         orderBy('updatedAt', 'desc'),
-        startAfter(adminOverviewLastDoc),
+        startAfter(cursor),
         limit(ADMIN_PAGE_SIZE)
       );
       const snap = await getDocs(q);
+      if (epoch !== adminOverviewEpoch || !isCurrentUserAdmin()) return;
       const extra = [];
       snap.forEach(docSnap => extra.push(mapAdminSheetDoc(docSnap)));
       const existingIds = new Set(adminRemoteSheets.map(x => x.docId));
@@ -1324,10 +1393,13 @@ import { I18N } from './i18n.js';
       adminOverviewHasMore = snap.docs.length === ADMIN_PAGE_SIZE;
       hydrateAdminRemotePhotos(extra);
     } catch (err) {
+      if (epoch !== adminOverviewEpoch) return;
       showToast(t('toastLoadMoreFailed'));
     } finally {
-      adminOverviewLoadingMore = false;
-      if (state.viewMode === 'overview') render();
+      if (epoch === adminOverviewEpoch) {
+        adminOverviewLoadingMore = false;
+        if (state.viewMode === 'overview') render();
+      }
     }
   }
 
@@ -1345,17 +1417,21 @@ import { I18N } from './i18n.js';
       testConnection();
 
       onAuthStateChanged(fbAuth, async user => {
+        const epoch = ++authEpoch;
         authUser = user;
         authReady = true;
         cloudSyncReady = false;
         hasPendingCloudChanges = false;
+        cloudSyncInFlight = false;
+        cloudSyncDirtyDuringFlight = false;
+        clearTimeout(syncTimer);
+        syncTimer = null;
         if (!user) {
-          clearTimeout(syncTimer);
-          syncTimer = null;
           cachedAccessToken = null;
           isDbAdmin = false;
           inspectedRemoteStaff = null;
           lastSyncedProfileHash = '';
+          photoLoadSeq += 1;
           unsubscribeAdminOverview();
           resetAddaState();
         }
@@ -1367,8 +1443,6 @@ import { I18N } from './i18n.js';
         if (user && user.emailVerified) {
           const prevUid = localStorage.getItem(OWNER_UID_KEY);
           if (prevUid && prevUid !== user.uid) {
-            clearTimeout(syncTimer);
-            syncTimer = null;
             saveRecoverySnapshot('account_switch');
             state = defaultState();
             try {
@@ -1386,13 +1460,16 @@ import { I18N } from './i18n.js';
               localStorage.removeItem(UI_INSIGHTS_DISMISS_KEY);
               localStorage.removeItem(UI_PENDING_DELETES_KEY);
             } catch {}
+            photoLoadSeq += 1;
             unsubscribeAdminOverview();
             resetAddaState();
             inspectedRemoteStaff = null;
           }
           try { localStorage.setItem(OWNER_UID_KEY, user.uid); } catch {}
           await checkOwnAdminRecord(user);
+          if (epoch !== authEpoch) return;
           await loadOwnCommunityRecord(user);
+          if (epoch !== authEpoch) return;
         }
 
         if (!isCurrentUserAdmin()) {
@@ -1416,12 +1493,14 @@ import { I18N } from './i18n.js';
               const remaining = [];
               let droppedLocal = false;
               for (const rawId of pendingIds) {
+                if (epoch !== authEpoch) return;
                 const sid = sanitizeStaffId(rawId);
                 const docId = getCloudDocId(user.uid, sid);
                 let ok = true;
                 try {
                   const sheetRef = doc(fbDb, 'staff_sheets', docId);
                   const sheetSnap = await getDoc(sheetRef);
+                  if (epoch !== authEpoch) return;
                   if (sheetSnap.exists()) await deleteDoc(sheetRef);
                   knownCloudDocs.delete(docId);
                   lastSyncedHash.delete(docId);
@@ -1431,6 +1510,7 @@ import { I18N } from './i18n.js';
                 try {
                   const photoRef = doc(fbDb, 'staff_photos', docId);
                   const photoSnap = await getDoc(photoRef);
+                  if (epoch !== authEpoch) return;
                   if (photoSnap.exists()) await deleteDoc(photoRef);
                   knownPhotoDocs.delete(docId);
                   lastSyncedPhotoHash.delete(docId);
@@ -1445,6 +1525,7 @@ import { I18N } from './i18n.js';
                   remaining.push(sid);
                 }
               }
+              if (epoch !== authEpoch) return;
               setPendingDeletes(remaining);
               if (droppedLocal) {
                 if (!state.staff.some(s => s.id === state.activeStaffId)) {
@@ -1454,14 +1535,19 @@ import { I18N } from './i18n.js';
               }
             }
             await loadOwnCloudSheets(user);
-            uiSyncState = 'synced';
+            if (epoch !== authEpoch) return;
+            uiSyncState = isClientOffline() ? 'offline' : 'synced';
             hasPendingCloudChanges = false;
             uiLastSyncAt = Date.now();
           } catch {
+            if (epoch !== authEpoch) return;
             uiSyncState = (typeof navigator !== 'undefined' && navigator.onLine === false) ? 'offline' : 'failed';
           } finally {
-            cloudSyncReady = true;
+            if (epoch === authEpoch) {
+              cloudSyncReady = true;
+            }
           }
+          if (epoch !== authEpoch) return;
           if (isCurrentUserAdmin()) {
             if (state.staff.length === 0 && state.viewMode !== 'adda') {
               state.viewMode = 'overview';
@@ -1516,6 +1602,9 @@ import { I18N } from './i18n.js';
     }
     safePersistState();
     hasPendingCloudChanges = isAuthenticatedUser();
+    if (cloudSyncInFlight && hasPendingCloudChanges) {
+      cloudSyncDirtyDuringFlight = true;
+    }
     scheduleCloudSync();
   }
 
@@ -1569,6 +1658,7 @@ import { I18N } from './i18n.js';
 
   document.getElementById('toastUndoBtn').addEventListener('click', () => {
     if (typeof currentUndoFn === 'function') {
+      clearTimeout(showToast._t);
       const fn = currentUndoFn;
       currentUndoFn = null;
       activeUndoCancelled = true;
@@ -1737,18 +1827,9 @@ import { I18N } from './i18n.js';
   let heroObserver = null;
   let pickerYear = state.activeYear;
   const sheetOrder = ['photoViewerBackdrop', 'photoCropBackdrop', 'photoActionBackdrop', 'goalSheetBackdrop', 'confirmSheetBackdrop', 'customShiftsBackdrop', 'daySheetBackdrop', 'cycleActionsBackdrop', 'cyclePickerBackdrop', 'profileModal', 'toolsSheetBackdrop', 'profileSheetBackdrop', 'pollModalBackdrop', 'swapRequestBackdrop', 'swapPermissionBackdrop'];
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && openSheetStack.length > 0) {
-      const topId = openSheetStack[openSheetStack.length - 1];
-      if (topId === 'photoCropBackdrop') {
-        cancelPhotoCrop();
-      } else {
-        closeSheet(topId);
-      }
-    }
-  });
   let openSheetStack = [];
   let popstateSuppressCount = 0;
+  let popstateSuppressTimer = null;
 
   function isFunEnabled() {
     return uiStoreGet(UI_FUN_KEY, '1') !== '0';
@@ -1845,6 +1926,11 @@ import { I18N } from './i18n.js';
               const steps = pendingBackSteps;
               pendingBackSteps = 0;
               popstateSuppressCount += 1;
+              clearTimeout(popstateSuppressTimer);
+              popstateSuppressTimer = setTimeout(() => {
+                popstateSuppressCount = 0;
+                popstateSuppressTimer = null;
+              }, 400);
               window.history.go(-steps);
             }
           });
@@ -1932,6 +2018,7 @@ import { I18N } from './i18n.js';
 
   /* Bottom Sheet Controls: Tap Outside, Swipe Down, Android Back History, Keyboard Viewport, Focus Management */
   const sheetOpenerMap = new Map();
+  const sheetCleanupMap = new Map();
 
   function findFirstFocusableInSheet(backdrop) {
     const sheet = backdrop.querySelector('.sheet') || backdrop;
@@ -1954,7 +2041,14 @@ import { I18N } from './i18n.js';
 
   function closeSheet(backdropId, fromHistoryPop) {
     const backdrop = document.getElementById(backdropId);
-    if (!backdrop || !backdrop.classList.contains('open')) return;
+    if (!backdrop || !backdrop.classList.contains('open')) {
+      openSheetStack = openSheetStack.filter(id => id !== backdropId);
+      return;
+    }
+    const cleanup = sheetCleanupMap.get(backdropId);
+    if (typeof cleanup === 'function') {
+      try { cleanup(); } catch {}
+    }
     const sheet = backdrop.querySelector('.sheet');
     if (sheet) sheet.style.transform = '';
     backdrop.classList.remove('open');
@@ -2004,12 +2098,14 @@ import { I18N } from './i18n.js';
   function setupSheetBehavior(backdropId, onBeforeClose) {
     const backdrop = document.getElementById(backdropId);
     if (!backdrop) return;
+    if (typeof onBeforeClose === 'function') {
+      sheetCleanupMap.set(backdropId, onBeforeClose);
+    }
     const sheet = backdrop.querySelector('.sheet');
     const dragZone = backdrop.querySelector('.sheet-drag-zone');
 
     backdrop.addEventListener('click', e => {
       if (e.target === backdrop) {
-        if (onBeforeClose) onBeforeClose();
         closeSheet(backdropId);
       }
     });
@@ -2039,7 +2135,6 @@ import { I18N } from './i18n.js';
         dragging = false;
         sheet.style.transition = '';
         if (currentDy > 80) {
-          if (onBeforeClose) onBeforeClose();
           closeSheet(backdropId);
         } else {
           sheet.style.transform = '';
@@ -2058,17 +2153,23 @@ import { I18N } from './i18n.js';
   setupSheetBehavior('cyclePickerBackdrop');
   setupSheetBehavior('cycleActionsBackdrop');
   setupSheetBehavior('customShiftsBackdrop');
-  setupSheetBehavior('confirmSheetBackdrop');
+  setupSheetBehavior('confirmSheetBackdrop', () => {
+    confirmHandler = null;
+    activeConfirmRequireText = '';
+  });
   setupSheetBehavior('profileSheetBackdrop');
   setupSheetBehavior('photoActionBackdrop');
   setupSheetBehavior('photoCropBackdrop', () => {
+    photoLoadSeq += 1;
     if (typeof cleanupCropSource === 'function') cleanupCropSource();
   });
   setupSheetBehavior('goalSheetBackdrop');
   setupSheetBehavior('photoViewerBackdrop');
   setupSheetBehavior('pollModalBackdrop');
   setupSheetBehavior('swapRequestBackdrop');
-  setupSheetBehavior('swapPermissionBackdrop');
+  setupSheetBehavior('swapPermissionBackdrop', () => {
+    swapState.permSwapId = null;
+  });
 
   function getTopmostOpenSheet() {
     for (let i = openSheetStack.length - 1; i >= 0; i--) {
@@ -2081,18 +2182,16 @@ import { I18N } from './i18n.js';
   window.addEventListener('popstate', () => {
     if (popstateSuppressCount > 0) {
       popstateSuppressCount -= 1;
+      if (popstateSuppressCount === 0) {
+        clearTimeout(popstateSuppressTimer);
+        popstateSuppressTimer = null;
+      }
       return;
     }
     const topSheet = getTopmostOpenSheet();
     if (topSheet) {
       const idx = uiHistoryTokens.lastIndexOf(`sheet:${topSheet}`);
       if (idx !== -1) uiHistoryTokens.splice(idx, 1);
-      if (topSheet === 'daySheetBackdrop' && typeof flushDaySheetNote === 'function') {
-        flushDaySheetNote();
-      }
-      if (topSheet === 'photoCropBackdrop' && typeof cleanupCropSource === 'function') {
-        cleanupCropSource();
-      }
       closeSheet(topSheet, true);
       return;
     }
@@ -2107,12 +2206,6 @@ import { I18N } from './i18n.js';
     if (e.key === 'Escape') {
       const topSheet = getTopmostOpenSheet();
       if (topSheet) {
-        if (topSheet === 'daySheetBackdrop' && typeof flushDaySheetNote === 'function') {
-          flushDaySheetNote();
-        }
-        if (topSheet === 'photoCropBackdrop' && typeof cleanupCropSource === 'function') {
-          cleanupCropSource();
-        }
         closeSheet(topSheet);
         return;
       }
@@ -3843,26 +3936,37 @@ import { I18N } from './i18n.js';
       showToast(t('toastChooseImage'));
       return;
     }
+    const seq = ++photoLoadSeq;
     closeSheet('photoActionBackdrop');
     try {
       if (typeof createImageBitmap === 'function') {
         const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+        if (seq !== photoLoadSeq) {
+          if (typeof bmp.close === 'function') bmp.close();
+          return;
+        }
         openPhotoCropper(bmp, bmp.width, bmp.height, () => {
           if (typeof bmp.close === 'function') bmp.close();
         });
         return;
       }
     } catch {}
+    if (seq !== photoLoadSeq) return;
 
     const objUrl = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => {
+      if (seq !== photoLoadSeq) {
+        URL.revokeObjectURL(objUrl);
+        return;
+      }
       openPhotoCropper(img, img.naturalWidth || img.width, img.naturalHeight || img.height, () => {
         URL.revokeObjectURL(objUrl);
       });
     };
     img.onerror = () => {
       URL.revokeObjectURL(objUrl);
+      if (seq !== photoLoadSeq) return;
       showToast(t('toastImageReadFailed'));
     };
     img.src = objUrl;
@@ -3982,6 +4086,7 @@ import { I18N } from './i18n.js';
   })();
 
   function cancelPhotoCrop() {
+    photoLoadSeq += 1;
     closeSheet('photoCropBackdrop');
     cleanupCropSource();
   }
@@ -5598,7 +5703,6 @@ import { I18N } from './i18n.js';
       let dragSelecting = false;
       let dragTargetVal = true;
       let dragLastKey = null;
-      let dragMoved = false;
 
       calGrid.addEventListener('pointerdown', e => {
         const cell = e.target.closest('.cal-cell[data-key]');
@@ -5610,7 +5714,6 @@ import { I18N } from './i18n.js';
 
         if (selectMode) {
           dragSelecting = true;
-          dragMoved = false;
           dragLastKey = key;
           dragTargetVal = !selectedKeys.has(key);
           toggleDaySelection(key, dragTargetVal);
@@ -5634,11 +5737,14 @@ import { I18N } from './i18n.js';
             longPressTimer = null;
           }
         }
-        if (selectMode && dragSelecting) {
+        if (!selectMode) {
+          dragSelecting = false;
+          return;
+        }
+        if (dragSelecting) {
           const target = document.elementFromPoint(e.clientX, e.clientY);
           const cell = target && target.closest('.cal-cell[data-key]');
           if (cell && cell.dataset.key !== dragLastKey) {
-            dragMoved = true;
             dragLastKey = cell.dataset.key;
             toggleDaySelection(dragLastKey, dragTargetVal);
           }
@@ -5654,6 +5760,7 @@ import { I18N } from './i18n.js';
       };
       calGrid.addEventListener('pointerup', cancelLongPress);
       calGrid.addEventListener('pointercancel', cancelLongPress);
+      calGrid.addEventListener('lostpointercapture', cancelLongPress);
 
       calGrid.addEventListener('click', e => {
         const cell = e.target.closest('.cal-cell[data-key]');
@@ -6235,6 +6342,8 @@ import { I18N } from './i18n.js';
   }
 
   function resetAddaState() {
+    addaEpoch += 1;
+    addaMutationInFlight = false;
     clearTimeout(addaState.syncTimer);
     addaState.syncTimer = null;
     unsubscribeAddaToday();
@@ -6335,6 +6444,7 @@ import { I18N } from './i18n.js';
 
   async function loadOwnCommunityRecord(user) {
     if (!user || !user.uid) return;
+    const epoch = addaEpoch;
     const uid = user.uid;
     let cachedJoined = false;
     let cachedOptIn = true;
@@ -6357,6 +6467,7 @@ import { I18N } from './i18n.js';
 
     try {
       const snap = await getDoc(doc(fbDb, 'community', uid));
+      if (epoch !== addaEpoch || !authUser || authUser.uid !== uid) return;
       if (snap.exists()) {
         const data = snap.data() || {};
         addaState.joined = true;
@@ -6378,9 +6489,12 @@ import { I18N } from './i18n.js';
         } catch {}
       }
     } catch (err) {
+      if (epoch !== addaEpoch) return;
       console.warn('Community profile read skipped:', err && err.code ? err.code : err);
     } finally {
-      addaState.checked = true;
+      if (epoch === addaEpoch && authUser && authUser.uid === uid) {
+        addaState.checked = true;
+      }
     }
   }
 
@@ -6393,13 +6507,17 @@ import { I18N } from './i18n.js';
       showToast(t('addaOfflineJoinHint'));
       return false;
     }
+    if (addaMutationInFlight) return false;
+    const epoch = addaEpoch;
     const uid = authUser.uid;
     const name = getAutoAddaName();
     const photoUrl = getCommunityPhotoUrl(true);
+    addaMutationInFlight = true;
 
     try {
       const ref = doc(fbDb, 'community', uid);
       const existingSnap = await getDoc(ref);
+      if (epoch !== addaEpoch || !authUser || authUser.uid !== uid) return false;
       if (existingSnap.exists()) {
         await updateDoc(ref, {
           name,
@@ -6414,6 +6532,7 @@ import { I18N } from './i18n.js';
           joinedAt: serverTimestamp()
         });
       }
+      if (epoch !== addaEpoch || !authUser || authUser.uid !== uid) return false;
       addaState.joined = true;
       addaState.optIn = true;
       addaState.name = name;
@@ -6425,6 +6544,7 @@ import { I18N } from './i18n.js';
         localStorage.setItem(getAddaNameKey(uid), name);
       } catch {}
       await syncTodayShiftToAdda();
+      if (epoch !== addaEpoch) return false;
       haptic(14);
       showToast(t('addaJoinedToast'));
       if (state.viewMode === 'adda') subscribeAddaToday();
@@ -6432,9 +6552,14 @@ import { I18N } from './i18n.js';
       render();
       return true;
     } catch (err) {
+      if (epoch !== addaEpoch) return false;
       console.warn('Join community failed:', err && err.code ? err.code : err);
       showToast(t('addaJoinFailedToast'));
       return false;
+    } finally {
+      if (epoch === addaEpoch) {
+        addaMutationInFlight = false;
+      }
     }
   }
 
@@ -6447,16 +6572,23 @@ import { I18N } from './i18n.js';
       showToast(t('addaOfflineJoinHint'));
       return false;
     }
+    if (addaMutationInFlight) return false;
+    const epoch = addaEpoch;
     const uid = authUser.uid;
     const name = getOwnAddaDisplayName();
+    addaMutationInFlight = true;
     try {
+      clearTimeout(addaState.syncTimer);
+      addaState.syncTimer = null;
       // Remove self from today's board BEFORE setting optIn: false so Firestore rules allow the update
       await removeSelfFromAddaToday();
+      if (epoch !== addaEpoch || !authUser || authUser.uid !== uid) return false;
       await updateDoc(doc(fbDb, 'community', uid), {
         name,
         photoUrl: '',
         optIn: false
       });
+      if (epoch !== addaEpoch || !authUser || authUser.uid !== uid) return false;
       unsubscribeAddaToday();
       addaState.optIn = false;
       addaState.lastPublishedHash = '';
@@ -6468,9 +6600,14 @@ import { I18N } from './i18n.js';
       if (state.viewMode === 'adda') render();
       return true;
     } catch (err) {
+      if (epoch !== addaEpoch) return false;
       console.warn('Opt-in update failed:', err && err.code ? err.code : err);
       showToast(t('addaOptInFailedToast'));
       return false;
+    } finally {
+      if (epoch === addaEpoch) {
+        addaMutationInFlight = false;
+      }
     }
   }
 
@@ -6518,12 +6655,13 @@ import { I18N } from './i18n.js';
   }
 
   async function syncTodayShiftToAdda(staffOverride) {
-    if (!fbDb || !isAuthenticatedUser() || !isAddaActive()) return;
+    if (!fbDb || !isAuthenticatedUser() || !isAddaActive() || isClientOffline()) return;
     const info = getOwnTodayShiftInfo(staffOverride);
     if (!info.marked) {
       await removeSelfFromAddaToday();
       return;
     }
+    const epoch = addaEpoch;
     const uid = authUser.uid;
     const todayKey = getTodayKeyAndCycle().key;
     const name = getOwnAddaDisplayName();
@@ -6536,15 +6674,16 @@ import { I18N } from './i18n.js';
       await updateDoc(ref, {
         [`members.${uid}`]: payload
       });
-      addaState.lastPublishedHash = hash;
+      if (epoch === addaEpoch) addaState.lastPublishedHash = hash;
     } catch (err) {
+      if (epoch !== addaEpoch) return;
       const code = err && err.code;
       if (code === 'not-found') {
         try {
           await setDoc(ref, {
             members: { [uid]: payload }
           });
-          addaState.lastPublishedHash = hash;
+          if (epoch === addaEpoch) addaState.lastPublishedHash = hash;
         } catch (createErr) {
           console.warn('Adda create today failed:', createErr && createErr.code ? createErr.code : createErr);
         }
@@ -6557,14 +6696,17 @@ import { I18N } from './i18n.js';
   function scheduleAddaTodaySync() {
     if (!isAuthenticatedUser() || !isAddaActive()) return;
     clearTimeout(addaState.syncTimer);
+    addaState.syncTimer = null;
+    if (isClientOffline()) return;
     addaState.syncTimer = setTimeout(() => {
+      addaState.syncTimer = null;
       syncTodayShiftToAdda().catch(() => {});
     }, 600);
   }
 
   function subscribeAddaToday() {
     const todayKey = getTodayKeyAndCycle().key;
-    if (addaState.dateKey === todayKey && addaState.unsubs.length > 0) return;
+    if (addaState.dateKey === todayKey && (addaState.unsubs.length > 0 || (isClientOffline() && addaState.offlineError))) return;
     unsubscribeAddaToday();
     addaState.dateKey = todayKey;
 
@@ -6590,6 +6732,7 @@ import { I18N } from './i18n.js';
     addaState.offlineError = false;
     subscribeSwaps();
 
+    const epoch = addaEpoch;
     const uid = authUser.uid;
     const renderIfAdda = () => {
       if (state.viewMode === 'adda') {
@@ -6606,6 +6749,7 @@ import { I18N } from './i18n.js';
     // 1) Single doc listener for today's shift board
     const dailyRef = doc(fbDb, 'adda_daily', todayKey);
     const unsubDaily = onSnapshot(dailyRef, snap => {
+      if (epoch !== addaEpoch || !authUser || authUser.uid !== uid) return;
       const data = snap.exists() ? (snap.data() || {}) : {};
       addaState.members = (data.members && typeof data.members === 'object') ? data.members : {};
       addaState.loadedOnce = true;
@@ -6619,6 +6763,7 @@ import { I18N } from './i18n.js';
       saveAddaLocalCache();
       renderIfAdda();
     }, err => {
+      if (epoch !== addaEpoch) return;
       console.warn('Adda daily listener error:', err && err.code ? err.code : err);
       addaState.offlineError = true;
       renderIfAdda();
@@ -6627,6 +6772,7 @@ import { I18N } from './i18n.js';
     // 2) Today's reactions (bounded to 200 docs for Spark free tier)
     const reactQ = query(collection(fbDb, 'adda_daily', todayKey, 'reactions'), limit(200));
     const unsubReact = onSnapshot(reactQ, snap => {
+      if (epoch !== addaEpoch || !authUser || authUser.uid !== uid) return;
       const map = {};
       snap.forEach(d => {
         const val = d.data() || {};
@@ -6638,22 +6784,26 @@ import { I18N } from './i18n.js';
       saveAddaLocalCache();
       renderIfAdda();
     }, err => {
+      if (epoch !== addaEpoch) return;
       console.warn('Adda reactions listener error:', err && err.code ? err.code : err);
     });
 
     // 3) Single doc listener for today's poll
     const pollRef = doc(fbDb, 'adda_poll', todayKey);
     const unsubPoll = onSnapshot(pollRef, snap => {
+      if (epoch !== addaEpoch || !authUser || authUser.uid !== uid) return;
       addaState.poll = snap.exists() ? (snap.data() || null) : null;
       saveAddaLocalCache();
       renderIfAdda();
     }, err => {
+      if (epoch !== addaEpoch) return;
       console.warn('Adda poll listener error:', err && err.code ? err.code : err);
     });
 
     // 4) Today's poll votes (bounded to 200 docs for Spark free tier)
     const votesQ = query(collection(fbDb, 'adda_daily', todayKey, 'poll_votes'), limit(200));
     const unsubVotes = onSnapshot(votesQ, snap => {
+      if (epoch !== addaEpoch || !authUser || authUser.uid !== uid) return;
       const map = {};
       snap.forEach(d => {
         const val = d.data() || {};
@@ -6665,6 +6815,7 @@ import { I18N } from './i18n.js';
       saveAddaLocalCache();
       renderIfAdda();
     }, err => {
+      if (epoch !== addaEpoch) return;
       console.warn('Adda poll votes listener error:', err && err.code ? err.code : err);
     });
 
@@ -7447,6 +7598,7 @@ import { I18N } from './i18n.js';
     if (!fbDb || !isAuthenticatedUser() || !isAddaActive() || isClientOffline()) return;
     if (state.viewMode === 'adda') return;
     if (swapState.badgeCheckDone && !force) return;
+    const epoch = swapEpoch;
     swapState.badgeCheckDone = true;
     const uid = authUser.uid;
     const { todayKey, maxDateKey } = getSwapWindowBounds();
@@ -7458,6 +7610,7 @@ import { I18N } from './i18n.js';
         limit(SWAP_QUERY_LIMIT)
       );
       const snap = await getDocs(q);
+      if (epoch !== swapEpoch || !authUser || authUser.uid !== uid || state.viewMode === 'adda') return;
       const liveItems = [];
       snap.forEach(docSnap => {
         liveItems.push(normalizeSwapDoc(docSnap.id, docSnap.data()));
@@ -7467,6 +7620,7 @@ import { I18N } from './i18n.js';
       saveSwapLocalCache(uid);
       evaluateSwapBadge(merged, uid);
     } catch (err) {
+      if (epoch !== swapEpoch) return;
       console.warn('Swap badge check skipped:', err && err.code ? err.code : err);
     }
   }
@@ -7480,6 +7634,8 @@ import { I18N } from './i18n.js';
   }
 
   function resetSwapState() {
+    swapEpoch += 1;
+    swapMutationInFlight = false;
     unsubscribeSwaps();
     swapState.items = [];
     swapState.localHistory = [];
@@ -7496,7 +7652,7 @@ import { I18N } from './i18n.js';
     const uid = authUser.uid;
     const { todayKey, maxDateKey } = getSwapWindowBounds();
     const wKey = `${todayKey}_${maxDateKey}`;
-    if (swapState.windowKey === wKey && typeof swapState.unsub === 'function') return;
+    if (swapState.windowKey === wKey && (typeof swapState.unsub === 'function' || (isClientOffline() && swapState.offlineError))) return;
     unsubscribeSwaps();
     swapState.windowKey = wKey;
     loadSwapLocalCache(uid);
@@ -7508,6 +7664,7 @@ import { I18N } from './i18n.js';
     }
     swapState.offlineError = false;
 
+    const epoch = swapEpoch;
     const q = query(
       collection(fbDb, 'swaps'),
       where('date', '>=', todayKey),
@@ -7515,6 +7672,7 @@ import { I18N } from './i18n.js';
       limit(SWAP_QUERY_LIMIT)
     );
     swapState.unsub = onSnapshot(q, snap => {
+      if (epoch !== swapEpoch || !authUser || authUser.uid !== uid) return;
       const liveItems = [];
       snap.forEach(docSnap => {
         liveItems.push(normalizeSwapDoc(docSnap.id, docSnap.data()));
@@ -7533,6 +7691,7 @@ import { I18N } from './i18n.js';
         evaluateSwapBadge(swapState.items, uid);
       }
     }, err => {
+      if (epoch !== swapEpoch) return;
       console.warn('Swaps listener error:', err && err.code ? err.code : err);
       swapState.offlineError = true;
       if (state.viewMode === 'adda') render();
@@ -7642,7 +7801,7 @@ import { I18N } from './i18n.js';
 
   async function submitSwapRequest(e) {
     if (e) e.preventDefault();
-    if (!fbDb || !isAuthenticatedUser() || !isAddaActive()) return;
+    if (!fbDb || !isAuthenticatedUser() || !isAddaActive() || swapMutationInFlight) return;
     if (isClientOffline()) {
       showToast(t('swapOfflineMsg'));
       return;
@@ -7656,6 +7815,7 @@ import { I18N } from './i18n.js';
         showToast(msg);
       }
     };
+    const epoch = swapEpoch;
     const uid = authUser.uid;
     if (hasUserActiveSwap(uid)) {
       showErr(t('swapActiveLimitErr'));
@@ -7682,6 +7842,7 @@ import { I18N } from './i18n.js';
     const fromName = getOwnAddaDisplayName().slice(0, 100);
     const swapId = generateSwapId();
     const submitBtn = document.getElementById('swapRequestSubmitBtn');
+    swapMutationInFlight = true;
     if (submitBtn) submitBtn.disabled = true;
     try {
       await setDoc(doc(fbDb, 'swaps', swapId), {
@@ -7700,19 +7861,25 @@ import { I18N } from './i18n.js';
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp()
       });
+      if (epoch !== swapEpoch) return;
       closeSheet('swapRequestBackdrop');
       haptic(12);
       showToast(t('swapCreatedToast'));
     } catch (err) {
+      if (epoch !== swapEpoch) return;
       console.warn('Create swap failed:', err && err.code ? err.code : err);
       showErr(t('swapActionFailedToast'));
     } finally {
-      if (submitBtn) submitBtn.disabled = false;
+      if (epoch === swapEpoch) swapMutationInFlight = false;
+      if (submitBtn) {
+        const currentDeadline = getSwapRequestFormDeadline();
+        submitBtn.disabled = !currentDeadline || Date.now() >= currentDeadline || swapState.reqMyShift === swapState.reqWantShift;
+      }
     }
   }
 
   function confirmAcceptSwap(swap) {
-    if (!swap || !isAuthenticatedUser() || !isAddaActive()) return;
+    if (!swap || !isAuthenticatedUser() || !isAddaActive() || swapMutationInFlight) return;
     if (isClientOffline()) {
       showToast(t('swapOfflineMsg'));
       return;
@@ -7739,6 +7906,9 @@ import { I18N } from './i18n.js';
       confirmLabel: t('swapAcceptBtn'),
       isDanger: false,
       onConfirm: async () => {
+        if (!fbDb || !isAuthenticatedUser() || !isAddaActive() || swapMutationInFlight) return;
+        const epoch = swapEpoch;
+        swapMutationInFlight = true;
         try {
           await updateDoc(doc(fbDb, 'swaps', swap.id), {
             toUid: uid,
@@ -7746,18 +7916,22 @@ import { I18N } from './i18n.js';
             status: 'accepted',
             updatedAt: serverTimestamp()
           });
+          if (epoch !== swapEpoch) return;
           haptic(14);
           showToast(t('swapAcceptedToast'));
         } catch (err) {
+          if (epoch !== swapEpoch) return;
           console.warn('Accept swap failed:', err && err.code ? err.code : err);
           showToast(t('swapActionFailedToast'));
+        } finally {
+          if (epoch === swapEpoch) swapMutationInFlight = false;
         }
       }
     });
   }
 
   function confirmCancelSwap(swap) {
-    if (!swap || !isAuthenticatedUser()) return;
+    if (!swap || !isAuthenticatedUser() || swapMutationInFlight) return;
     if (isClientOffline()) {
       showToast(t('swapOfflineMsg'));
       return;
@@ -7768,16 +7942,23 @@ import { I18N } from './i18n.js';
       confirmLabel: t('swapCancelBtn'),
       isDanger: true,
       onConfirm: async () => {
+        if (!fbDb || !isAuthenticatedUser() || swapMutationInFlight) return;
+        const epoch = swapEpoch;
+        swapMutationInFlight = true;
         try {
           await updateDoc(doc(fbDb, 'swaps', swap.id), {
             status: 'cancelled',
             updatedAt: serverTimestamp()
           });
+          if (epoch !== swapEpoch) return;
           haptic(10);
           showToast(t('swapCancelledToast'));
         } catch (err) {
+          if (epoch !== swapEpoch) return;
           console.warn('Cancel swap failed:', err && err.code ? err.code : err);
           showToast(t('swapActionFailedToast'));
+        } finally {
+          if (epoch === swapEpoch) swapMutationInFlight = false;
         }
       }
     });
@@ -7810,7 +7991,7 @@ import { I18N } from './i18n.js';
 
   async function submitSwapPermission(e) {
     if (e) e.preventDefault();
-    if (!fbDb || !isAuthenticatedUser() || !isAddaActive()) return;
+    if (!fbDb || !isAuthenticatedUser() || !isAddaActive() || swapMutationInFlight) return;
     if (isClientOffline()) {
       showToast(t('swapOfflineMsg'));
       return;
@@ -7837,7 +8018,9 @@ import { I18N } from './i18n.js';
       showToast(t('swapDeadlinePassedErr'));
       return;
     }
+    const epoch = swapEpoch;
     const submitBtn = document.getElementById('swapPermissionSubmitBtn');
+    swapMutationInFlight = true;
     if (submitBtn) submitBtn.disabled = true;
     try {
       await updateDoc(doc(fbDb, 'swaps', swap.id), {
@@ -7847,23 +8030,25 @@ import { I18N } from './i18n.js';
         authorityName,
         updatedAt: serverTimestamp()
       });
-      swapState.permSwapId = null;
+      if (epoch !== swapEpoch) return;
       closeSheet('swapPermissionBackdrop');
       haptic(14);
       showToast(t('swapFinalToast'));
     } catch (err) {
+      if (epoch !== swapEpoch) return;
       console.warn('Finalize swap failed:', err && err.code ? err.code : err);
       if (errEl) {
         errEl.textContent = t('swapActionFailedToast');
         errEl.classList.add('visible');
       }
     } finally {
+      if (epoch === swapEpoch) swapMutationInFlight = false;
       if (submitBtn) submitBtn.disabled = false;
     }
   }
 
   function confirmDenySwap(swap) {
-    if (!swap || !isAuthenticatedUser() || !isAddaActive()) return;
+    if (!swap || !isAuthenticatedUser() || !isAddaActive() || swapMutationInFlight) return;
     if (isClientOffline()) {
       showToast(t('swapOfflineMsg'));
       return;
@@ -7874,6 +8059,9 @@ import { I18N } from './i18n.js';
       confirmLabel: t('swapPermDeniedBtn'),
       isDanger: true,
       onConfirm: async () => {
+        if (!fbDb || !isAuthenticatedUser() || !isAddaActive() || swapMutationInFlight) return;
+        const epoch = swapEpoch;
+        swapMutationInFlight = true;
         try {
           await updateDoc(doc(fbDb, 'swaps', swap.id), {
             status: 'denied',
@@ -7882,11 +8070,15 @@ import { I18N } from './i18n.js';
             authorityName: '',
             updatedAt: serverTimestamp()
           });
+          if (epoch !== swapEpoch) return;
           haptic(10);
           showToast(t('swapDeniedToast'));
         } catch (err) {
+          if (epoch !== swapEpoch) return;
           console.warn('Deny swap failed:', err && err.code ? err.code : err);
           showToast(t('swapActionFailedToast'));
+        } finally {
+          if (epoch === swapEpoch) swapMutationInFlight = false;
         }
       }
     });
